@@ -1,0 +1,96 @@
+# KaiCanvas
+
+Notes and drawing for Switch 2 homebrew under [kaiHEN](https://github.com/ouncebrew/kaihen),
+a sibling of KaiPlayer, KaiRadio, KaiVideo, KaiReader and KaiCards. Notebooks
+with pages, drawn with a finger, the sticks or a Joy-Con 2 as a mouse, and saved
+as you draw.
+
+![A page of notes about waves, drawn by hand on grid paper](docs/screenshots/canvas.png)
+
+| Notebooks | Tools |
+|---|---|
+| ![The library, with a picture of each notebook's first page](docs/screenshots/library.png) | ![The tools panel: tool, color, width, paper and pages](docs/screenshots/tools.png) |
+
+The notes in these pictures are made up, and drawn by a program.
+
+> KaiCanvas is an independent project. It is not affiliated with, endorsed by
+> or sponsored by Nintendo. See the [legal notice](docs/legal.md).
+
+## What it does
+
+- **Pen, highlighter and eraser**, eight colors and eight widths of each. The
+  pen's lines are smoothed, and can be thinner when fast; the highlighter lets the
+  ink under it show through; the eraser takes whole strokes.
+- **Notebooks with pages**: screen size (16:9), A4 or Letter, on plain, ruled, grid
+  or dotted paper, page by page.
+- **Saved as you draw**: each stroke when it ends, so a crash or an empty battery loses
+  half a second at most. If the card is full KaiCanvas says so, keeps what
+  you draw and saves it when there's room.
+- **Undo and redo**, 500 steps per page, kept after closing.
+- **Zoom** with two fingers up to 16 times: strokes are lines, not dots, and stay sharp.
+- **A library** with covers, sorting, recents and a trash. Titles in any alphabet.
+- **Backups**: three per notebook, a day apart. A damaged notebook offers its last one,
+  and the damaged file is kept.
+- English and Spanish; the Kai apps' + menu, Settings, accent colors and
+  backgrounds; touch and buttons everywhere. Drawn at 1080p on the console's
+  screen, sharper on a 4K TV.
+
+## What it doesn't do (yet)
+
+- **No text**: titles are typed, pages only have ink.
+- **No PDF**: neither writing on one nor exporting to it. **No picture export** either:
+  for now, take a capture.
+- **No palm rejection**: the screen can't tell a stylus from a finger and feels no
+  pressure. KaiCanvas leaves out touches that come after a stroke began, and
+  Settings can keep the bottom of the canvas for your hand; that's all.
+- **No layers, shapes, pictures or infinite canvas**, and the eraser can't cut a stroke.
+- **The Joy-Con mouse is new** and hardly tried: it's off until you turn it on.
+
+## Install
+
+1. A Switch 2 with **kaiHEN** running.
+2. Copy `KaiCanvas.nro` to `sdmc:/switch/kaicanvas/`.
+3. Open KaiCanvas and press **Y** (New).
+
+> **Don't take the microSD card out while kaiHEN is running.** Copy the
+> `notebooks` folder to your PC now and then: a card can fail. FAT32 stands a power
+> cut better than exFAT.
+
+Notebooks (`.kcv` files) and settings are in a `config` folder next to the NRO.
+
+## Controls
+
+| Screen | Buttons |
+|---|---|
+| Library | **A** open · **X** options · **Y** new · **−** sort · **ZL/ZR** tabs · **+** menu |
+| Canvas | **Left stick** cursor · hold **ZR** or **A** to draw (with the left stick pressed in, a straight line) · **right stick** move the page · **ZL + right stick** zoom · **right stick pressed** fit · **Y/X** undo, redo · **L/R** pages · **↑/↓** width · **←/→** color · **−** tools · **B** back |
+
+By touch: one finger draws, two move and zoom, and every button is on the screen.
+**R** after the last page adds one.
+
+**Joy-Con 2 as a mouse** (Settings > Drawing > Joy-Con mouse, off at first): slide a
+Joy-Con on the table. **L** or **ZL** on the left one, **R** or **ZR** on the right one,
+draws and clicks; its stick zooms. While it's on the table those aren't the pad's buttons.
+
+## Building
+
+KaiCanvas builds with Docker. The console's image is the Kai apps' devkit (libounce
+with OunceVK's OpenGL ES); another can be given with `--build-arg DEVKIT_IMAGE=...`.
+
+```powershell
+docker build -t kaicanvas-devkit -f docker/Dockerfile.devkit docker
+docker build -t kaicanvas-host -f docker/Dockerfile.host docker
+.\build.ps1           # KaiCanvas.nro
+.\build.ps1 test      # units, simulated power cuts, damaged files
+.\build.ps1 preview   # the screens, to tests\preview\build\shots
+```
+
+`inputtest/` is a separate program that measures the touch panel, the Joy-Con
+mouse and the card; nothing of it is in KaiCanvas.
+
+## License
+
+KaiCanvas is free software under the **GNU Affero General Public License 3.0 or
+later** (`LICENSE`); its source is at <https://github.com/mizuiroame/kaicanvas>.
+Copyright (c) 2026 Mizuiro. See [docs/legal.md](docs/legal.md) for every
+component and its license.

@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # docker/Dockerfile.host: Debian's gcc and Mesa's software OpenGL ES.
+      - name: Build the test image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          file: docker/Dockerfile.host
+          tags: kaicanvas-host
+          load: true
+          cache-from: type=gha,scope=kaicanvas-host
+          cache-to: type=gha,mode=max,scope=kaicanvas-host
+
+      # ASan/UBSan with ASLR off, which needs seccomp=unconfined in Docker.
+      - name: Run the tests (units, power cuts, damaged files)
+        run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src" -w /src/tests kaicanvas-host make coverage
+
+      - name: Check the saver's thread for races
+        run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src" -w /src/tests kaicanvas-host make tsan
+
+      - name: Compare the GPU's ink with the CPU's
+        run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src" -w /src/tests kaicanvas-host make gl
+
+      - name: Draw the screens and check every touch target
+        run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src" -w /src/tests/preview kaicanvas-host make
+
+      - name: Check the translation
+        run: python3 tools/lang_check.py data/lang_es.txt
