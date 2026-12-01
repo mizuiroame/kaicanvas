@@ -17,7 +17,6 @@
 #define PAN_SPEED 900.0f           // Layout pixels per second.
 #define ZOOM_SPEED 2.2f            // Times per second.
 #define ZOOM_STEP 1.25f
-#define WHEEL_STEP 1.1f
 
 void canvasInit(Canvas *c)
 {
@@ -380,9 +379,11 @@ static void moveCursor(App *app, const PadInput *pad)
     Canvas *c = &app->canvas;
     float area[4];
     canvasArea(app, area);
-    bool drawing = c->stroke != STROKE_NONE && c->by_pad;
-    if (stickCursorMove(&c->cursor, pad->lx, pad->ly, pad->seconds, SPEEDS[app->prefs.cursor_speed], drawing, area))
+    bool drawing = c->stroke != STROKE_NONE;
+    if (stickCursorMove(&c->cursor, pad->lx, pad->ly, pad->seconds, SPEEDS[app->prefs.cursor_speed], drawing, area)) {
         c->cursor_shown = true;
+        app->mouse.shown = false;
+    }
     if (drawing)
         drawMove(app, c->cursor.x, c->cursor.y);
 }
@@ -391,8 +392,8 @@ void canvasPad(App *app, const PadInput *pad)
 {
     static const uint64_t DRAW = HidNpadButton_A | HidNpadButton_ZR;
     Canvas *c = &app->canvas;
-    if (c->stroke != STROKE_NONE && !c->by_pad)
-        return;  // A finger is drawing.
+    if (c->stroke != STROKE_NONE && c->by != DRAW_BY_PAD)
+        return;  // A finger or the mouse is drawing.
     pressedButtons(app, pad->pressed);
     if (!canvasReady(app) || app->panel != PANEL_NONE)
         return;
@@ -400,40 +401,12 @@ void canvasPad(App *app, const PadInput *pad)
     moveCursor(app, pad);
     if (pad->pressed & DRAW) {
         c->cursor_shown = true;
-        drawBegin(app, c->cursor.x, c->cursor.y, true);
+        app->mouse.shown = false;
+        drawBegin(app, c->cursor.x, c->cursor.y, DRAW_BY_PAD);
     }
-    c->straight = c->stroke == STROKE_INK && c->by_pad && (pad->held & HidNpadButton_StickL);
-    if (c->stroke != STROKE_NONE && c->by_pad && !(pad->held & DRAW) && !c->mouse_buttons)
+    c->straight = c->stroke == STROKE_INK && (pad->held & HidNpadButton_StickL);
+    if (c->stroke != STROKE_NONE && !(pad->held & DRAW))
         drawEnd(app);
-}
-
-void appHandleMouse(App *app, const MouseSample *samples, int count, uint64_t now_ns)
-{
-    Canvas *c = &app->canvas;
-    app->now_ns = now_ns;
-    if (!canvasReady(app) || app->panel != PANEL_NONE)
-        return;
-    float area[4];
-    canvasArea(app, area);
-    for (int i = 0; i < count; i++) {
-        const MouseSample *m = &samples[i];
-        uint32_t pressed = m->buttons & ~c->mouse_buttons;
-        bool released = (c->mouse_buttons & MOUSE_DRAW) && !(m->buttons & MOUSE_DRAW);
-        c->mouse_buttons = m->buttons;
-        if (m->tracking) {
-            c->cursor.x = fminf(fmaxf(c->cursor.x + m->dx, area[0]), area[2]);
-            c->cursor.y = fminf(fmaxf(c->cursor.y + m->dy, area[1]), area[3]);
-            c->cursor_shown = true;
-        }
-        if (pressed & MOUSE_DRAW)
-            drawBegin(app, c->cursor.x, c->cursor.y, true);
-        else if (c->stroke != STROKE_NONE && c->by_pad && m->tracking)
-            drawMove(app, c->cursor.x, c->cursor.y);
-        if (released && c->by_pad)
-            drawEnd(app);
-        if (m->wheel != 0)
-            canvasZoom(app, m->wheel > 0 ? WHEEL_STEP : 1 / WHEEL_STEP, c->cursor.x, c->cursor.y);
-    }
 }
 
 // --- Touch ---
@@ -447,20 +420,23 @@ void canvasGesture(App *app, const GestureSample *sample)
     GestureOptions options = {.finger_pans = app->prefs.finger_pans};
     if (app->prefs.hand_zone > 0)
         options.hand_top = area[3] - (area[3] - area[1]) * HAND_SHARE[app->prefs.hand_zone];
-    c->cursor_shown = false;
+    c->cursor_shown = app->mouse.shown = false;
     GestureEvent e = gestureFeed(&c->gesture, &options, sample);
     switch (e.kind) {
     case GESTURE_BEGIN:
-        drawBegin(app, e.x, e.y, false);
+        drawBegin(app, e.x, e.y, DRAW_BY_FINGER);
         break;
     case GESTURE_MOVE:
-        drawMove(app, e.x, e.y);
+        if (c->by == DRAW_BY_FINGER)
+            drawMove(app, e.x, e.y);
         break;
     case GESTURE_END:
-        drawEnd(app);
+        if (c->by == DRAW_BY_FINGER)
+            drawEnd(app);
         break;
     case GESTURE_CANCEL:
-        drawCancel(app);
+        if (c->by == DRAW_BY_FINGER)
+            drawCancel(app);
         break;
     case GESTURE_PAN:
         if (!canvasReady(app))

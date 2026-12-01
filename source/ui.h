@@ -17,6 +17,8 @@
 void uiDraw(App *app, uint64_t now_ns);
 void uiDrawLibrary(App *app);
 void uiDrawCanvas(App *app, uint64_t now_ns);
+// The mouse's pointer, over everything.
+void uiDrawPointer(const App *app);
 void uiDrawRowsPanel(App *app);
 void uiDrawPick(App *app);
 void uiDrawMenus(App *app);  // The + menu, the exit question, the confirmations.

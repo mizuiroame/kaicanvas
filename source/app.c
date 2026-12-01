@@ -13,6 +13,7 @@
 #include "buttons.h"
 #include "lang.h"
 #include "measure.h"
+#include "mousecore.h"
 #include "theme.h"
 #include "ui.h"
 
@@ -86,6 +87,7 @@ bool appInit(App *app, const char *folder)
 bool appFree(App *app)
 {
     drawEnd(app);
+    appMouseStop(app);
     bool saved = saverStop();
     measureWrite();
     char path[APP_FOLDER_MAX + 32];
@@ -166,12 +168,14 @@ void appUpdate(App *app, uint64_t now_ns)
         appLibraryScroll(app, step);
     if (app->view == VIEW_CANVAS)
         canvasUpdate(app);
+    appMouseUpdate(app);
 }
 
 // --- Buttons ---
 
-void appHandlePad(App *app, const PadInput *pad, uint64_t now_ns)
+void appHandlePad(App *app, const PadInput *input, uint64_t now_ns)
 {
+    const PadInput without_mouse = mousePad(*input, app->mouse.on ? mouseSides() : 0), *pad = &without_mouse;
     app->now_ns = now_ns;
     uint64_t pressed = pad->pressed;
     if (pressed & ~BUTTONS_STICKS)

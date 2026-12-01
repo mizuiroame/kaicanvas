@@ -11,223 +11,16 @@
 #include <sys/stat.h>
 #include <time.h>
 
-#include "app.h"
 #include "buttons.h"
 #include "font.h"
-#include "gfx.h"
 #include "languages.h"
+#include "previewkit.h"
 #include "theme.h"
-#include "ui.h"
-#include "ui_hit.h"
 
-extern const char *g_preview_typed;
-
-#define FRAME_NS 16666667ull
-#define STEP_NS 300000000ull
-
-static uint32_t g_pixels[GFX_FB_WIDTH * GFX_FB_HEIGHT];
-static int g_problems, g_expected;
-static const char *g_dir;
-static uint64_t g_now = 1000000000ull;
-static App g_app;
-
-static void expectAt(int line, bool ok, const char *what)
-{
-    g_expected++;
-    if (!ok) {
-        printf("PREVIEW: line %d: %s\n", line, what);
-        g_problems++;
-    }
-}
-#define expect(ok, what) expectAt(__LINE__, ok, what)
-
-// --- Pictures and targets ---
-
-static void writePpm(const char *name)
-{
-    char path[512];
-    snprintf(path, sizeof(path), "%s/%s.ppm", g_dir, name);
-    FILE *f = fopen(path, "wb");
-    if (!f)
-        return;
-    fprintf(f, "P6\n%d %d\n255\n", GFX_FB_WIDTH, GFX_FB_HEIGHT);
-    for (int i = 0; i < GFX_FB_WIDTH * GFX_FB_HEIGHT; i++) {
-        uint32_t p = g_pixels[i];
-        unsigned char rgb[3] = {p & 0xFF, p >> 8 & 0xFF, p >> 16 & 0xFF};
-        fwrite(rgb, 1, 3, f);
-    }
-    fclose(f);
-}
-
-static void draw(void)
-{
-    gfxSetTarget(g_pixels, GFX_FB_WIDTH);
-    uiDraw(&g_app, g_now);
-    gfxSetTarget(NULL, 0);
-}
-
-static bool isBackground(const HitRegion *r)
-{
-    return r->kind == HIT_LIST || r->kind == HIT_OVERLAY_OUT || r->kind == HIT_CANVAS ||
-           ((r->kind == HIT_MENU_ITEM || r->kind == HIT_ROW || r->kind == HIT_PICK) && r->arg < 0);
-}
-
-// Every target's middle must find that target (not one drawn over it). The ones under an open panel don't count.
-static void checkTouch(const char *name)
-{
-    int first = 0;
-    for (int i = 0; i < uiHitCount(); i++)
-        if (uiHitAt(i)->kind == HIT_OVERLAY_OUT)
-            first = i;
-    for (int i = first; i < uiHitCount(); i++) {
-        const HitRegion *r = uiHitAt(i);
-        if (r->w <= 0 || r->h <= 0 || isBackground(r))
-            continue;
-        if (r->x < -1 || r->y < -1 || r->x + r->w > GFX_WIDTH + 1 || r->y + r->h > GFX_HEIGHT + 1 || r->w < 28 || r->h < 28) {
-            // A library cell cut by the list's edge may be thin: it's whole once scrolled.
-            if (r->kind != HIT_BOOK && r->kind != HIT_BOOK_OPTIONS) {
-                printf("TOUCH: %s: kind %d arg %d at %d,%d %dx%d is off the screen or too small\n", name, r->kind, r->arg,
-                       r->x, r->y, r->w, r->h);
-                g_problems++;
-            }
-        }
-        const HitRegion *found = uiHitFind(r->x + r->w / 2, r->y + r->h / 2);
-        if (found && found->kind == HIT_NOTICE)
-            continue;
-        if (found != r && !(found && found->kind == r->kind && found->arg == r->arg)) {
-            printf("TOUCH: %s: kind %d arg %d at %d,%d is covered by kind %d\n", name, r->kind, r->arg, r->x, r->y,
-                   found ? (int)found->kind : -1);
-            g_problems++;
-        }
-    }
-    if (uiHitCount() >= HIT_MAX_REGIONS) {
-        printf("TOUCH: %s: too many targets\n", name);
-        g_problems++;
-    }
-}
-
-static void shot(const char *name)
-{
-    g_app.notices = (Notices){0};
-    draw();
-    for (int i = 0; i < 100 && g_app.view == VIEW_CANVAS && g_app.canvas.tiles.missing > 0; i++)  // Until every tile is made.
-        draw();
-    checkTouch(name);
-    writePpm(name);
-}
-
-// --- Buttons, sticks and fingers ---
-
-static void frame(const PadInput *pad)
-{
-    g_now += FRAME_NS;
-    appHandlePad(&g_app, pad, g_now);
-    appUpdate(&g_app, g_now);
-}
-
-static void press(uint64_t buttons)
-{
-    g_now += STEP_NS;
-    PadInput pad = {.pressed = buttons, .held = buttons, .seconds = 1.0f / 60};
-    frame(&pad);
-    PadInput none = {.seconds = 1.0f / 60};
-    frame(&none);
-    draw();  // The touch targets of what's now on screen.
-}
-
-static void touchAt(int count, float x1, float y1, float x2, float y2)
-{
-    g_now += 4000000;
-    GestureSample s = {.count = count, .time_ns = g_now, .touches = {{1, x1, y1}, {2, x2, y2}}};
-    appHandleTouch(&g_app, &s, 1, g_now);
-}
-
-static void liftFinger(void)
-{
-    touchAt(0, 0, 0, 0, 0);
-    appUpdate(&g_app, g_now);
-    g_now += STEP_NS;
-    draw();
-}
-
-static const HitRegion *targetOf(HitKind kind, int arg)
-{
-    if (kind == HIT_BOOK || kind == HIT_BOOK_OPTIONS)  // Scrolled to, as a finger would.
-        appLibraryScroll(&g_app, arg / LIBRARY_COLUMNS * UI_CELL_H - g_app.scroll);
-    draw();
-    for (int i = uiHitCount() - 1; i >= 0; i--) {
-        const HitRegion *r = uiHitAt(i);
-        if (r->kind == kind && (arg < -1 || r->arg == arg))
-            return r;
-    }
-    return NULL;
-}
-
-// A tap on the target of kind and arg (-2: any), as a finger would: down, then up.
-static void tapAt(int line, HitKind kind, int arg)
-{
-    const HitRegion *r = targetOf(kind, arg);
-    if (!r) {
-        printf("PREVIEW: line %d: no target of kind %d arg %d to tap\n", line, (int)kind, arg);
-        g_problems++;
-        return;
-    }
-    float x = (float)r->x + (float)r->w / 2, y = (float)r->y + (float)r->h / 2;
-    touchAt(1, x, y, 0, 0);
-    g_now += 60000000;
-    liftFinger();
-}
-#define tap(kind, arg) tapAt(__LINE__, kind, arg)
-
-static void fingerStroke(float x0, float y0, float x1, float y1, float bend)
-{
-    for (int i = 0; i <= 60; i++) {
-        float t = (float)i / 60;
-        touchAt(1, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + bend * sinf(t * 6.2832f), 0, 0);
-    }
-    liftFinger();
-}
-
-// Waits for the saver, as frames go by.
-static bool settledNow(void)
-{
-    return !g_app.listing && !g_app.canvas.opening && !g_app.canvas.loading && saverState() == SAVER_ALL_SAVED;
-}
-
-static void settle(void)
-{
-    for (int i = 0; i < 2000; i++) {
-        struct timespec t = {0, 5000000};
-        nanosleep(&t, NULL);
-        g_now += FRAME_NS;
-        appUpdate(&g_app, g_now);
-        if (i >= 30 && settledNow())  // The library's own jobs say nothing until they're done.
-            return;
-    }
-    expect(false, "the saver settles");
-}
-
-static int shownNow(void)
-{
-    return pageShown(&g_app.canvas.page);
-}
+extern int g_sim_inits, g_sim_exits;
+extern uint32_t g_sim_sides;
 
 // --- Scenes ---
-
-static void newNotebook(const char *title)
-{
-    press(HidNpadButton_Y);
-    expect(g_app.panel == PANEL_NEW, "Y opens New notebook");
-    g_app.rows_cursor = 0;
-    g_preview_typed = title;
-    press(HidNpadButton_A);
-    expect(!strcmp(g_app.new_title, title), "A on the title types it");
-    g_app.rows_cursor = 3;
-    press(HidNpadButton_A);
-    settle();
-    expect(g_app.view == VIEW_CANVAS && canvasReady(&g_app), "Create opens the canvas");
-    draw();
-}
 
 static void drawWriting(void)
 {
@@ -364,23 +157,69 @@ static void canvasPadScenes(void)
     expect(g_app.prefs.pen_color == color + 1 && g_app.prefs.pen_width == width, "Right changes the color");
     press(HidNpadButton_Left);
     expect(g_app.prefs.pen_color == color, "Left changes it back");
-    // The mouse, as it will be fed.
-    MouseSample m[3] = {{.dx = 30, .tracking = true}, {.dx = 60, .buttons = MOUSE_DRAW, .tracking = true},
-                        {.dx = 50, .dy = 20, .buttons = MOUSE_DRAW, .tracking = true}};
-    appHandleMouse(&g_app, m, 3, g_now);
+}
+
+static void mouseAt(float x, float y, uint32_t buttons)
+{
+    MouseSample s = {(x - g_app.mouse.x), (y - g_app.mouse.y), 0, buttons};
+    g_now += 5000000;
+    appHandleMouse(&g_app, &s, 1, g_now);
+}
+
+static void clickOn(HitKind kind, int arg)
+{
+    const HitRegion *r = targetOf(kind, arg);
+    expect(r != NULL, "the target to click is there");
+    if (!r)
+        return;
+    float x = (float)r->x + (float)r->w / 2, y = (float)r->y + (float)r->h / 2;
+    mouseAt(x, y, 0);
+    mouseAt(x, y, MOUSE_DRAW);
+    mouseAt(x, y, 0);
+    draw();
+}
+
+static void mouseScenes(void)
+{
+    int before = shownNow();
+    expect(!g_app.mouse.on && g_sim_inits == 0, "the mouse is off until it's asked for");
+    mouseAt(600, 400, MOUSE_DRAW);
+    expect(g_app.canvas.stroke == STROKE_NONE, "and off it does nothing");
+    appMouseSet(&g_app, true);
+    for (int i = 0; i < 30; i++)
+        mouseAt(400 + (float)i * 10, 600 - (float)(i % 7), MOUSE_DRAW);
+    expect(g_app.canvas.stroke == STROKE_INK, "its button draws while held");
     hold(0, 0, 0, 0, 0, 0, 3);
-    expect(g_app.canvas.stroke == STROKE_INK, "the mouse's button draws while held");
-    MouseSample air = {.dx = 500, .buttons = MOUSE_DRAW}, up = {.tracking = true};
-    float cx = g_app.canvas.cursor.x;
-    appHandleMouse(&g_app, &air, 1, g_now);
-    expect(g_app.canvas.cursor.x == cx, "in the air it doesn't move");
-    appHandleMouse(&g_app, &up, 1, g_now);
-    expect(g_app.canvas.stroke == STROKE_NONE && shownNow() == before + 3, "let go, it ends");
-    MouseSample wheel = {.wheel = 1, .tracking = true};
-    appHandleMouse(&g_app, &wheel, 1, g_now);
-    expect(viewportPercent(&g_app.canvas.view) == 110, "its wheel zooms");
+    expect(g_app.canvas.stroke == STROKE_INK, "whatever the pad does");
+    shot("18-canvas-mouse");
+    mouseAt(700, 600, 0);
+    expect(g_app.canvas.stroke == STROKE_NONE && shownNow() == before + 1, "let go, it ends");
+    clickOn(HIT_UNDO, 0);
+    expect(shownNow() == before, "it clicks the controls");
+    clickOn(HIT_REDO, 0);
+    clickOn(HIT_TOOLS, 0);
+    expect(g_app.panel == PANEL_TOOLS, "the three dots");
+    shot("19-canvas-mouse-panel");
+    clickOn(HIT_ROW_STEP, 1);
+    expect(g_app.prefs.tool == TOOL_MARKER, "a panel's value");
+    clickOn(HIT_ROW_STEP, 0);
+    mouseAt(20, 400, MOUSE_DRAW);
+    mouseAt(20, 400, 0);
+    expect(g_app.panel == PANEL_NONE, "outside, it closes");
+    MouseSample wheel = {.wheel = 1};
+    for (int i = 0; i < 30; i++) {
+        g_now += FRAME_NS;
+        appHandleMouse(&g_app, &wheel, 1, g_now);
+    }
+    expect(viewportPercent(&g_app.canvas.view) > 130, "its wheel zooms");
     press(HidNpadButton_StickR);
-    expect(mouseRead(m) == 0 && !mouseInit(), "the console's mouse is off");
+    g_sim_sides = MOUSE_RIGHT;
+    hold(HidNpadButton_ZR, HidNpadButton_ZR, 0, 0, 20000, 20000, 3);
+    expect(g_app.canvas.stroke == STROKE_NONE && viewportPercent(&g_app.canvas.view) == 100,
+           "ZR and the stick of the Joy-Con on the table aren't the pad's");
+    g_sim_sides = 0;
+    appMouseSet(&g_app, false);
+    expect(g_sim_inits == 1 && g_sim_exits == 1, "started once, ended once");
 }
 
 static void pagesScenes(void)
@@ -758,15 +597,12 @@ static void tvScene(void)
     settle();
 }
 
-int main(int argc, char **argv)
+static void everyScene(void)
 {
-    g_dir = argc > 1 ? argv[1] : "shots";
-    if (!fontInit() || !appInit(&g_app, "home"))
-        return 1;
-    g_app.sys = (SysInfo){.has_time = true, .hour = 9, .minute = 41, .has_battery = true, .battery_percent = 64};
     libraryScenes();
     canvasTouchScenes();
     canvasPadScenes();
+    mouseScenes();
     pagesScenes();
     menuScenes();
     settingsScenes();
@@ -777,6 +613,18 @@ int main(int argc, char **argv)
     damagedNotebook();
     impatient();
     tvScene();
+}
+
+int main(int argc, char **argv)
+{
+    g_dir = argc > 1 ? argv[1] : "shots";
+    if (!fontInit() || !appInit(&g_app, "home"))
+        return 1;
+    g_app.sys = (SysInfo){.has_time = true, .hour = 9, .minute = 41, .has_battery = true, .battery_percent = 64};
+    if (getenv("KAICANVAS_DEMO"))
+        demoScenes();
+    else
+        everyScene();
     press(HidNpadButton_Plus);
     press(HidNpadButton_Plus);
     press(HidNpadButton_Plus);

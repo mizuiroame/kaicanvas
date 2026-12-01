@@ -23,6 +23,8 @@ typedef struct {
     int hand_zone;       // 0 to PREFS_HAND_STEPS - 1.
     bool finger_pans;
     int cursor_speed;    // 0 to PREFS_SPEED_STEPS - 1.
+    bool mouse;          // The Joy-Con as a mouse.
+    int mouse_speed;     // 0 to PREFS_SPEED_STEPS - 1.
     // Display.
     char language[LANGUAGE_ID_MAX];
     int accent;

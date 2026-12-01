@@ -171,4 +171,5 @@ void uiDraw(App *app, uint64_t now_ns)
     NoticeView views[NOTICE_STACK + 1];
     int count = noticeVisible(&app->notices, now_ns, views);
     uiDrawNotices(views, count);
+    uiDrawPointer(app);
 }

@@ -83,7 +83,7 @@ static void press(uint64_t button)
 
 static void strokeAt(float x, float y)
 {
-    drawBegin(&g_app, x, y, false);
+    drawBegin(&g_app, x, y, DRAW_BY_FINGER);
     for (int i = 1; i < 20; i++)
         drawMove(&g_app, x + (float)i * 5, y + (float)(i % 4));
     drawEnd(&g_app);
@@ -132,19 +132,19 @@ static void oddStrokes(void)
     strokeAt(-5000, -5000);
     CHECK(pageShown(&c->page) == 0);  // All of it off the page: nothing kept.
     // One longer than a stroke can be goes on as another, with nothing missing between them.
-    drawBegin(&g_app, 200, 200, false);
+    drawBegin(&g_app, 200, 200, DRAW_BY_FINGER);
     for (int i = 0; i < 3000; i++)
         drawMove(&g_app, 200 + (float)(i % 2) * 800, 200 + (float)(i % 300));
     drawEnd(&g_app);
     CHECK(pageShown(&c->page) >= 2 && c->page.items[0].count == INK_POINTS_MAX);
     int before = pageShown(&c->page);
-    drawBegin(&g_app, 300, 300, false);
+    drawBegin(&g_app, 300, 300, DRAW_BY_FINGER);
     drawMove(&g_app, 400, 400);
     drawCancel(&g_app);
     CHECK(pageShown(&c->page) == before);
     // The eraser taken back.
     canvasSetTool(&g_app, TOOL_ERASER);
-    drawBegin(&g_app, 600, 250, false);
+    drawBegin(&g_app, 600, 250, DRAW_BY_FINGER);
     drawMove(&g_app, 620, 350);
     CHECK(pageShown(&c->page) < before);
     drawCancel(&g_app);
@@ -156,7 +156,7 @@ static void oddStrokes(void)
         strokeAt(300 + (float)(i % 20), 300 + (float)(i / 20));
     CHECK(pageShown(&c->page) == 400);
     canvasSetTool(&g_app, TOOL_ERASER);
-    drawBegin(&g_app, 310, 250, false);
+    drawBegin(&g_app, 310, 250, DRAW_BY_FINGER);
     drawMove(&g_app, 310, 400);
     drawEnd(&g_app);
     CHECK(pageShown(&c->page) == 0);
@@ -165,7 +165,7 @@ static void oddStrokes(void)
     CHECK(waitState(SAVER_ALL_SAVED));
     // A panel opened in the middle of a stroke ends it.
     canvasSetTool(&g_app, TOOL_PEN);
-    drawBegin(&g_app, 300, 500, true);
+    drawBegin(&g_app, 300, 500, DRAW_BY_PAD);
     drawMove(&g_app, 500, 500);
     press(HidNpadButton_Plus);
     CHECK(g_app.panel == PANEL_MENU && c->stroke == STROKE_NONE && pageShown(&c->page) == 401);

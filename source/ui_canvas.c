@@ -93,22 +93,41 @@ static void drawPage(App *app)
     gfxResetClip();
 }
 
+// Where the stick's cursor (or the mouse) would draw.
+static void drawCursorAt(const App *app, float x, float y)
+{
+    float r = 8;
+    if (app->prefs.tool != TOOL_HAND)  // As big as what it draws.
+        r = fmaxf((float)toolWidth((Tool)app->prefs.tool, *canvasWidth((App *)app)) / 2 * app->canvas.view.scale, 2);
+    gfxArc(x, y, r + 1.5f, 3.0f, 0, 6.2832f, GFX_RGB(0xFF, 0xFF, 0xFF));
+    gfxArc(x, y, r + 1.5f, 1.5f, 0, 6.2832f, GFX_RGB(0x10, 0x10, 0x14));
+    if (r >= 6)
+        return;
+    for (int i = 0; i < 4; i++) {  // Too small to see: a cross around it.
+        float dx = i < 2 ? (i ? 1.0f : -1.0f) : 0, dy = i < 2 ? 0 : (i == 2 ? 1.0f : -1.0f);
+        gfxLine(x + dx * (r + 5), y + dy * (r + 5), x + dx * (r + 13), y + dy * (r + 13), 2.5f, GFX_RGB(0x10, 0x10, 0x14));
+    }
+}
+
 static void drawCursor(const App *app)
 {
     const Canvas *c = &app->canvas;
-    if (!c->cursor_shown || !canvasReady(app) || app->panel != PANEL_NONE)
+    if (c->cursor_shown && canvasReady(app) && app->panel == PANEL_NONE)
+        drawCursorAt(app, c->cursor.x, c->cursor.y);
+}
+
+void uiDrawPointer(const App *app)
+{
+    const AppMouse *m = &app->mouse;
+    if (!m->on || !m->shown)
         return;
-    float x = c->cursor.x, y = c->cursor.y, r = 8;
-    if (app->prefs.tool != TOOL_HAND)  // As big as what it draws.
-        r = fmaxf((float)toolWidth((Tool)app->prefs.tool, *canvasWidth((App *)app)) / 2 * c->view.scale, 2);
-    gfxArc(x, y, r + 1.5f, 3.0f, 0, 6.2832f, GFX_RGB(0xFF, 0xFF, 0xFF));
-    gfxArc(x, y, r + 1.5f, 1.5f, 0, 6.2832f, GFX_RGB(0x10, 0x10, 0x14));
-    if (r < 6) {  // Too small to see: a cross around it.
-        for (int i = 0; i < 4; i++) {
-            float dx = i < 2 ? (i ? 1.0f : -1.0f) : 0, dy = i < 2 ? 0 : (i == 2 ? 1.0f : -1.0f);
-            gfxLine(x + dx * (r + 5), y + dy * (r + 5), x + dx * (r + 13), y + dy * (r + 13), 2.5f, GFX_RGB(0x10, 0x10, 0x14));
-        }
+    const HitRegion *r = uiHitFind((int)m->x, (int)m->y);
+    if (r && r->kind == HIT_CANVAS && app->panel == PANEL_NONE) {
+        drawCursorAt(app, m->x, m->y);
+        return;
     }
+    gfxTriangle(m->x - 2, m->y - 4, m->x - 2, m->y + 23, m->x + 17, m->y + 16, GFX_RGB(0x10, 0x10, 0x14));
+    gfxTriangle(m->x, m->y, m->x, m->y + 19, m->x + 13, m->y + 14, GFX_RGB(0xFF, 0xFF, 0xFF));
 }
 
 // --- The strip ---

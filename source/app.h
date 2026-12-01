@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "app_pad.h"
 #include "gesture.h"
 #include "inktools.h"
 #include "kinetic.h"
@@ -87,19 +88,13 @@ typedef struct {
 typedef enum { CONFIRM_TRASH, CONFIRM_DELETE, CONFIRM_CLEAR_PAGE, CONFIRM_DELETE_PAGE, CONFIRM_RESTORE } ConfirmKind;
 typedef enum { PICK_LANGUAGE, PICK_BACKGROUND } PickKind;
 
-// The buttons and sticks of a frame.
-typedef struct {
-    uint64_t pressed, held;
-    int lx, ly, rx, ry;  // Sticks, -STICK_MAX to STICK_MAX, up positive.
-    float seconds;       // Since the last frame.
-} PadInput;
-
 // A notebook as the library shows it.
 typedef struct {
     LibraryEntry entry;
     uint32_t *cover;  // thumb's pixels, 0xAABBGGRR, made when first shown.
 } Notebook;
 
+typedef enum { DRAW_BY_FINGER, DRAW_BY_PAD, DRAW_BY_MOUSE } DrawBy;
 typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING } StrokeState;
 
 typedef struct {
@@ -117,7 +112,7 @@ typedef struct {
     // Drawing.
     Gesture gesture;
     StrokeState stroke;
-    bool by_pad;            // The stroke is the stick's (or the mouse's), not a finger's.
+    DrawBy by;              // Whose the stroke is.
     StrokeBuilder builder;
     bool straight;          // A straight line from where it began.
     int64_t *erasing;       // What the eraser went over in this stroke,
@@ -125,8 +120,17 @@ typedef struct {
     float erase_x, erase_y; // and where it was, units.
     StickCursor cursor;     // Layout pixels.
     bool cursor_shown;
-    uint32_t mouse_buttons;
 } Canvas;
+
+// The Joy-Con mouse (app_mouse.c).
+typedef struct {
+    bool on;         // Started,
+    bool tried;      // or tried to, in this session.
+    bool shown;      // Its pointer.
+    float x, y;      // Layout pixels.
+    uint32_t buttons;
+    uint64_t last_ns;
+} AppMouse;
 
 typedef struct {
     char folder[APP_FOLDER_MAX];     // KaiCanvas' own files (next to the NRO).
@@ -155,6 +159,7 @@ typedef struct {
     bool listing;
 
     Canvas canvas;
+    AppMouse mouse;
 
     // Panels.
     int settings_page, settings_cursor, rows_cursor;
@@ -176,6 +181,11 @@ void appHandlePad(App *app, const PadInput *pad, uint64_t now_ns);
 // Every sample of the panel since the last frame, oldest first.
 void appHandleTouch(App *app, const GestureSample *samples, int count, uint64_t now_ns);
 void appHandleMouse(App *app, const MouseSample *samples, int count, uint64_t now_ns);
+bool appMouseStart(App *app);
+void appMouseStop(App *app);
+// The setting: on starts the mouse (and stays off if it can't), off ends it.
+void appMouseSet(App *app, bool on);
+void appMouseUpdate(App *app);
 
 // A frame's times, microseconds: since the one before began, and its work up to showing it (measure.h).
 void appMeasure(App *app, uint64_t between_us, uint64_t work_us);
@@ -235,7 +245,7 @@ int *canvasWidth(App *app);
 void canvasStepColor(App *app, int by);
 void canvasStepWidth(App *app, int by);
 // A stroke at layout pixels (app_draw.c).
-void drawBegin(App *app, float x, float y, bool by_pad);
+void drawBegin(App *app, float x, float y, DrawBy by);
 void drawMove(App *app, float x, float y);
 void drawEnd(App *app);
 void drawCancel(App *app);

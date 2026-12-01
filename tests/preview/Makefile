@@ -33,9 +33,9 @@ $(OUT)/sqlite3.o: $(TP)/sqlite/sqlite3.c
 	@mkdir -p $(OUT)
 	$(CC) -O1 -g $(SQLITE_FLAGS) -c $< -o $@
 
-$(OUT)/preview: preview.c host_stubs.c font_system_host.c $(SOURCES) $(wildcard $(SRC)/*.h) $(EMBED) $(OUT)/sqlite3.o
+$(OUT)/preview: preview.c previewkit.c demo.c host_stubs.c font_system_host.c ../mouse_sim.c $(SOURCES) $(wildcard $(SRC)/*.h) previewkit.h $(EMBED) $(OUT)/sqlite3.o
 	@echo building the preview
-	@$(CC) $(CFLAGS) preview.c host_stubs.c font_system_host.c $(SOURCES) $(EMBED) $(OUT)/sqlite3.o -o $@ -lm -pthread
+	@$(CC) $(CFLAGS) preview.c previewkit.c demo.c host_stubs.c font_system_host.c ../mouse_sim.c $(SOURCES) $(EMBED) $(OUT)/sqlite3.o -o $@ -lm -pthread
 
 clean:
 	rm -rf $(OUT)

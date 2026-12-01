@@ -25,7 +25,8 @@
 static int drawAboutText(int x, int y, int w, bool draw)
 {
     const char *paragraphs[] = {
-        T("Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0."),
+        T("Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0, without "
+          "warranty. Its source: github.com/mizuiroame/kaicanvas"),
         T("Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). "
           "Pictures and letters: stb_image and stb_truetype (public domain)."),
         T("Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Also libnx, libounce (ISC) and Mesa (MIT)."),

@@ -35,3 +35,4 @@ void testFiles(void);
 void testPowerCuts(void);
 void testApp(void);
 void testMeasure(void);
+void testMouse(void);

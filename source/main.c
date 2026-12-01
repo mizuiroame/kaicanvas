@@ -82,7 +82,6 @@ static void runLoop(App *app)
     hidInitializeTouchScreen();
     InputRepeat repeat;
     inputRepeatInit(&repeat, BUTTONS_REPEATING);
-    bool mouse = mouseInit();
     uint64_t last = nowNs(), work = 0;
     while (!app->quit && appletMainLoop()) {
         padUpdate(&pad);
@@ -91,8 +90,8 @@ static void runLoop(App *app)
         readPad(app, &pad, &repeat, now, last);
         readTouch(app, now);
         MouseSample samples[MOUSE_SAMPLES];
-        if (mouse)
-            appHandleMouse(app, samples, mouseRead(samples), now);
+        if (app->mouse.on)
+            appHandleMouse(app, samples, mouseRead(samples, now), now);
         last = now;
         appUpdate(app, now);
         sysinfoGet(&app->sys, now);
@@ -101,7 +100,6 @@ static void runLoop(App *app)
         work = nowNs() - now;
         gfxEnd();
     }
-    mouseExit();
 }
 
 // Shows a message on libnx's text console until + is pressed, and writes it to error.txt in KaiCanvas' folder.

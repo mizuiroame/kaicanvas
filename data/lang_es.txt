@@ -338,8 +338,8 @@ Cuaderno %d
 Notebooks
 Cuadernos
 
-Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0.
-Notas y dibujo para homebrew de Switch 2, por Mizuiro. Software libre bajo la GNU AGPL 3.0.
+Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0, without warranty. Its source: github.com/mizuiroame/kaicanvas
+Notas y dibujo para homebrew de Switch 2, por Mizuiro. Software libre bajo la GNU AGPL 3.0, sin garantía. Su código: github.com/mizuiroame/kaicanvas
 
 Off
 Apagado
@@ -565,3 +565,18 @@ Grosor
 
 Yellow
 Amarillo
+
+Joy-Con mouse
+Joy-Con como mouse
+
+New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
+Nuevo y poco probado: un Joy-Con 2 sobre la mesa dibuja con su botón L o R.
+
+Mouse speed
+Velocidad del mouse
+
+How far the pointer goes.
+Cuánto avanza el puntero.
+
+The Joy-Con mouse couldn't start: it stays off.
+El Joy-Con como mouse no pudo iniciar: queda apagado.

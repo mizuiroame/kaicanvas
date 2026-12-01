@@ -19,7 +19,7 @@ typedef struct {
     int max;
 } Number;
 
-#define NUMBERS 17
+#define NUMBERS 19
 
 static void numbersOf(Prefs *p, Number out[NUMBERS])
 {
@@ -32,6 +32,8 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
         {"hand_zone", &p->hand_zone, NULL, PREFS_HAND_STEPS - 1},
         {"finger_pans", NULL, &p->finger_pans, 1},
         {"cursor_speed", &p->cursor_speed, NULL, PREFS_SPEED_STEPS - 1},
+        {"mouse", NULL, &p->mouse, 1},
+        {"mouse_speed", &p->mouse_speed, NULL, PREFS_SPEED_STEPS - 1},
         {"accent", &p->accent, NULL, THEME_ACCENT_COUNT - 1},
         {"background_blur", &p->background_blur, NULL, BLUR_COUNT - 1},
         {"clock_24h", NULL, &p->clock_24h, 1},
@@ -59,6 +61,7 @@ void prefsDefaults(Prefs *p)
     p->smoothing = 2;
     p->speed_width = true;
     p->cursor_speed = 2;
+    p->mouse_speed = 2;
     p->background_blur = BLUR_MEDIUM;
     p->clock_24h = true;
     p->canvas_help = true;

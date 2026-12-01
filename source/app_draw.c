@@ -152,14 +152,14 @@ static void cancelErasing(Canvas *c)
 
 // --- Any tool ---
 
-void drawBegin(App *app, float x, float y, bool by_pad)
+void drawBegin(App *app, float x, float y, DrawBy by)
 {
     Canvas *c = &app->canvas;
     if (!canvasReady(app))
         return;
     if (c->stroke != STROKE_NONE)
         drawEnd(app);
-    c->by_pad = by_pad;
+    c->by = by;
     float px, py;
     viewportToPage(&c->view, x, y, &px, &py);
     c->erase_x = px, c->erase_y = py;

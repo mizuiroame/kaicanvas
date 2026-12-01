@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Pictures, targets, buttons, sticks and fingers for the preview (previewkit.c), shared by its scenes.
+#pragma once
+
+#include "app.h"
+#include "gfx.h"
+#include "ui.h"
+#include "ui_hit.h"
+
+#define FRAME_NS 16666667ull
+#define STEP_NS 300000000ull
+#define expect(ok, what) expectAt(__LINE__, ok, what)
+#define tap(kind, arg) tapAt(__LINE__, kind, arg)
+
+extern const char *g_preview_typed;
+extern int g_problems, g_expected;
+extern const char *g_dir;
+extern uint64_t g_now;
+extern App g_app;
+
+void expectAt(int line, bool ok, const char *what);
+void writePpm(const char *name);
+void draw(void);
+bool isBackground(const HitRegion *r);
+void checkTouch(const char *name);
+void shot(const char *name);
+void frame(const PadInput *pad);
+void press(uint64_t buttons);
+void touchAt(int count, float x1, float y1, float x2, float y2);
+void liftFinger(void);
+const HitRegion *targetOf(HitKind kind, int arg);
+void tapAt(int line, HitKind kind, int arg);
+void fingerStroke(float x0, float y0, float x1, float y1, float bend);
+bool settledNow(void);
+void settle(void);
+int shownNow(void);
+void newNotebook(const char *title);
+void demoScenes(void);  // demo.c

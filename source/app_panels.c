@@ -15,7 +15,7 @@
 enum {
     R_OPEN_LIBRARY, R_OPEN_DRAWING, R_OPEN_DISPLAY, R_OPEN_ABOUT,
     R_FOLDER, R_PAPER, R_SIZE, R_BACKUPS,
-    R_SMOOTHING, R_SPEED_WIDTH, R_HAND, R_FINGER, R_CURSOR,
+    R_SMOOTHING, R_SPEED_WIDTH, R_HAND, R_FINGER, R_CURSOR, R_MOUSE, R_MOUSE_SPEED,
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
@@ -101,7 +101,12 @@ static int drawingRows(const App *app, PanelRow *rows)
     rows[3] = named(R_FINGER, ROW_STEP, N_("One finger"), p->finger_pans ? N_("Moves the page") : N_("Draws"),
                     N_("Moving the page is for drawing with the sticks."));
     rows[4] = number(R_CURSOR, N_("Cursor speed"), "%.0f", p->cursor_speed + 1, N_("The left stick's cursor."));
-    return 5;
+    rows[5] = named(R_MOUSE, ROW_STEP, N_("Joy-Con mouse"), yesNo(p->mouse),
+                    N_("New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button."));
+    if (!p->mouse)
+        return 6;
+    rows[6] = number(R_MOUSE_SPEED, N_("Mouse speed"), "%.0f", p->mouse_speed + 1, N_("How far the pointer goes."));
+    return 7;
 }
 
 static int displayRows(const App *app, PanelRow *rows)
@@ -332,6 +337,12 @@ static void setDrawing(App *app, int id, int step)
     case R_FINGER:
         p->finger_pans = !p->finger_pans;
         break;
+    case R_MOUSE:
+        appMouseSet(app, !p->mouse);
+        break;
+    case R_MOUSE_SPEED:
+        p->mouse_speed = clampStep(p->mouse_speed, step, PREFS_SPEED_STEPS);
+        break;
     default:
         p->cursor_speed = clampStep(p->cursor_speed, step, PREFS_SPEED_STEPS);
         break;
@@ -403,7 +414,7 @@ static void doSetting(App *app, int id, int step)
         app->prefs.new_size = (PageSize)wrap((int)app->prefs.new_size, step, SIZE_COUNT);
     } else if (id == R_PAPER) {
         app->prefs.new_paper = (Paper)wrap((int)app->prefs.new_paper, step, PAPER_COUNT);
-    } else if (id >= R_SMOOTHING && id <= R_CURSOR) {
+    } else if (id >= R_SMOOTHING && id <= R_MOUSE_SPEED) {
         setDrawing(app, id, step);
     } else if (id >= R_LANGUAGE && id <= R_HELP) {
         setDisplay(app, id, step);
