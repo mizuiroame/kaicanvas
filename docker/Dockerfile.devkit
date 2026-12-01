@@ -1,0 +1,7 @@
+# The console build of KaiCanvas and of its input test. Nothing is added to the
+# image of the family's devkit (libounce, OunceVK's OpenGL ES, zlib); it only gets a name
+# of its own, so a change here never touches a sibling's image.
+#   docker build -t kaicanvas-devkit -f docker/Dockerfile.devkit docker
+ARG DEVKIT_IMAGE=kaireader-devkit:latest
+FROM ${DEVKIT_IMAGE}
+WORKDIR /src

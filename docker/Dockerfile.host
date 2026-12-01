@@ -1,0 +1,8 @@
+# The host tests, the previews and the GPU check (Mesa's software OpenGL ES).
+#   docker build -t kaicanvas-host -f docker/Dockerfile.host docker
+ARG HOST_IMAGE=kaireader-host:latest
+FROM ${HOST_IMAGE}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri python3-pil \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src

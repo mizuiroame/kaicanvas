@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jpg binary
+*.ttf binary
+*.png binary
+*.ktrace text eol=lf
+*.ppm binary
