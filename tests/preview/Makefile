@@ -1,0 +1,41 @@
+# Renders KaiCanvas' screens on the PC and checks every touch target, in the kaicanvas-host image:
+#   make -C tests/preview
+# Writes build/shots/*.png. KAICANVAS_CJK_FONT may name a font for Japanese, Chinese and Korean.
+CC      ?= gcc
+SRC     := ../../source
+TP      := ../../third_party
+OUT     := build
+SAN     := -fsanitize=address,undefined -fno-omit-frame-pointer
+SQLITE_FLAGS := -DSQLITE_OS_OTHER=1 -DSQLITE_THREADSAFE=0 -DSQLITE_TEMP_STORE=3 -DSQLITE_OMIT_LOAD_EXTENSION \
+                -DSQLITE_OMIT_WAL -DSQLITE_DEFAULT_MEMSTATUS=0
+CFLAGS  := -std=gnu11 -O1 -g -Wall -Wextra -fwrapv -pthread $(SAN) -DKAICANVAS_VERSION=\"0.1.0\" -I$(SRC) -I$(TP) -I$(TP)/sqlite -I$(OUT)
+SOURCES := $(filter-out %_switch.c %/font_system.c %/keyboard_system.c %/sysinfo.c %/main.c %/gfx_gl.c %/inkgl.c,$(wildcard $(SRC)/*.c))
+EMBED   := $(OUT)/font_regular_ttf.c $(OUT)/font_bold_ttf.c $(OUT)/about_icon_png.c $(OUT)/brand_seal_png.c \
+           $(OUT)/brand_word_png.c $(OUT)/lang_es_txt.c
+
+.PHONY: run clean
+
+run: $(OUT)/preview
+	rm -rf $(OUT)/home $(OUT)/shots && mkdir -p $(OUT)/home $(OUT)/shots
+	cd $(OUT) && timeout 600 setarch $$(uname -m) -R ./preview shots
+	python3 topng.py $(OUT)/shots
+
+$(OUT)/%_ttf.c: ../../data/%.ttf embed.py
+	python3 embed.py $< $(OUT) $*_ttf
+
+$(OUT)/%_png.c: ../../data/%.png embed.py
+	python3 embed.py $< $(OUT) $*_png
+
+$(OUT)/lang_%_txt.c: ../../data/lang_%.txt embed.py
+	python3 embed.py $< $(OUT) lang_$*_txt
+
+$(OUT)/sqlite3.o: $(TP)/sqlite/sqlite3.c
+	@mkdir -p $(OUT)
+	$(CC) -O1 -g $(SQLITE_FLAGS) -c $< -o $@
+
+$(OUT)/preview: preview.c host_stubs.c font_system_host.c $(SOURCES) $(wildcard $(SRC)/*.h) $(EMBED) $(OUT)/sqlite3.o
+	@echo building the preview
+	@$(CC) $(CFLAGS) preview.c host_stubs.c font_system_host.c $(SOURCES) $(EMBED) $(OUT)/sqlite3.o -o $@ -lm -pthread
+
+clean:
+	rm -rf $(OUT)
