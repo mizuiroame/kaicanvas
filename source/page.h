@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// A page in memory: its items (also the erased ones that undo can bring
+// back) and its history of operations. Pure: the app draws from it, and the
+// store (store.h) saves the same operations in the same order.
+#pragma once
+
+#include <stddef.h>
+
+#include "ink.h"
+
+#define PAGE_HISTORY 500        // Operations that can be undone, per page.
+#define PAGE_ITEMS_MAX 50000
+#define PAGE_POINTS_MAX 4000000  // About 48 MB.
+#define PAGE_SIZE_MIN INK_PT(72)
+#define PAGE_SIZE_MAX INK_PT(2000)
+
+typedef enum { PAPER_PLAIN, PAPER_RULED, PAPER_GRID, PAPER_DOTS, PAPER_COUNT } Paper;
+typedef enum { SIZE_SCREEN, SIZE_A4, SIZE_LETTER, SIZE_COUNT } PageSize;  // SIZE_SCREEN: 16:9, the default.
+typedef enum { OP_ADD = 1, OP_ERASE = 2 } OpKind;
+
+typedef struct {
+    int64_t id;
+    OpKind kind;
+    int64_t *items;  // The items added or erased.
+    int count;
+} PageOp;
+
+typedef struct {
+    int64_t id;
+    int w, h;  // Units.
+    Paper paper;
+    InkItem *items;  // By id: oldest (at the bottom) first.
+    int item_count, item_capacity;
+    size_t point_count;
+    PageOp *ops;     // Oldest first; those from op_position on are undone (they can be redone).
+    int op_count, op_capacity, op_position;
+} Page;
+
+void pageInit(Page *p);
+void pageFree(Page *p);
+void pageDimensions(PageSize size, int *w, int *h);
+
+// Adds an item (its points become the page's) with operation op_id. The undone operations are forgotten.
+// False, with nothing changed and the points still the caller's, if there's no room.
+bool pageAdd(Page *p, InkItem item, int64_t op_id);
+// Erases the items (on the page) as one operation. False if nothing changed.
+bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id);
+// Undoes the last operation, or redoes the last undone one: the area that changed. False if there's none.
+bool pageUndo(Page *p, InkBox *changed);
+bool pageRedo(Page *p, InkBox *changed);
+bool pageCanUndo(const Page *p);
+bool pageCanRedo(const Page *p);
+// The operations older than PAGE_HISTORY are forgotten, with what they erased. pageAdd and pageErase call it.
+void pageTrim(Page *p);
+
+InkItem *pageFind(Page *p, int64_t id);
+static inline bool pageShows(const InkItem *item)
+{
+    return item->deleted_op == 0 && !item->hidden;
+}
+// The items on the page that the eraser's path touches: up to max ids; how many.
+int pageTouched(const Page *p, float x0, float y0, float x1, float y1, float radius, int64_t *ids, int max);
+// Items shown.
+int pageShown(const Page *p);
+
+// For the store's loading: appends an item (ids must grow) or an operation, as saved. False if they can't be.
+bool pageLoadItem(Page *p, InkItem item);
+bool pageLoadOp(Page *p, PageOp op);
