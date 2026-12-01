@@ -15,13 +15,13 @@ BASE    := -DKAICANVAS_VERSION=\"test\" -std=gnu11 -g -Wall -Wextra -fwrapv -pth
 CFLAGS  := $(BASE) -O1 $(SAN)
 OBJDIR  := build
 
-CORE    := ink.c stroke.c page.c idlist.c paper.c inkcpu.c viewport.c gesture.c stickcursor.c touchring.c ktrace.c \
+CORE    := ink.c stroke.c page.c idlist.c paper.c inkcpu.c viewport.c gesture.c stickcursor.c touchring.c ktrace.c pacing.c \
            fileio.c store.c store_data.c library.c saver.c saver_jobs.c kvfs.c applog.c lang.c measure.c
 DRAW    := tiles.c inkdraw_cpu.c gfx.c
 APP     := app.c app_canvas.c app_draw.c app_library.c app_panels.c app_menu.c app_measure.c prefs.c inktools.c app_mouse.c mousecore.c touch.c kinetic.c input.c notice.c theme.c \
            languages.c background.c image_impl.c util.c ui_hit.c approot.c
 TESTS   := test_main.c test_ink.c test_page.c test_render.c test_files.c test_store.c test_library.c test_saver.c \
-           test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c mouse_sim.c preview/host_stubs.c
+           test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c test_pacing.c mouse_sim.c preview/host_stubs.c
 EMBED   := preview/build/lang_es_txt.c
 # Every file operation goes through cutdisk.c: it records them, fails them, and refuses to open a file twice.
 WRAP    := -Wl,--wrap=open,--wrap=write,--wrap=close,--wrap=fsync,--wrap=ftruncate,--wrap=remove,--wrap=rename,--wrap=fopen,--wrap=fclose

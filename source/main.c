@@ -15,6 +15,7 @@
 #include "input.h"
 #include "inkdraw.h"
 #include "lang.h"
+#include "pacing.h"
 #include "sysinfo.h"
 #include "touchring.h"
 #include "ui.h"
@@ -82,10 +83,16 @@ static void runLoop(App *app)
     hidInitializeTouchScreen();
     InputRepeat repeat;
     inputRepeatInit(&repeat, BUTTONS_REPEATING);
+    Pacing pacing;
+    pacingInit(&pacing);
     uint64_t last = nowNs(), work = 0;
     while (!app->quit && appletMainLoop()) {
+        uint64_t wait = pacingWait(&pacing);
+        if (wait > 0)
+            svcSleepThread((s64)wait);
         padUpdate(&pad);
         uint64_t now = nowNs();
+        pacingFrame(&pacing, now - last, work);
         appMeasure(app, (now - last) / 1000, work / 1000);  // The frame before.
         readPad(app, &pad, &repeat, now, last);
         readTouch(app, now);
@@ -131,6 +138,8 @@ int main(int argc, char **argv)
     appRootMakeFolder(g_folder);
     srand((unsigned)time(NULL) ^ (unsigned)armGetSystemTick());
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
+    // With one Joy-Con out as a mouse, the one still attached works too (hbmenu asks for the same).
+    hidSetNpadHandheldActivationMode(HidNpadHandheldActivationMode_Single);
     if (!gfxInit()) {
         showError("KaiCanvas could not start drawing (the GPU or its window).");
         return 1;

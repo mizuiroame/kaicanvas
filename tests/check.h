@@ -36,3 +36,4 @@ void testPowerCuts(void);
 void testApp(void);
 void testMeasure(void);
 void testMouse(void);
+void testPacing(void);
