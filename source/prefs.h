@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// What's chosen in Settings, kept in settings.txt (key = value lines).
+#pragma once
+
+#include <stdbool.h>
+
+#include "background.h"
+#include "languages.h"
+#include "page.h"
+
+#define PREFS_SMOOTHING_STEPS 5  // 0, 25, 50, 75, 100 %.
+#define PREFS_SPEED_STEPS 5      // The stick cursor's.
+#define PREFS_HAND_STEPS 4       // The hand's zone: none, or a share of the screen.
+
+typedef struct {
+    // Library.
+    PageSize new_size;
+    Paper new_paper;
+    bool sort_by_name;
+    // Drawing.
+    int smoothing;       // 0 to PREFS_SMOOTHING_STEPS - 1.
+    bool speed_width;
+    int hand_zone;       // 0 to PREFS_HAND_STEPS - 1.
+    bool finger_pans;
+    int cursor_speed;    // 0 to PREFS_SPEED_STEPS - 1.
+    // Display.
+    char language[LANGUAGE_ID_MAX];
+    int accent;
+    char background[BACKGROUND_NAME_MAX];
+    int background_blur;
+    bool clock_24h;
+    bool toolbar_right;
+    bool canvas_help;    // The help line under the canvas.
+    // What the pen was left as.
+    int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
+} Prefs;
+
+void prefsDefaults(Prefs *p);
+// Values missing or out of range stay as they are. False if the file is there but can't be read.
+bool prefsLoad(Prefs *p, const char *file);
+bool prefsSave(const Prefs *p, const char *file);

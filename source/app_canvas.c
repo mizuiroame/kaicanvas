@@ -1,0 +1,527 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The open notebook: its pages, the view over them, and the canvas' controls.
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "app.h"
+#include "buttons.h"
+#include "gfx.h"
+#include "keyboard_system.h"
+#include "lang.h"
+#include "ui.h"
+
+#define SETTLE_NS 150000000ull     // After the zoom last changed, tiles are made for it.
+#define PAN_SPEED 900.0f           // Layout pixels per second.
+#define ZOOM_SPEED 2.2f            // Times per second.
+#define ZOOM_STEP 1.25f
+#define WHEEL_STEP 1.1f
+
+void canvasInit(Canvas *c)
+{
+    memset(c, 0, sizeof(*c));
+    pageInit(&c->page);
+    tilesInit(&c->tiles);
+    strokeInit(&c->builder);
+    gestureReset(&c->gesture);
+}
+
+static void forgetNotebook(Canvas *c)
+{
+    pageFree(&c->page);
+    notebookInfoFree(&c->info);
+    tilesForget(&c->tiles);
+    strokeCancel(&c->builder);
+    gestureReset(&c->gesture);
+    c->stroke = STROKE_NONE;
+    c->erasing_count = 0;
+    c->opening = c->loading = false;
+}
+
+void canvasFree(Canvas *c)
+{
+    forgetNotebook(c);
+    tilesFree(&c->tiles);
+    strokeFree(&c->builder);
+    free(c->erasing);
+    c->erasing = NULL;
+    c->erasing_capacity = 0;
+}
+
+bool canvasReady(const App *app)
+{
+    const Canvas *c = &app->canvas;
+    return app->view == VIEW_CANVAS && !c->opening && !c->loading && c->page.w > 0;
+}
+
+void canvasArea(const App *app, float area[4])
+{
+    area[0] = app->prefs.toolbar_right ? 0 : UI_TOOLBAR_W;
+    area[1] = UI_STRIP_H;
+    area[2] = (float)GFX_WIDTH - (app->prefs.toolbar_right ? UI_TOOLBAR_W : 0);
+    area[3] = (float)GFX_HEIGHT - (app->prefs.canvas_help ? UI_FOOTER_H : 0);
+}
+
+static void placePage(App *app)
+{
+    Canvas *c = &app->canvas;
+    float a[4];
+    canvasArea(app, a);
+    viewportSet(&c->view, a[0], a[1], a[2] - a[0], a[3] - a[1], (float)c->page.w, (float)c->page.h);
+    tilesForget(&c->tiles);
+}
+
+// --- Opening, pages, leaving ---
+
+void canvasOpen(App *app, const char *name)
+{
+    Canvas *c = &app->canvas;
+    forgetNotebook(c);
+    snprintf(c->name, sizeof(c->name), "%s", name);
+    c->opening = true;
+    app->view = VIEW_CANVAS;
+    app->panel = PANEL_NONE;
+    kineticStop(&app->kinetic);
+}
+
+static void loadPage(App *app, int index)
+{
+    Canvas *c = &app->canvas;
+    drawEnd(app);
+    c->page_index = index;
+    c->loading = true;
+    pageFree(&c->page);
+    tilesForget(&c->tiles);
+    saverLoadPage(c->info.pages[index].id);
+}
+
+void canvasOpened(App *app, SaverResult *r)
+{
+    Canvas *c = &app->canvas;
+    if (c->opens_left_behind > 0) {  // Of one left before it opened.
+        c->opens_left_behind--;
+        return;
+    }
+    if (!c->opening)
+        return;
+    c->opening = false;
+    if (r->error != STORE_OK) {
+        app->view = VIEW_LIBRARY;
+        if (r->error == STORE_DAMAGED && r->has_backup)
+            appAsk(app, CONFIRM_RESTORE, r->name,
+                   T("This notebook is damaged. Restore its last backup? The damaged file is kept."));
+        else
+            appNoticeError(app, r->error);
+        return;
+    }
+    snprintf(c->name, sizeof(c->name), "%s", r->name);
+    notebookInfoFree(&c->info);
+    c->info = r->info;
+    r->info.pages = NULL;  // The canvas' now.
+    r->info.page_count = 0;
+    int index = 0;
+    for (int i = 0; i < c->info.page_count; i++)
+        if (c->info.pages[i].id == c->info.last_page)
+            index = i;
+    loadPage(app, index);
+}
+
+void canvasPage(App *app, SaverResult *r)
+{
+    Canvas *c = &app->canvas;
+    if (!c->loading || c->page_index >= c->info.page_count || r->page.id != c->info.pages[c->page_index].id)
+        return;  // One asked for before going to another.
+    c->loading = false;
+    if (r->error != STORE_OK) {
+        appNoticeError(app, r->error);
+        return;
+    }
+    pageFree(&c->page);
+    c->page = r->page;
+    pageInit(&r->page);
+    placePage(app);
+    c->cursor = (StickCursor){c->view.area_x + c->view.area_w / 2, c->view.area_y + c->view.area_h / 2, 0, 0};
+}
+
+void canvasLeave(App *app)
+{
+    Canvas *c = &app->canvas;
+    drawEnd(app);
+    if (saverState() == SAVER_ERROR) {
+        appNotice(app, NOTICE_ERROR, T("The last strokes aren't saved yet. Make room on the SD card: it's tried again."));
+        return;
+    }
+    c->opens_left_behind += c->opening;
+    saverClose();
+    forgetNotebook(c);
+    app->view = VIEW_LIBRARY;
+    appLibraryScan(app);
+}
+
+void canvasGoTo(App *app, int index)
+{
+    Canvas *c = &app->canvas;
+    if (c->opening || index < 0 || index >= c->info.page_count || (index == c->page_index && !c->loading))
+        return;
+    loadPage(app, index);
+    saverSetLastPage(c->info.pages[index].id);
+}
+
+void canvasAddPage(App *app)
+{
+    Canvas *c = &app->canvas;
+    if (!canvasReady(app))
+        return;
+    if (c->info.page_count >= STORE_PAGES_MAX) {
+        appNotice(app, NOTICE_ERROR, T("This notebook has all the pages it can have."));
+        return;
+    }
+    drawEnd(app);
+    int at = c->page_index + 1;
+    PageInfo info = {c->info.next_page++, c->page.w, c->page.h, c->page.paper};
+    memmove(&c->info.pages[at + 1], &c->info.pages[at], (size_t)(c->info.page_count - at) * sizeof(info));
+    c->info.pages[at] = info;
+    c->info.page_count++;
+    saverAddPage(info.id, at, info.w, info.h, info.paper, appNow());
+    canvasGoTo(app, at);
+}
+
+void canvasNext(App *app)
+{
+    Canvas *c = &app->canvas;
+    if (c->page_index + 1 < c->info.page_count)
+        canvasGoTo(app, c->page_index + 1);
+    else if (canvasReady(app) && pageShown(&c->page) > 0)
+        canvasAddPage(app);
+    else if (canvasReady(app))
+        appNotice(app, NOTICE_INFO, T("This is the last page, and it's empty."));
+}
+
+void canvasDeletePage(App *app)
+{
+    Canvas *c = &app->canvas;
+    if (!canvasReady(app) || c->info.page_count < 2)
+        return;
+    drawCancel(app);
+    int at = c->page_index;
+    saverDeletePage(c->info.pages[at].id, appNow());
+    c->info.page_count--;
+    memmove(&c->info.pages[at], &c->info.pages[at + 1], (size_t)(c->info.page_count - at) * sizeof(*c->info.pages));
+    int next = at < c->info.page_count ? at : at - 1;
+    loadPage(app, next);
+    saverSetLastPage(c->info.pages[next].id);
+}
+
+void canvasClearPage(App *app)
+{
+    Canvas *c = &app->canvas;
+    int n = 0;
+    if (!canvasReady(app))
+        return;
+    drawCancel(app);
+    int64_t *ids = malloc(((size_t)c->page.item_count + 1) * sizeof(*ids));
+    for (int i = 0; ids && i < c->page.item_count; i++)
+        if (pageShows(&c->page.items[i]))
+            ids[n++] = c->page.items[i].id;
+    if (n > 0 && pageErase(&c->page, ids, n, c->info.next_op)) {
+        saverErase(c->page.id, ids, n, c->info.next_op++, appNow());
+        tilesForget(&c->tiles);
+    }
+    free(ids);
+}
+
+void canvasSetPaper(App *app, Paper paper)
+{
+    Canvas *c = &app->canvas;
+    if (!canvasReady(app))
+        return;
+    c->page.paper = c->info.pages[c->page_index].paper = paper;
+    saverSetPaper(c->page.id, paper, appNow());
+    tilesForget(&c->tiles);
+}
+
+void canvasRename(App *app)
+{
+    Canvas *c = &app->canvas;
+    char title[STORE_TITLE_MAX];
+    if (c->opening || systemKeyboardInput(T("The notebook's title"), c->info.title, title, sizeof(title),
+                                          STORE_TITLE_MAX / 4) != SYSTEM_KEYBOARD_OK || !title[0])
+        return;
+    snprintf(c->info.title, sizeof(c->info.title), "%s", title);
+    saverSetTitle(title, appNow());
+}
+
+// --- Undo ---
+
+void canvasUndo(App *app)
+{
+    Canvas *c = &app->canvas;
+    InkBox box;
+    if (!canvasReady(app))
+        return;
+    drawEnd(app);
+    if (!pageCanUndo(&c->page)) {
+        appNotice(app, NOTICE_INFO, T("There's nothing to undo on this page."));
+        return;
+    }
+    saverUndo(c->page.id, c->page.ops[c->page.op_position - 1].id, appNow());
+    pageUndo(&c->page, &box);
+    tilesStale(&c->tiles, box);
+}
+
+void canvasRedo(App *app)
+{
+    Canvas *c = &app->canvas;
+    InkBox box;
+    if (!canvasReady(app))
+        return;
+    drawEnd(app);
+    if (!pageCanRedo(&c->page)) {
+        appNotice(app, NOTICE_INFO, T("There's nothing to redo on this page."));
+        return;
+    }
+    saverRedo(c->page.id, c->page.ops[c->page.op_position].id, appNow());
+    pageRedo(&c->page, &box);
+    tilesStale(&c->tiles, box);
+}
+
+// --- Tools ---
+
+int *canvasColor(App *app)
+{
+    return app->prefs.tool == TOOL_MARKER ? &app->prefs.marker_color : &app->prefs.pen_color;
+}
+
+int *canvasWidth(App *app)
+{
+    return app->prefs.tool == TOOL_MARKER   ? &app->prefs.marker_width
+           : app->prefs.tool == TOOL_ERASER ? &app->prefs.eraser_width
+                                            : &app->prefs.pen_width;
+}
+
+void canvasSetTool(App *app, Tool tool)
+{
+    drawEnd(app);
+    app->prefs.tool = (int)tool;
+}
+
+void canvasStepColor(App *app, int by)
+{
+    drawEnd(app);
+    int *color = canvasColor(app);
+    *color = (*color + by + TOOL_COLORS) % TOOL_COLORS;
+}
+
+void canvasStepWidth(App *app, int by)
+{
+    drawEnd(app);
+    int *width = canvasWidth(app), w = *width + by;
+    *width = w < 0 ? 0 : w >= TOOL_WIDTHS ? TOOL_WIDTHS - 1 : w;
+}
+
+void canvasZoom(App *app, float factor, float x, float y)
+{
+    Canvas *c = &app->canvas;
+    if (!canvasReady(app))
+        return;
+    if (factor == 0)
+        viewportFit(&c->view);
+    else
+        viewportZoom(&c->view, factor, x, y);
+    c->zoom_ns = app->now_ns;
+    c->zooming = true;
+}
+
+// --- Buttons and sticks ---
+
+static void pressedButtons(App *app, uint64_t pressed)
+{
+    Canvas *c = &app->canvas;
+    if (pressed & HidNpadButton_B)
+        canvasLeave(app);
+    else if (pressed & HidNpadButton_Minus)
+        appOpenPanel(app, PANEL_TOOLS);
+    else if (pressed & HidNpadButton_Y)
+        canvasUndo(app);
+    else if (pressed & HidNpadButton_X)
+        canvasRedo(app);
+    else if (pressed & HidNpadButton_L)
+        canvasGoTo(app, c->page_index - 1);
+    else if (pressed & HidNpadButton_R)
+        canvasNext(app);
+    else if (pressed & (HidNpadButton_Up | HidNpadButton_Down))
+        canvasStepWidth(app, pressed & HidNpadButton_Up ? 1 : -1);
+    else if (pressed & (HidNpadButton_Left | HidNpadButton_Right))
+        canvasStepColor(app, pressed & HidNpadButton_Right ? 1 : -1);
+    else if (pressed & HidNpadButton_StickR)
+        canvasZoom(app, 0, 0, 0);
+}
+
+static void moveView(App *app, const PadInput *pad)
+{
+    Canvas *c = &app->canvas;
+    float x, y;
+    stickAxes(pad->rx, pad->ry, &x, &y);
+    if (x == 0 && y == 0)
+        return;
+    if (pad->held & HidNpadButton_ZL)
+        canvasZoom(app, powf(ZOOM_SPEED, -y * pad->seconds), c->cursor.x, c->cursor.y);
+    else
+        viewportPan(&c->view, -x * PAN_SPEED * pad->seconds, -y * PAN_SPEED * pad->seconds);
+}
+
+static void moveCursor(App *app, const PadInput *pad)
+{
+    static const float SPEEDS[PREFS_SPEED_STEPS] = {250, 400, 600, 850, 1200};
+    Canvas *c = &app->canvas;
+    float area[4];
+    canvasArea(app, area);
+    bool drawing = c->stroke != STROKE_NONE && c->by_pad;
+    if (stickCursorMove(&c->cursor, pad->lx, pad->ly, pad->seconds, SPEEDS[app->prefs.cursor_speed], drawing, area))
+        c->cursor_shown = true;
+    if (drawing)
+        drawMove(app, c->cursor.x, c->cursor.y);
+}
+
+void canvasPad(App *app, const PadInput *pad)
+{
+    static const uint64_t DRAW = HidNpadButton_A | HidNpadButton_ZR;
+    Canvas *c = &app->canvas;
+    if (c->stroke != STROKE_NONE && !c->by_pad)
+        return;  // A finger is drawing.
+    pressedButtons(app, pad->pressed);
+    if (!canvasReady(app) || app->panel != PANEL_NONE)
+        return;
+    moveView(app, pad);
+    moveCursor(app, pad);
+    if (pad->pressed & DRAW) {
+        c->cursor_shown = true;
+        drawBegin(app, c->cursor.x, c->cursor.y, true);
+    }
+    c->straight = c->stroke == STROKE_INK && c->by_pad && (pad->held & HidNpadButton_StickL);
+    if (c->stroke != STROKE_NONE && c->by_pad && !(pad->held & DRAW) && !c->mouse_buttons)
+        drawEnd(app);
+}
+
+void appHandleMouse(App *app, const MouseSample *samples, int count, uint64_t now_ns)
+{
+    Canvas *c = &app->canvas;
+    app->now_ns = now_ns;
+    if (!canvasReady(app) || app->panel != PANEL_NONE)
+        return;
+    float area[4];
+    canvasArea(app, area);
+    for (int i = 0; i < count; i++) {
+        const MouseSample *m = &samples[i];
+        uint32_t pressed = m->buttons & ~c->mouse_buttons;
+        bool released = (c->mouse_buttons & MOUSE_DRAW) && !(m->buttons & MOUSE_DRAW);
+        c->mouse_buttons = m->buttons;
+        if (m->tracking) {
+            c->cursor.x = fminf(fmaxf(c->cursor.x + m->dx, area[0]), area[2]);
+            c->cursor.y = fminf(fmaxf(c->cursor.y + m->dy, area[1]), area[3]);
+            c->cursor_shown = true;
+        }
+        if (pressed & MOUSE_DRAW)
+            drawBegin(app, c->cursor.x, c->cursor.y, true);
+        else if (c->stroke != STROKE_NONE && c->by_pad && m->tracking)
+            drawMove(app, c->cursor.x, c->cursor.y);
+        if (released && c->by_pad)
+            drawEnd(app);
+        if (m->wheel != 0)
+            canvasZoom(app, m->wheel > 0 ? WHEEL_STEP : 1 / WHEEL_STEP, c->cursor.x, c->cursor.y);
+    }
+}
+
+// --- Touch ---
+
+void canvasGesture(App *app, const GestureSample *sample)
+{
+    static const float HAND_SHARE[PREFS_HAND_STEPS] = {0, 0.25f, 0.35f, 0.5f};
+    Canvas *c = &app->canvas;
+    float area[4];
+    canvasArea(app, area);
+    GestureOptions options = {.finger_pans = app->prefs.finger_pans};
+    if (app->prefs.hand_zone > 0)
+        options.hand_top = area[3] - (area[3] - area[1]) * HAND_SHARE[app->prefs.hand_zone];
+    c->cursor_shown = false;
+    GestureEvent e = gestureFeed(&c->gesture, &options, sample);
+    switch (e.kind) {
+    case GESTURE_BEGIN:
+        drawBegin(app, e.x, e.y, false);
+        break;
+    case GESTURE_MOVE:
+        drawMove(app, e.x, e.y);
+        break;
+    case GESTURE_END:
+        drawEnd(app);
+        break;
+    case GESTURE_CANCEL:
+        drawCancel(app);
+        break;
+    case GESTURE_PAN:
+        if (!canvasReady(app))
+            break;
+        viewportPan(&c->view, e.dx, e.dy);
+        if (e.zoom != 1)
+            canvasZoom(app, e.zoom, e.x, e.y);
+        break;
+    default:
+        break;
+    }
+}
+
+void canvasTap(App *app, const HitRegion *r)
+{
+    Canvas *c = &app->canvas;
+    float cx = c->view.area_x + c->view.area_w / 2, cy = c->view.area_y + c->view.area_h / 2;
+    switch (r->kind) {
+    case HIT_BACK:
+        canvasLeave(app);
+        break;
+    case HIT_TOOL:
+        canvasSetTool(app, (Tool)r->arg);
+        break;
+    case HIT_COLOR:
+        drawEnd(app);
+        *canvasColor(app) = r->arg;
+        break;
+    case HIT_WIDTH:
+        canvasStepWidth(app, r->arg ? 1 : -1);
+        break;
+    case HIT_TOOLS:
+        appOpenPanel(app, PANEL_TOOLS);
+        break;
+    case HIT_UNDO:
+        canvasUndo(app);
+        break;
+    case HIT_REDO:
+        canvasRedo(app);
+        break;
+    case HIT_PAGE:
+        if (r->arg < 0)
+            canvasGoTo(app, c->page_index - 1);
+        else
+            canvasNext(app);
+        break;
+    case HIT_ZOOM:
+        canvasZoom(app, r->arg == 0 ? 0 : r->arg > 0 ? ZOOM_STEP : 1 / ZOOM_STEP, cx, cy);
+        break;
+    default:
+        break;
+    }
+}
+
+void canvasUpdate(App *app)
+{
+    Canvas *c = &app->canvas;
+    if (c->gesture.state == GESTURE_TWO)
+        c->zoom_ns = app->now_ns;
+    else if (c->zooming && app->now_ns - c->zoom_ns >= SETTLE_NS)
+        c->zooming = false;
+    // The toolbar's side or the help line changed: the page is placed again.
+    float a[4];
+    canvasArea(app, a);
+    if (canvasReady(app) && (c->view.area_x != a[0] || c->view.area_h != a[3] - a[1]))
+        placePage(app);
+}

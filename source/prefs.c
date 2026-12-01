@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#include "prefs.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "fileio.h"
+#include "inktools.h"
+#include "theme.h"
+
+#define FILE_MAX (64 * 1024)
+#define MARKER "# end\n"  // The last line: the file is whole.
+
+typedef struct {
+    const char *key;
+    int *value;
+    bool *flag;  // One or the other.
+    int max;
+} Number;
+
+#define NUMBERS 17
+
+static void numbersOf(Prefs *p, Number out[NUMBERS])
+{
+    const Number list[NUMBERS] = {
+        {"new_size", (int *)&p->new_size, NULL, SIZE_COUNT - 1},
+        {"new_paper", (int *)&p->new_paper, NULL, PAPER_COUNT - 1},
+        {"sort_by_name", NULL, &p->sort_by_name, 1},
+        {"smoothing", &p->smoothing, NULL, PREFS_SMOOTHING_STEPS - 1},
+        {"speed_width", NULL, &p->speed_width, 1},
+        {"hand_zone", &p->hand_zone, NULL, PREFS_HAND_STEPS - 1},
+        {"finger_pans", NULL, &p->finger_pans, 1},
+        {"cursor_speed", &p->cursor_speed, NULL, PREFS_SPEED_STEPS - 1},
+        {"accent", &p->accent, NULL, THEME_ACCENT_COUNT - 1},
+        {"background_blur", &p->background_blur, NULL, BLUR_COUNT - 1},
+        {"clock_24h", NULL, &p->clock_24h, 1},
+        {"toolbar_right", NULL, &p->toolbar_right, 1},
+        {"canvas_help", NULL, &p->canvas_help, 1},
+        {"tool", &p->tool, NULL, TOOL_COUNT - 1},
+        {"pen_color", &p->pen_color, NULL, TOOL_COLORS - 1},
+        {"marker_color", &p->marker_color, NULL, TOOL_COLORS - 1},
+        {"pen_width", &p->pen_width, NULL, TOOL_WIDTHS - 1},
+    };
+    memcpy(out, list, sizeof(list));
+}
+
+static void widthsOf(Prefs *p, Number out[2])
+{
+    out[0] = (Number){"marker_width", &p->marker_width, NULL, TOOL_WIDTHS - 1};
+    out[1] = (Number){"eraser_width", &p->eraser_width, NULL, TOOL_WIDTHS - 1};
+}
+
+void prefsDefaults(Prefs *p)
+{
+    memset(p, 0, sizeof(*p));
+    p->new_size = SIZE_SCREEN;
+    p->new_paper = PAPER_RULED;
+    p->smoothing = 2;
+    p->speed_width = true;
+    p->cursor_speed = 2;
+    p->background_blur = BLUR_MEDIUM;
+    p->clock_24h = true;
+    p->canvas_help = true;
+    p->pen_width = 3;
+    p->marker_width = 3;
+    p->eraser_width = 3;
+    snprintf(p->language, sizeof(p->language), "en");
+}
+
+static char *trim(char *s)
+{
+    while (*s == ' ' || *s == '\t')
+        s++;
+    size_t n = strlen(s);
+    while (n > 0 && strchr(" \t\r\n", s[n - 1]))
+        s[--n] = 0;
+    return s;
+}
+
+static void text(const char *value, char *out, size_t size)
+{
+    if (strlen(value) < size && !strpbrk(value, "/\\"))
+        snprintf(out, size, "%s", value);
+}
+
+static void setNumber(const Number *list, int count, const char *key, const char *value)
+{
+    for (int i = 0; i < count; i++) {
+        if (strcmp(list[i].key, key))
+            continue;
+        char *end;
+        long v = strtol(value, &end, 10);
+        if (end == value || *end || v < 0 || v > list[i].max)
+            return;
+        if (list[i].flag)
+            *list[i].flag = v != 0;
+        else
+            *list[i].value = (int)v;
+    }
+}
+
+static void setLine(Prefs *p, char *line)
+{
+    char *eq = strchr(line, '=');
+    if (line[0] == '#' || !eq)
+        return;
+    *eq = 0;
+    const char *key = trim(line), *value = trim(eq + 1);
+    Number numbers[NUMBERS + 2];
+    numbersOf(p, numbers);
+    widthsOf(p, numbers + NUMBERS);
+    if (!strcmp(key, "language"))
+        text(value, p->language, sizeof(p->language));
+    else if (!strcmp(key, "background"))
+        text(value, p->background, sizeof(p->background));
+    else
+        setNumber(numbers, NUMBERS + 2, key, value);
+}
+
+bool prefsLoad(Prefs *p, const char *file)
+{
+    if (!fileRecover(file, MARKER))
+        return true;  // None yet.
+    size_t size = 0;
+    char *data = fileRead(file, FILE_MAX, &size);
+    if (!data)
+        return false;
+    char *rest = data;
+    for (char *line; (line = strsep(&rest, "\n")) != NULL;)
+        setLine(p, line);
+    free(data);
+    return true;
+}
+
+bool prefsSave(const Prefs *p, const char *file)
+{
+    Prefs copy = *p;
+    Number numbers[NUMBERS + 2];
+    numbersOf(&copy, numbers);
+    widthsOf(&copy, numbers + NUMBERS);
+    char out[4096];
+    int n = snprintf(out, sizeof(out), "# KaiCanvas' settings\nlanguage = %s\nbackground = %s\n", p->language,
+                     p->background);
+    for (int i = 0; i < NUMBERS + 2; i++)
+        n += snprintf(out + n, sizeof(out) - (size_t)n, "%s = %d\n", numbers[i].key,
+                      numbers[i].flag ? *numbers[i].flag : *numbers[i].value);
+    n += snprintf(out + n, sizeof(out) - (size_t)n, MARKER);
+    return fileReplace(file, out, (size_t)n);
+}

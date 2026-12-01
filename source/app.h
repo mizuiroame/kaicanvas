@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// KaiCanvas' state and what the buttons, the sticks and the touch screen do
+// with it. The screens (ui*.c) only draw it. Everything on the card goes
+// through the saver (saver.h): nothing here waits for it.
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "gesture.h"
+#include "inktools.h"
+#include "kinetic.h"
+#include "mouse.h"
+#include "notice.h"
+#include "prefs.h"
+#include "saver.h"
+#include "stickcursor.h"
+#include "stroke.h"
+#include "sysinfo.h"
+#include "tiles.h"
+#include "touch.h"
+#include "ui_hit.h"
+#include "viewport.h"
+
+#define APP_FOLDER_MAX 448
+#define PANEL_ROWS_MAX 12
+#define PICK_MAX 80
+#define LIBRARY_COLUMNS 5
+#define RECENTS_MAX 10
+#define TILE_BUDGET_NS 4000000ull  // A frame's, for making tiles.
+
+typedef enum { VIEW_LIBRARY, VIEW_CANVAS } View;
+typedef enum { TAB_NOTEBOOKS, TAB_RECENTS, TAB_TRASH, TAB_COUNT } HomeTab;
+typedef enum {
+    PANEL_NONE,
+    PANEL_MENU,
+    PANEL_EXIT,
+    PANEL_CONFIRM,
+    PANEL_SETTINGS,
+    PANEL_OPTIONS,  // A notebook's.
+    PANEL_NEW,      // A new notebook.
+    PANEL_TOOLS,    // The canvas': tool, paper, pages.
+    PANEL_PICK,
+} Panel;
+
+typedef enum {
+    MENU_TOP,  // Not a row: the menu's own page.
+    MENU_GROUP_NOTEBOOK,
+    MENU_GROUP_PAGE,
+    MENU_NEW,
+    MENU_RENAME,
+    MENU_DUPLICATE,
+    MENU_TRASH,
+    MENU_RESTORE,
+    MENU_DELETE,
+    MENU_UNDO,
+    MENU_REDO,
+    MENU_ADD_PAGE,
+    MENU_CLEAR_PAGE,
+    MENU_DELETE_PAGE,
+    MENU_LIBRARY,
+    MENU_SETTINGS,
+    MENU_EXIT,
+    MENU_COUNT,
+} MenuItem;
+
+typedef enum { SET_MAIN, SET_LIBRARY, SET_DRAWING, SET_DISPLAY, SET_ABOUT } SettingsPage;
+
+// A row of a panel in pages: what it does and shows.
+typedef enum {
+    ROW_OPEN,    // Opens a page.
+    ROW_STEP,    // A value: left and right change it.
+    ROW_PICK,    // A value chosen with A (the keyboard, or a list).
+    ROW_ACTION,  // Does something.
+    ROW_INFO,    // Only shows a value.
+} RowKind;
+
+typedef struct {
+    int id;
+    RowKind kind;
+    const char *label;   // English, shown with T().
+    char value[200];
+    bool value_is_name;  // value goes through T().
+    const char *help;    // English, shown with T().
+} PanelRow;
+
+typedef enum { CONFIRM_TRASH, CONFIRM_DELETE, CONFIRM_CLEAR_PAGE, CONFIRM_DELETE_PAGE, CONFIRM_RESTORE } ConfirmKind;
+typedef enum { PICK_LANGUAGE, PICK_BACKGROUND } PickKind;
+
+// The buttons and sticks of a frame.
+typedef struct {
+    uint64_t pressed, held;
+    int lx, ly, rx, ry;  // Sticks, -STICK_MAX to STICK_MAX, up positive.
+    float seconds;       // Since the last frame.
+} PadInput;
+
+// A notebook as the library shows it.
+typedef struct {
+    LibraryEntry entry;
+    uint32_t *cover;  // thumb's pixels, 0xAABBGGRR, made when first shown.
+} Notebook;
+
+typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING } StrokeState;
+
+typedef struct {
+    // The notebook open.
+    char name[LIBRARY_NAME_MAX];
+    NotebookInfo info;
+    int page_index;
+    Page page;
+    bool opening, loading;  // Waiting for the notebook, or for its page.
+    int opens_left_behind;  // Notebooks left before they opened: the saver will still say they did.
+    Viewport view;
+    TileCache tiles;
+    bool zooming;           // Fingers or a stick are changing the zoom now.
+    uint64_t zoom_ns;       // When it last changed.
+    // Drawing.
+    Gesture gesture;
+    StrokeState stroke;
+    bool by_pad;            // The stroke is the stick's (or the mouse's), not a finger's.
+    StrokeBuilder builder;
+    bool straight;          // A straight line from where it began.
+    int64_t *erasing;       // What the eraser went over in this stroke,
+    int erasing_count, erasing_capacity;
+    float erase_x, erase_y; // and where it was, units.
+    StickCursor cursor;     // Layout pixels.
+    bool cursor_shown;
+    uint32_t mouse_buttons;
+} Canvas;
+
+typedef struct {
+    char folder[APP_FOLDER_MAX];     // KaiCanvas' own files (next to the NRO).
+    char notebooks[APP_FOLDER_MAX + 16];
+    Prefs prefs;
+    SysInfo sys;
+    Notices notices;
+    TouchTracker touch;
+    Kinetic kinetic;
+    bool touching_canvas, touching_ui;  // Where the fingers now down began.
+    bool quit;
+    uint64_t now_ns;
+
+    View view;
+    HomeTab tab;
+    Panel panel;
+    int menu_cursor;
+    MenuItem menu_page;  // MENU_TOP, or the group open.
+
+    // The library: the folder's notebooks, or the trash's.
+    Notebook *books;
+    int book_count;
+    int order[LIBRARY_MAX];  // As shown.
+    int shown_count;
+    int cursor, scroll;      // In what's shown ("New" is the first in the Notebooks tab); pixels.
+    bool listing;
+
+    Canvas canvas;
+
+    // Panels.
+    int settings_page, settings_cursor, rows_cursor;
+    char new_title[STORE_TITLE_MAX];
+    PickKind pick;
+    int pick_cursor, pick_count;
+    char pick_names[PICK_MAX][BACKGROUND_NAME_MAX];
+    ConfirmKind confirm;
+    int confirm_cursor;
+    char confirm_text[320];
+    char confirm_name[LIBRARY_NAME_MAX];  // The notebook it's about.
+} App;
+
+bool appInit(App *app, const char *folder);
+// False if something couldn't be saved.
+bool appFree(App *app);
+void appUpdate(App *app, uint64_t now_ns);
+void appHandlePad(App *app, const PadInput *pad, uint64_t now_ns);
+// Every sample of the panel since the last frame, oldest first.
+void appHandleTouch(App *app, const GestureSample *samples, int count, uint64_t now_ns);
+void appHandleMouse(App *app, const MouseSample *samples, int count, uint64_t now_ns);
+
+// Shared between app*.c files.
+void appNotice(App *app, NoticeKind kind, const char *text);
+void appNoticeError(App *app, StoreError error);
+int64_t appNow(void);  // Unix seconds.
+void appOpenPanel(App *app, Panel panel);
+void appAsk(App *app, ConfirmKind kind, const char *name, const char *text);
+void appSaveSettings(App *app);
+void appTapped(App *app, const HitRegion *r);
+
+// The library (app_library.c).
+void appLibraryScan(App *app);
+void appLibraryList(App *app, SaverResult *r);
+void appLibraryFree(App *app);
+void appLibraryArrange(App *app);
+int appLibraryCells(const App *app);  // "New" counted.
+int appLibraryRowsHeight(const App *app);
+// The notebook in a cell, NULL for "New" (or out of range).
+Notebook *appLibraryAt(App *app, int cell);
+void appLibraryButtons(App *app, uint64_t pressed);
+void appLibraryTap(App *app, const HitRegion *r);
+void appLibraryScroll(App *app, int dy);
+void appLibraryActivate(App *app, int cell);
+void appLibraryTab(App *app, int tab);
+void appLibraryRename(App *app, const Notebook *b);
+void appLibraryDuplicate(App *app, const Notebook *b);
+
+// The canvas (app_canvas.c, app_draw.c).
+void canvasInit(Canvas *c);
+void canvasFree(Canvas *c);
+void canvasOpen(App *app, const char *name);
+void canvasOpened(App *app, SaverResult *r);
+void canvasPage(App *app, SaverResult *r);
+void canvasLeave(App *app);
+void canvasGoTo(App *app, int page_index);
+void canvasNext(App *app);  // A new page after the last.
+void canvasAddPage(App *app);
+void canvasDeletePage(App *app);
+void canvasClearPage(App *app);
+void canvasSetPaper(App *app, Paper paper);
+void canvasRename(App *app);
+void canvasUndo(App *app);
+void canvasRedo(App *app);
+void canvasPad(App *app, const PadInput *pad);
+void canvasTap(App *app, const HitRegion *r);
+void canvasGesture(App *app, const GestureSample *sample);
+void canvasUpdate(App *app);
+void canvasArea(const App *app, float area[4]);  // Layout: x0, y0, x1, y1.
+bool canvasReady(const App *app);
+void canvasZoom(App *app, float factor, float x, float y);
+void canvasSetTool(App *app, Tool tool);
+int *canvasColor(App *app);  // The tool's color and width in prefs, to show or change.
+int *canvasWidth(App *app);
+void canvasStepColor(App *app, int by);
+void canvasStepWidth(App *app, int by);
+// A stroke at layout pixels (app_draw.c).
+void drawBegin(App *app, float x, float y, bool by_pad);
+void drawMove(App *app, float x, float y);
+void drawEnd(App *app);
+void drawCancel(App *app);
+
+// The + menu, and the panels (app_menu.c, app_panels.c).
+void appOpenMenu(App *app);
+int appMenuRows(const App *app, MenuItem *out);
+bool appMenuIsGroup(MenuItem item);
+void appMenuButtons(App *app, uint64_t pressed);
+void appMenuChosen(App *app, MenuItem item);
+void appMenuBack(App *app);
+void appExitButtons(App *app, uint64_t pressed);
+void appConfirmButtons(App *app, uint64_t pressed);
+void appConfirmChosen(App *app, bool yes);
+int appPanelRows(App *app, PanelRow *rows);
+const char *appPanelTitle(App *app);
+int *appPanelCursor(App *app);
+void appPanelActivate(App *app, int row, int dir);
+void appPanelBack(App *app);
+void appPanelButtons(App *app, uint64_t pressed);
+void appPickButtons(App *app, uint64_t pressed);
+void appPickChoose(App *app, int index);
+void appNewNotebook(App *app);
+const char *pageSizeName(PageSize size);

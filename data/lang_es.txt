@@ -1,0 +1,567 @@
+# KaiCanvas in Latin American Spanish. Each English line is followed by its translation;
+# keep %d, %s and the like as they are, in the same order. See source/lang.h.
+language = Español (Latinoamérica)
+
+%d notebook
+%d cuaderno
+
+%d notebooks
+%d cuadernos
+
+%d page
+%d página
+
+%d pages
+%d páginas
+
+%s (copy)
+%s (copia)
+
+12-hour
+12 horas
+
+24-hour
+24 horas
+
+3, a day apart
+3, uno por día
+
+[<>] Change  [A] Choose  [B] Back
+[<>] Cambiar  [A] Elegir  [B] Volver
+
+[<>] Change  [A] Choose  [B] Close
+[<>] Cambiar  [A] Elegir  [B] Cerrar
+
+[A] Choose  [B] Back
+[A] Elegir  [B] Volver
+
+[A] Choose  [B] Cancel
+[A] Elegir  [B] Cancelar
+
+[A] Choose  [B] Cancel  [+] Exit
+[A] Elegir  [B] Cancelar  [+] Salir
+
+[A] Choose  [B] Close
+[A] Elegir  [B] Cerrar
+
+[A] Choose  [B] Close  [+] Exit
+[A] Elegir  [B] Cerrar  [+] Salir
+
+[A] Open  [B] Close
+[A] Abrir  [B] Cerrar
+
+[A] Open  [X] Options  [Y] New  [-] Sort  [ZL][ZR] Tabs  [+] Menu
+[A] Abrir  [X] Opciones  [Y] Nuevo  [-] Ordenar  [ZL][ZR] Pestañas  [+] Menú
+
+[A] Open  [X] Options  [Y] New  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] Abrir  [X] Opciones  [Y] Nuevo  [ZL][ZR] Pestañas  [B] Cuadernos  [+] Menú
+
+[A] Options  [-] Sort  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] Opciones  [-] Ordenar  [ZL][ZR] Pestañas  [B] Cuadernos  [+] Menú
+
+[B] Back
+[B] Volver
+
+[B] Back  [+] Menu
+[B] Volver  [+] Menú
+
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] Trazar  [Y] Deshacer  [X] Rehacer  [L][R] Páginas  [^v] Grosor  [<>] Color  [-] Panel  [B] Volver  [+] Menú
+
+A copy of it, with its pages.
+Una copia, con sus páginas.
+
+A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
+Una imagen tuya detrás de la biblioteca: pon archivos JPEG o PNG en la carpeta Backgrounds de KaiCanvas.
+
+A4
+A4
+
+About
+Acerca de
+
+Accent color
+Color de acento
+
+Add a page after this one
+Agregar una página después de esta
+
+Amber
+Ámbar
+
+Any letters: the file's own name is a plain one.
+Con cualquier letra: el nombre del archivo es otro, simple.
+
+Back
+Volver
+
+Back among the notebooks.
+De vuelta con los cuadernos.
+
+Back to the library
+Volver a la biblioteca
+
+Background
+Fondo
+
+Background blur
+Desenfoque del fondo
+
+Backups
+Respaldos
+
+Black
+Negro
+
+Blue
+Azul
+
+Brown
+Café
+
+By name
+Por nombre
+
+Can't be opened
+No se puede abrir
+
+Cancel
+Cancelar
+
+Clear this page
+Limpiar esta página
+
+Clear this page? It can be undone.
+¿Limpiar esta página? Se puede deshacer.
+
+Clock
+Reloj
+
+Color
+Color
+
+Copy this folder to your PC now and then.
+Copia esta carpeta a tu PC de vez en cuando.
+
+Create
+Crear
+
+Cursor speed
+Velocidad del cursor
+
+Damaged
+Dañado
+
+Delete "%s" for good?
+¿Borrar "%s" para siempre?
+
+Delete for good
+Borrar para siempre
+
+Delete this page
+Borrar esta página
+
+Delete this page and all it has? It can't be undone.
+¿Borrar esta página y todo lo que tiene? No se puede deshacer.
+
+Display
+Pantalla
+
+Dots
+Puntos
+
+Drawing
+Dibujo
+
+Draws
+Dibuja
+
+Duplicate
+Duplicar
+
+Eraser
+Borrador
+
+Everything is saved now.
+Ya está todo guardado.
+
+Exit
+Salir
+
+Exit KaiCanvas
+Salir de KaiCanvas
+
+Exit KaiCanvas?
+¿Salir de KaiCanvas?
+
+File
+Archivo
+
+Fit the page to the screen
+Ajustar la página a la pantalla
+
+Folder
+Carpeta
+
+From a newer KaiCanvas
+De un KaiCanvas más nuevo
+
+Gray
+Gris
+
+Green
+Verde
+
+Grid
+Cuadriculado
+
+Hand
+Mano
+
+Hand zone
+Zona de la mano
+
+Help on the canvas
+Ayuda en el lienzo
+
+High
+Alto
+
+Highlighter
+Resaltador
+
+How soft the picture behind is.
+Qué tan suave se ve la imagen de atrás.
+
+How strokes are made, and the hand and the sticks.
+Cómo se hacen los trazos, la mano y los sticks.
+
+It can be put back from the Trash tab.
+Se puede recuperar en la pestaña Papelera.
+
+It can't be recovered.
+No se puede recuperar.
+
+It couldn't be done.
+No se pudo hacer.
+
+Its title. The file's name doesn't change.
+Su título. El nombre del archivo no cambia.
+
+KaiCanvas' language.
+El idioma de KaiCanvas.
+
+KaiCanvas' version, credits and licenses.
+La versión de KaiCanvas, créditos y licencias.
+
+Language
+Idioma
+
+Language, colors, clock and background.
+Idioma, colores, reloj y fondo.
+
+Left
+Izquierda
+
+Letter
+Carta
+
+Library
+Biblioteca
+
+Light blue
+Celeste
+
+Looking...
+Buscando...
+
+Low
+Bajo
+
+Made by
+Hecho por
+
+Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
+Se hacen al abrir un cuaderno, a su lado. Si alguna vez se daña, se puede restaurar uno.
+
+Medium
+Medio
+
+Move "%s" to the trash?
+¿Mover "%s" a la papelera?
+
+Move to the trash
+Mover a la papelera
+
+Moves the page
+Mueve la página
+
+Moving the page is for drawing with the sticks.
+Mover la página sirve para dibujar con los sticks.
+
+New notebook
+Cuaderno nuevo
+
+New page size
+Página de los nuevos
+
+New paper
+Papel de los nuevos
+
+Newest first
+Más nuevos primero
+
+No backup could be restored. Nothing was changed.
+No se pudo restaurar ningún respaldo. No se cambió nada.
+
+No notebooks yet.
+Todavía no hay cuadernos.
+
+None
+Ninguno
+
+Not a notebook
+No es un cuaderno
+
+Not affiliated with Nintendo. The screen can't tell a stylus from a finger nor feel pressure, so no hand rejection is perfect. Keep copies of your notebooks on a PC.
+No está afiliada a Nintendo. La pantalla no distingue un lápiz de un dedo ni siente la presión, así que ningún rechazo de la mano es perfecto. Guarda copias de tus cuadernos en una PC.
+
+Not saved
+Sin guardar
+
+Notebook
+Cuaderno
+
+Notebook %d
+Cuaderno %d
+
+Notebooks
+Cuadernos
+
+Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0.
+Notas y dibujo para homebrew de Switch 2, por Mizuiro. Software libre bajo la GNU AGPL 3.0.
+
+Off
+Apagado
+
+On
+Encendido
+
+One finger
+Un dedo
+
+Open source (AGPL 3.0)  ·  by Mizuiro
+Código abierto (AGPL 3.0)  ·  por Mizuiro
+
+Orange
+Naranja
+
+Page
+Página
+
+Page size
+Tamaño de página
+
+Pages
+Páginas
+
+Paper
+Papel
+
+Pen
+Bolígrafo
+
+Pink
+Rosa
+
+Plain
+Liso
+
+Purple
+Morado
+
+Put back
+Recuperar
+
+Recents
+Recientes
+
+Red
+Rojo
+
+Redo
+Rehacer
+
+Rename
+Cambiar el título
+
+Restore the backup
+Restaurar el respaldo
+
+Right
+Derecha
+
+Ruled
+Rayado
+
+Saved
+Guardado
+
+Saving...
+Guardando...
+
+Screen (16:9)
+Pantalla (16:9)
+
+Settings
+Ajustes
+
+Smoothing
+Suavizado
+
+Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
+Los trazos se suavizan como en perfect-freehand (Stephen Ruiz, MIT). Cuadernos: SQLite (dominio público). Imágenes y letras: stb_image y stb_truetype (dominio público).
+
+Strokes aren't being saved. It's tried again every few seconds.
+Los trazos no se están guardando. Se intenta otra vez cada pocos segundos.
+
+Strokes follow the hand's tremble less.
+Los trazos siguen menos el temblor de la mano.
+
+Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Also libnx, libounce (ISC) and Mesa (MIT).
+Texto: Noto Sans (SIL OFL 1.1) y las fuentes de la consola. También libnx, libounce (ISC) y Mesa (MIT).
+
+That file isn't a KaiCanvas notebook.
+Ese archivo no es un cuaderno de KaiCanvas.
+
+That language's file can't be read.
+No se puede leer el archivo de ese idioma.
+
+That notebook is damaged. Its file is kept as it is.
+Ese cuaderno está dañado. Su archivo se queda como está.
+
+That notebook was made by a newer KaiCanvas.
+Ese cuaderno lo hizo un KaiCanvas más nuevo.
+
+That page has more than KaiCanvas can show.
+Esa página tiene más de lo que KaiCanvas puede mostrar.
+
+That picture can't be read.
+No se puede leer esa imagen.
+
+The backup is in its place. The damaged file is kept beside it.
+El respaldo está en su lugar. El archivo dañado se guarda a su lado.
+
+The bottom of the screen doesn't draw, for resting the hand.
+La parte de abajo no dibuja, para apoyar la mano.
+
+The color of the chosen row and the buttons.
+El color de la fila elegida y los botones.
+
+The GPU refused what the ink needs: pages won't show their strokes.
+La GPU rechazó lo que necesita la tinta: las páginas no mostrarán sus trazos.
+
+The last strokes aren't saved yet. Make room on the SD card: it's tried again.
+Los últimos trazos todavía no se guardan. Haz espacio en la microSD: se intenta otra vez.
+
+The last strokes aren't saved, and would be lost. Exit KaiCanvas?
+Los últimos trazos no están guardados y se perderían. ¿Salir de KaiCanvas?
+
+The left stick's cursor.
+El cursor del stick izquierdo.
+
+The line of buttons under it: without it the page has more room.
+La línea de botones de abajo: sin ella la página tiene más espacio.
+
+The notebook isn't there any more, or it can't be opened.
+El cuaderno ya no está, o no se puede abrir.
+
+The notebook's title
+El título del cuaderno
+
+The pages of new notebooks.
+Las páginas de los cuadernos nuevos.
+
+The paper of new notebooks. Each page can have another.
+El papel de los cuadernos nuevos. Cada página puede tener otro.
+
+The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
+El grosor sale de la velocidad: la pantalla no siente cuánto se aprieta.
+
+The SD card couldn't be read or written.
+No se pudo leer o escribir la microSD.
+
+The SD card is full.
+La microSD está llena.
+
+The SD card is full: strokes aren't being saved. Make room and they will be.
+La microSD está llena: los trazos no se están guardando. Haz espacio y se guardarán.
+
+The settings couldn't be saved.
+No se pudieron guardar los ajustes.
+
+The side of the canvas it's on.
+El lado del lienzo en que está.
+
+The time at the top right.
+La hora, arriba a la derecha.
+
+The trash is empty.
+La papelera está vacía.
+
+There isn't enough memory.
+No hay memoria suficiente.
+
+There isn't enough memory: the page is read again.
+No hay memoria suficiente: la página se lee otra vez.
+
+There's nothing to redo on this page.
+No hay nada que rehacer en esta página.
+
+There's nothing to undo on this page.
+No hay nada que deshacer en esta página.
+
+Thinner when fast
+Más fino si es rápido
+
+This is the last page, and it's empty.
+Esta es la última página y está vacía.
+
+This notebook has all the pages it can have.
+Este cuaderno ya tiene todas las páginas que puede tener.
+
+This notebook is damaged. Restore its last backup? The damaged file is kept.
+Este cuaderno está dañado. ¿Restaurar su último respaldo? El archivo dañado se conserva.
+
+This page is full: go on in another.
+Esta página está llena: sigue en otra.
+
+This page's paper
+Papel de esta página
+
+Title
+Título
+
+Tool
+Herramienta
+
+Toolbar
+Barra de herramientas
+
+Tools and page
+Herramientas y página
+
+Trash
+Papelera
+
+Undo
+Deshacer
+
+Where notebooks are, and how new ones begin.
+Dónde están los cuadernos y cómo empiezan los nuevos.
+
+Width
+Grosor
+
+Yellow
+Amarillo
