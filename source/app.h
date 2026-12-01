@@ -177,6 +177,9 @@ void appHandlePad(App *app, const PadInput *pad, uint64_t now_ns);
 void appHandleTouch(App *app, const GestureSample *samples, int count, uint64_t now_ns);
 void appHandleMouse(App *app, const MouseSample *samples, int count, uint64_t now_ns);
 
+// A frame's times, microseconds: since the one before began, and its work up to showing it (measure.h).
+void appMeasure(App *app, uint64_t between_us, uint64_t work_us);
+
 // Shared between app*.c files.
 void appNotice(App *app, NoticeKind kind, const char *text);
 void appNoticeError(App *app, StoreError error);

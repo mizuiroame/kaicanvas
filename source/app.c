@@ -12,6 +12,7 @@
 #include "background.h"
 #include "buttons.h"
 #include "lang.h"
+#include "measure.h"
 #include "theme.h"
 #include "ui.h"
 
@@ -74,6 +75,7 @@ bool appInit(App *app, const char *folder)
         snprintf(app->prefs.language, sizeof(app->prefs.language), "en");
     if (app->prefs.background[0])
         backgroundLoad(app->folder, app->prefs.background, app->prefs.background_blur);
+    measureStart(folder);  // Off, unless it is a test copy.
     canvasInit(&app->canvas);
     if (!saverStart(app->notebooks))
         return false;
@@ -85,6 +87,7 @@ bool appFree(App *app)
 {
     drawEnd(app);
     bool saved = saverStop();
+    measureWrite();
     char path[APP_FOLDER_MAX + 32];
     settingsPath(app, path, sizeof(path));
     prefsSave(&app->prefs, path);

@@ -10,6 +10,7 @@
 #include "gfx.h"
 #include "keyboard_system.h"
 #include "lang.h"
+#include "measure.h"
 #include "ui.h"
 
 #define SETTLE_NS 150000000ull     // After the zoom last changed, tiles are made for it.
@@ -89,6 +90,7 @@ static void loadPage(App *app, int index)
 {
     Canvas *c = &app->canvas;
     drawEnd(app);
+    measureWrite();
     c->page_index = index;
     c->loading = true;
     pageFree(&c->page);
@@ -152,6 +154,7 @@ void canvasLeave(App *app)
         appNotice(app, NOTICE_ERROR, T("The last strokes aren't saved yet. Make room on the SD card: it's tried again."));
         return;
     }
+    measureWrite();
     c->opens_left_behind += c->opening;
     saverClose();
     forgetNotebook(c);

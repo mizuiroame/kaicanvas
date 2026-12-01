@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Writes what a test copy on the console begins with: the settings in
+// Spanish, the switch that turns the measurements on, and two made-up notebooks
+// (one with pages of 500, 1500 and 3000 strokes), through the app's own saver.
+//   make_test_copy <the copy's config folder>
+#include <math.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+
+#include "fileio.h"
+#include "helpers.h"
+#include "inktools.h"
+#include "measure.h"
+#include "prefs.h"
+#include "saver.h"
+
+#define POINTS 60
+#define COLUMNS 20
+#define NOW 1796083200  // 2026-12-01: the notebooks' date.
+
+int g_failures, g_checks;
+
+static bool waitFor(SaverResultKind kind, SaverResult *out)
+{
+    for (int i = 0; i < 20000; i++) {
+        while (saverPoll(out)) {
+            if (out->kind == kind)
+                return true;
+            saverResultFree(out);
+        }
+        struct timespec t = {0, 2000000};
+        nanosleep(&t, NULL);
+    }
+    return false;
+}
+
+// A loop of handwriting in its place of a grid of count places on a 16:9 page.
+static InkItem handwriting(int64_t id, int index, int count)
+{
+    int rows = (count + COLUMNS - 1) / COLUMNS, w, h;
+    pageDimensions(SIZE_SCREEN, &w, &h);
+    float cell_w = (float)w / COLUMNS, cell_h = (float)h / (float)rows;
+    float x0 = (float)(index % COLUMNS) * cell_w + cell_w * 0.15f, y0 = ((float)(index / COLUMNS) + 0.5f) * cell_h;
+    bool marker = index % 40 == 39;
+    InkItem item = {.id = id, .kind = marker ? INK_HIGHLIGHTER : INK_PEN, .count = POINTS,
+                    .color = toolColor(marker ? TOOL_MARKER : TOOL_PEN, index / 7 % TOOL_COLORS), .width = marker ? 768 : 96};
+    item.points = malloc(POINTS * sizeof(InkPoint));
+    for (int i = 0; i < POINTS; i++) {
+        float t = (float)i / (POINTS - 1), a = t * 4 * 6.2832f;
+        float x = x0 + t * cell_w * 0.7f + (marker ? 0 : cosf(a) * cell_w * 0.06f);
+        float y = y0 + (marker ? 0 : sinf(a) * cell_h * 0.3f);
+        item.points[i] = (InkPoint){(int32_t)x, (int32_t)y, (uint16_t)(marker ? 384 : 40 + 14 * sinf(a / 2))};
+    }
+    item.box = inkBoxOf(item.points, POINTS);
+    return item;
+}
+
+static void fill(int64_t page, int count, int64_t *next)
+{
+    for (int i = 0; i < count; i++, (*next)++) {
+        InkItem item = handwriting(*next, i, count);
+        CHECK(saverAdd(page, &item, *next, NOW));
+        inkItemFree(&item);
+    }
+}
+
+static void create(const char *title, Paper paper)
+{
+    SaverResult r;
+    saverCreate(title, SIZE_SCREEN, paper, NOW);
+    CHECK(waitFor(SAVER_OPENED, &r) && r.error == STORE_OK);
+    saverResultFree(&r);
+}
+
+static void closeNotebook(void)
+{
+    SaverResult r;
+    saverClose();
+    CHECK(waitFor(SAVER_CLOSED, &r));
+}
+
+static void smoothness(void)
+{
+    static const int COUNTS[3] = {500, 1500, 3000};
+    int w, h;
+    int64_t next = 1;
+    pageDimensions(SIZE_SCREEN, &w, &h);
+    create("Prueba de fluidez", PAPER_RULED);
+    for (int i = 1; i < 3; i++)
+        CHECK(saverAddPage(i + 1, i, w, h, PAPER_RULED, NOW));
+    for (int i = 0; i < 3; i++)
+        fill(i + 1, COUNTS[i], &next);
+    CHECK(saverSetLastPage(1));
+    for (int i = 0; i < 3; i++) {
+        SaverResult r;
+        saverLoadPage(i + 1);
+        CHECK(waitFor(SAVER_PAGE, &r) && r.error == STORE_OK && pageShown(&r.page) == COUNTS[i]);
+        printf("page %d: %d strokes, %zu points\n", i + 1, pageShown(&r.page), r.page.point_count);
+        saverResultFree(&r);
+    }
+    closeNotebook();
+}
+
+static void settings(const char *folder)
+{
+    char path[512];
+    Prefs p;
+    prefsDefaults(&p);
+    snprintf(p.language, sizeof(p.language), "es");
+    snprintf(path, sizeof(path), "%s/settings.txt", folder);
+    CHECK(prefsSave(&p, path));
+    snprintf(path, sizeof(path), "%s/" MEASURE_SWITCH, folder);
+    CHECK(fileReplace(path, "1\n", 2));
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 2)
+        return 1;
+    char notebooks[512];
+    snprintf(notebooks, sizeof(notebooks), "%s/notebooks", argv[1]);
+    mkdir(argv[1], 0777);
+    srand((unsigned)time(NULL));
+    settings(argv[1]);
+    CHECK(saverStart(notebooks));
+    smoothness();
+    create("Prueba de escritura", PAPER_GRID);
+    closeNotebook();
+    SaverResult r;
+    saverScan(false);
+    CHECK(waitFor(SAVER_LIST, &r) && r.list.count == 2);
+    for (int i = 0; i < r.list.count; i++)
+        printf("%s: \"%s\", %d pages, error %d\n", r.list.entries[i].name, r.list.entries[i].title,
+               r.list.entries[i].page_count, (int)r.list.entries[i].error);
+    saverResultFree(&r);
+    CHECK(saverStop());
+    printf("%d checks, %d failed\n", g_checks, g_failures);
+    return g_failures ? 1 : 0;
+}

@@ -16,6 +16,7 @@ static const struct {
     {"input", testInput},       {"trace", testTrace},     {"render", testRender},   {"tiles", testTiles},
     {"files", testFiles},       {"store", testStore},     {"hostile", testStoreHostile},
     {"library", testLibrary},   {"saver", testSaver},     {"cuts", testPowerCuts},  {"app", testApp},
+    {"measure", testMeasure},
 };
 
 static bool wanted(int argc, char **argv, const char *name)

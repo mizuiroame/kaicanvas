@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include "applog.h"
+#include "measure.h"
 #include "sqlite3.h"
 
 #define KVFS_NAME "kaicanvas"
@@ -107,8 +108,12 @@ static int kvSync(sqlite3_file *f, int flags)
 {
     (void)flags;
     KvfsFile *k = (KvfsFile *)f;
-    if (fsync(k->fd) == 0)
+    uint64_t start = measureOn() ? measureNowUs() : 0;
+    if (fsync(k->fd) == 0) {
+        if (start)
+            measureSync(measureNowUs() - start);
         return SQLITE_OK;
+    }
     appLog("kvfs: sync failed in %s (errno %d)", k->path, errno);
     return SQLITE_IOERR_FSYNC;
 }

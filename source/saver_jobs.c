@@ -7,6 +7,7 @@
 
 #include "applog.h"
 #include "inkcpu.h"
+#include "measure.h"
 #include "saver_private.h"
 
 #define THUMB_W 256
@@ -69,6 +70,7 @@ StoreError jobsSave(const Job *first)
         appLog("saver: changes without an open notebook");
         return STORE_OK;  // Nowhere to save them: trying again wouldn't help.
     }
+    uint64_t start = measureOn() ? measureNowUs() : 0;
     bool ok = storeBegin(g_store);
     int64_t now = 0;
     for (const Job *j = first; ok && j; j = j->next) {
@@ -78,8 +80,11 @@ StoreError jobsSave(const Job *first)
     }
     if (ok && now)
         ok = storeSetNumber(g_store, "modified", now);
-    if (ok && storeCommit(g_store))
+    if (ok && storeCommit(g_store)) {
+        if (start)
+            measureCommit(measureNowUs() - start);
         return STORE_OK;
+    }
     StoreError error = storeLastError(g_store);
     storeRollback(g_store);
     return error;

@@ -83,10 +83,11 @@ static void runLoop(App *app)
     InputRepeat repeat;
     inputRepeatInit(&repeat, BUTTONS_REPEATING);
     bool mouse = mouseInit();
-    uint64_t last = nowNs();
+    uint64_t last = nowNs(), work = 0;
     while (!app->quit && appletMainLoop()) {
         padUpdate(&pad);
         uint64_t now = nowNs();
+        appMeasure(app, (now - last) / 1000, work / 1000);  // The frame before.
         readPad(app, &pad, &repeat, now, last);
         readTouch(app, now);
         MouseSample samples[MOUSE_SAMPLES];
@@ -97,6 +98,7 @@ static void runLoop(App *app)
         sysinfoGet(&app->sys, now);
         gfxBegin();
         uiDraw(app, now);
+        work = nowNs() - now;
         gfxEnd();
     }
     mouseExit();
