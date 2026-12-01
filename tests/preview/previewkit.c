@@ -7,6 +7,8 @@
 #include <time.h>
 
 #include "buttons.h"
+#include "font.h"
+#include "lang.h"
 
 static uint32_t g_pixels[GFX_FB_WIDTH * GFX_FB_HEIGHT];
 int g_problems, g_expected;
@@ -54,6 +56,29 @@ bool isBackground(const HitRegion *r)
            ((r->kind == HIT_MENU_ITEM || r->kind == HIT_ROW || r->kind == HIT_PICK) && r->arg < 0);
 }
 
+// A stepped row's arrows are drawn at both sides of its value: a tap on each must step that way.
+static void checkArrows(const char *name)
+{
+    PanelRow rows[PANEL_ROWS_MAX];
+    bool on = g_app.panel == PANEL_SETTINGS || g_app.panel == PANEL_OPTIONS || g_app.panel == PANEL_NEW || g_app.panel == PANEL_TOOLS;
+    int n = on ? appPanelRows(&g_app, rows) : 0;
+    for (int i = 0; i < n; i++) {
+        const HitRegion *plus = rows[i].kind == ROW_STEP ? targetOf(HIT_ROW_STEP, i * 2 + 1) : NULL;
+        if (!plus)
+            continue;
+        const char *shown = rows[i].value_is_name ? T(rows[i].value) : rows[i].value;
+        int right = plus->x + plus->w - 20, y = plus->y + plus->h / 2;
+        const HitRegion *less = uiHitFind(right - 37 - fontTextWidth(FONT_BOLD, 20, shown), y);
+        const HitRegion *more = uiHitFind(right - 5, y);
+        bool less_ok = less && less->kind == HIT_ROW_STEP && less->arg == i * 2;
+        bool more_ok = more && more->kind == HIT_ROW_STEP && more->arg == i * 2 + 1;
+        if (!less_ok || !more_ok) {
+            printf("ARROWS: %s: row %d steps the wrong way\n", name, i);
+            g_problems++;
+        }
+    }
+}
+
 // Every target's middle must find that target (not one drawn over it). The ones under an open panel don't count.
 void checkTouch(const char *name)
 {
@@ -86,6 +111,7 @@ void checkTouch(const char *name)
         printf("TOUCH: %s: too many targets\n", name);
         g_problems++;
     }
+    checkArrows(name);
 }
 
 void shot(const char *name)

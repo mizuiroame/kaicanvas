@@ -53,10 +53,10 @@ static void drawAbout(int x, int y, int w, int h)
     uiDrawBrandRight(x + w - 32, y + h - 20 - ABOUT_BRAND_H, ABOUT_BRAND_H);
 }
 
-// A value with an arrow at each side; each half of the row steps it.
+// A value with an arrow at each side. From its middle to the right a tap steps it forward, and the rest of the row back.
 static void drawStep(int i, const char *shown, int vw, int x, int ry, int w)
 {
-    int right = x + w - 34, mid = ry + (ROW_H - 4) / 2, half = (w - 28) / 2;
+    int right = x + w - 34, mid = ry + (ROW_H - 4) / 2, half = right - 22 - vw / 2 - (x + 14);
     gfxFillTriangleRight(right - 10, mid - 8, 10, 16, COLOR_DIM);
     gfxSetClip(right - 22 - vw, ry, vw, ROW_H);
     fontDrawMiddle(FONT_BOLD, 20, right - 22 - vw, (float)mid, shown, COLOR_ACCENT);
