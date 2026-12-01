@@ -23,9 +23,9 @@ The notes in these pictures are made up, and drawn by a program.
   ink under it show through; the eraser takes whole strokes.
 - **Notebooks with pages**: screen size (16:9), A4 or Letter, on plain, ruled, grid
   or dotted paper, page by page.
-- **Saved as you draw**: each stroke when it ends, so a crash or an empty battery loses
-  half a second at most. If the card is full KaiCanvas says so, keeps what
-  you draw and saves it when there's room.
+- **Saved as you draw**: each stroke when it ends, grouped within half a second, in a
+  database that simulated power cuts couldn't break on the PC. If the card is full
+  KaiCanvas says so, keeps what you draw and saves it when there's room.
 - **Undo and redo**, 500 steps per page, kept after closing.
 - **Zoom** with two fingers up to 16 times: strokes are lines, not dots, and stay sharp.
 - **A library** with covers, sorting, recents and a trash. Titles in any alphabet.
