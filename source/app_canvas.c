@@ -36,6 +36,7 @@ static void forgetNotebook(Canvas *c)
     gestureReset(&c->gesture);
     c->stroke = STROKE_NONE;
     c->erasing_count = 0;
+    c->text_id = c->text_hit = 0;
     c->opening = c->loading = false;
 }
 
@@ -91,6 +92,7 @@ static void loadPage(App *app, int index)
     drawEnd(app);
     measureWrite();
     c->page_index = index;
+    c->text_id = 0;
     c->loading = true;
     pageFree(&c->page);
     tilesForget(&c->tiles);
@@ -301,19 +303,24 @@ void canvasRedo(App *app)
 
 int *canvasColor(App *app)
 {
-    return app->prefs.tool == TOOL_MARKER ? &app->prefs.marker_color : &app->prefs.pen_color;
+    return app->prefs.tool == TOOL_MARKER ? &app->prefs.marker_color
+           : app->prefs.tool == TOOL_TEXT ? &app->prefs.text_color
+                                          : &app->prefs.pen_color;
 }
 
 int *canvasWidth(App *app)
 {
     return app->prefs.tool == TOOL_MARKER   ? &app->prefs.marker_width
            : app->prefs.tool == TOOL_ERASER ? &app->prefs.eraser_width
+           : app->prefs.tool == TOOL_TEXT   ? &app->prefs.text_size
                                             : &app->prefs.pen_width;
 }
 
 void canvasSetTool(App *app, Tool tool)
 {
     drawEnd(app);
+    if (tool != TOOL_TEXT)
+        app->canvas.text_id = 0;
     app->prefs.tool = (int)tool;
 }
 
@@ -322,6 +329,7 @@ void canvasStepColor(App *app, int by)
     drawEnd(app);
     int *color = canvasColor(app);
     *color = (*color + by + TOOL_COLORS) % TOOL_COLORS;
+    textRestyle(app);
 }
 
 void canvasStepWidth(App *app, int by)
@@ -329,6 +337,7 @@ void canvasStepWidth(App *app, int by)
     drawEnd(app);
     int *width = canvasWidth(app), w = *width + by;
     *width = w < 0 ? 0 : w >= TOOL_WIDTHS ? TOOL_WIDTHS - 1 : w;
+    textRestyle(app);
 }
 
 void canvasZoom(App *app, float factor, float x, float y)
@@ -473,6 +482,7 @@ void canvasTap(App *app, const HitRegion *r)
     case HIT_COLOR:
         drawEnd(app);
         *canvasColor(app) = r->arg;
+        textRestyle(app);
         break;
     case HIT_WIDTH:
         canvasStepWidth(app, r->arg ? 1 : -1);

@@ -72,6 +72,25 @@ static void drawStroke(App *app, InkView view)
     inkStrokeShow(view, tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN, toolColor(tool, *canvasColor(app)), points, n);
 }
 
+// The chosen text's frame, and a text being moved where it goes.
+static void drawTextTool(App *app, InkView view)
+{
+    const Viewport *v = &app->canvas.view;
+    float dx, dy;
+    const InkItem *moving = textMoving(app, &dx, &dy), *chosen = textChosen(app);
+    if (moving)
+        inkItemShow((InkView){view.ox - dx, view.oy - dy, view.scale}, moving);
+    if (app->prefs.tool != TOOL_TEXT || !(moving || chosen))
+        return;
+    const InkItem *item = moving ? moving : chosen;
+    float off_x = moving ? dx : 0, off_y = moving ? dy : 0, pad = 4;
+    float x0 = v->x + ((float)item->box.x0 + off_x) * v->scale - pad, y0 = v->y + ((float)item->box.y0 + off_y) * v->scale - pad;
+    float x1 = v->x + ((float)item->box.x1 + off_x) * v->scale + pad, y1 = v->y + ((float)item->box.y1 + off_y) * v->scale + pad;
+    const float corners[5][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}, {x0, y0}};
+    for (int i = 0; i < 4; i++)
+        gfxLine(corners[i][0], corners[i][1], corners[i + 1][0], corners[i + 1][1], 2.0f, COLOR_ACCENT);
+}
+
 static void drawPage(App *app)
 {
     Canvas *c = &app->canvas;
@@ -90,6 +109,7 @@ static void drawPage(App *app)
     gfxSetClip(r[0], r[1], r[2], r[3]);
     tilesShow(&c->tiles, &c->page, view, detail, area, settled, nowNs, TILE_BUDGET_NS);
     drawStroke(app, view);
+    drawTextTool(app, view);
     gfxResetClip();
 }
 
@@ -241,6 +261,13 @@ static void drawHandIcon(float cx, float cy, Color color)
     gfxTriangle(cx, cy + 15, cx - 5, cy + 9, cx + 5, cy + 9, color);
 }
 
+static void drawTextIcon(float cx, float cy, Color color)
+{
+    gfxLine(cx - 10, cy - 11, cx + 10, cy - 11, 3.5f, color);
+    gfxLine(cx, cy - 11, cx, cy + 12, 3.5f, color);
+    gfxLine(cx - 5, cy + 12, cx + 5, cy + 12, 2.5f, color);
+}
+
 static void drawCurvedArrow(float cx, float cy, bool left, Color color)
 {
     float side = left ? -1.0f : 1.0f;
@@ -252,7 +279,7 @@ static void drawCurvedArrow(float cx, float cy, bool left, Color color)
 static void drawTools(App *app, int x, int *y)
 {
     static void (*const ICONS[TOOL_COUNT])(float, float, Color) = {drawPenIcon, drawMarkerIcon, drawEraserIcon,
-                                                                  drawHandIcon};
+                                                                  drawHandIcon, drawTextIcon};
     for (int i = 0; i < TOOL_COUNT; i++, *y += TOOL_H) {
         bool on = app->prefs.tool == i;
         if (on)
@@ -266,7 +293,7 @@ static void drawTools(App *app, int x, int *y)
 static void drawColors(App *app, int x, int *y)
 {
     Tool tool = (Tool)app->prefs.tool;
-    if (tool != TOOL_PEN && tool != TOOL_MARKER)
+    if (tool != TOOL_PEN && tool != TOOL_MARKER && tool != TOOL_TEXT)
         return;
     for (int i = 0; i < TOOL_COLORS; i++) {
         int cx = x + UI_TOOLBAR_W / 2 + (i % 2 ? 17 : -17), cy = *y + SWATCH / 2 + i / 2 * (SWATCH + 4);
@@ -349,6 +376,8 @@ void uiDrawCanvas(App *app, uint64_t now_ns)
         gfxFillRect(app->prefs.toolbar_right ? GFX_WIDTH - UI_TOOLBAR_W : 0, UI_STRIP_H, UI_TOOLBAR_W,
                     GFX_HEIGHT - UI_STRIP_H, COLOR_BG);
     if (app->prefs.canvas_help && app->panel == PANEL_NONE)
-        uiDrawFooter(canvasReady(app) ? T("[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu")
-                                      : T("[B] Back  [+] Menu"));
+        uiDrawFooter(!canvasReady(app) ? T("[B] Back  [+] Menu")
+                     : app->prefs.tool == TOOL_TEXT
+                         ? T("[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu")
+                         : T("[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu"));
 }

@@ -9,6 +9,7 @@
 #include "fitcheck.h"
 #include "font_system.h"
 #include "gfx.h"
+#include "inktext.h"
 #include "stb_truetype.h"
 #include "util.h"
 
@@ -73,9 +74,13 @@ static void addFallbacks(void)
     int count = fontSystemLoad(blobs, MAX_FALLBACKS);
     for (int i = 0; i < count && g_face_count < MAX_FILES; i++) {
         Face *f = &g_faces[g_face_count];
-        if (initFace(f, blobs[i].data) ||
-            (blobs[i].size > BLOB_HEADER && initFace(f, blobs[i].data + BLOB_HEADER)))
-            g_face_count++;
+        const unsigned char *data = blobs[i].data;
+        if (!initFace(f, data) && blobs[i].size > BLOB_HEADER && initFace(f, data + BLOB_HEADER))
+            data += BLOB_HEADER;
+        if (!f->ok)
+            continue;
+        g_face_count++;
+        inkTextAddFallback(data);  // For texts on pages too.
     }
 }
 
@@ -87,6 +92,8 @@ bool fontInit(void)
             return false;
     }
     g_face_count = FONT_FACE_COUNT;
+    if (!inkTextInit(font_regular_ttf))
+        return false;
     addFallbacks();
     return true;
 }
@@ -108,6 +115,7 @@ static void flushCache(void)
 void fontExit(void)
 {
     flushCache();
+    inkTextExit();
     fontSystemUnload();
     g_face_count = 0;
 }

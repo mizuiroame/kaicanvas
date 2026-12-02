@@ -17,14 +17,14 @@ OBJDIR  := build
 
 CORE    := ink.c stroke.c page.c idlist.c paper.c inkcpu.c viewport.c gesture.c stickcursor.c touchring.c ktrace.c pacing.c \
            fileio.c store.c store_data.c library.c saver.c saver_jobs.c kvfs.c applog.c lang.c measure.c \
-           export.c plainname.c util.c
+           export.c plainname.c util.c inktext.c image_impl.c
 DRAW    := tiles.c inkdraw_cpu.c gfx.c
-APP     := app.c app_canvas.c app_draw.c app_library.c app_panels.c app_menu.c app_measure.c prefs.c inktools.c app_mouse.c mousecore.c touch.c kinetic.c input.c notice.c theme.c \
-           languages.c background.c image_impl.c ui_hit.c approot.c app_update.c update.c updaterelease.c
+APP     := app.c app_canvas.c app_draw.c app_text.c app_library.c app_panels.c app_menu.c app_measure.c prefs.c inktools.c app_mouse.c mousecore.c touch.c kinetic.c input.c notice.c theme.c \
+           languages.c background.c ui_hit.c approot.c app_update.c update.c updaterelease.c
 TESTS   := test_main.c test_ink.c test_page.c test_render.c test_files.c test_store.c test_library.c test_saver.c \
            test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c test_pacing.c mouse_sim.c preview/host_stubs.c \
-           test_update.c test_export.c test_compat.c preview/update_host.c
-EMBED   := $(foreach l,de es fr it ja ko pt zh,preview/build/lang_$(l)_txt.c)
+           test_update.c test_export.c test_compat.c preview/update_host.c test_text.c
+EMBED   := $(foreach l,de es fr it ja ko pt zh,preview/build/lang_$(l)_txt.c) preview/build/font_regular_ttf.c
 # Every file operation goes through cutdisk.c: it records them, fails them, and refuses to open a file twice.
 WRAP    := -Wl,--wrap=open,--wrap=write,--wrap=close,--wrap=fsync,--wrap=ftruncate,--wrap=remove,--wrap=rename,--wrap=fopen,--wrap=fclose
 LDFLAGS := -pthread -lm -ljansson -lz $(WRAP)
@@ -47,6 +47,9 @@ $(OBJDIR)/sqlite3.o: $(TP)/sqlite/sqlite3.c
 preview/build/%_txt.c: ../data/%.txt preview/embed.py
 	python3 preview/embed.py $< preview/build $*_txt
 
+preview/build/%_ttf.c: ../data/%.ttf preview/embed.py
+	python3 preview/embed.py $< preview/build $*_ttf
+
 $(OBJDIR)/test_main: $(TESTS) check.h helpers.h cutdisk.h $(addprefix $(SRC)/,$(CORE) $(DRAW) $(APP)) $(wildcard $(SRC)/*.h) $(OBJDIR)/sqlite3.o $(EMBED)
 	@mkdir -p $(OBJDIR)
 	cd $(OBJDIR) && $(CC) $(BASE:-I%=-I../%) -I../preview/build -O1 $(SAN) --coverage \
@@ -62,9 +65,9 @@ GLSRC   := gltest.c $(addprefix $(SRC)/,inkgl.c gfx_gl.c gfx.c tiles.c $(filter-
 gl: $(OBJDIR)/gltest
 	$(LIMIT) $(NOASLR) $(OBJDIR)/gltest
 
-$(OBJDIR)/gltest: $(GLSRC) helpers.h $(wildcard $(SRC)/*.h)
+$(OBJDIR)/gltest: $(GLSRC) helpers.h $(wildcard $(SRC)/*.h) preview/build/font_regular_ttf.c
 	@mkdir -p $(OBJDIR)
-	$(CC) $(BASE) -O2 -DKAI_GPU $(GLSRC) -o $@ -lEGL -lGLESv2 -lm
+	$(CC) $(BASE) -Ipreview/build -O2 -DKAI_GPU $(GLSRC) preview/build/font_regular_ttf.c -o $@ -lEGL -lGLESv2 -lm
 
 perf: $(OBJDIR)/sqlite3.o
 	$(CC) $(BASE) -O2 perf.c $(addprefix $(SRC)/,$(CORE) $(DRAW)) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/perf -pthread -lm -lz

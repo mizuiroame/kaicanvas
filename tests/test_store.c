@@ -242,7 +242,8 @@ static void hostileSql(void)
         {"CREATE TABLE other(a)", STORE_FOREIGN},
         {"DROP INDEX ops_page", STORE_FOREIGN},
         {"ALTER TABLE items ADD COLUMN extra", STORE_FOREIGN},
-        {"PRAGMA user_version=2", STORE_NEWER},
+        {"PRAGMA user_version=3", STORE_NEWER},
+        {"PRAGMA user_version=2", STORE_OK},  // Format 2 (texts): this version's own.
         {"PRAGMA user_version=0", STORE_FOREIGN},
         {"PRAGMA application_id=7", STORE_FOREIGN},
         {"UPDATE pages SET w=0", STORE_DAMAGED},

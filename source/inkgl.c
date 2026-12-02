@@ -13,12 +13,14 @@
 #include "gfx.h"
 #include "gfx_gl.h"
 #include "inkdraw.h"
+#include "inktext.h"
 
 #define ATLAS 2048
 #define CAPSULE_FLOATS 10               // Place in the mask 2, in the picture 2, ends 4, radii 2.
 #define CELL_FLOATS 8                   // Place in the picture 2, in the mask 2, color 3, kind 1.
 #define CAPSULE_VERTICES_FLUSH 120000   // A batch this long is drawn: about 5 MB.
 #define CELLS_MAX 2048
+#define UPLOADS_MAX 64                  // Texts' coverage waiting for the mask.
 
 struct InkTile {
     GLuint texture;
@@ -99,6 +101,14 @@ static Mask g_atlas, g_screen;
 static Vertices g_capsule_data, g_cell_data;
 static InkKind g_cell_kinds[CELLS_MAX];
 static int g_cell_count, g_shelf_x, g_shelf_y, g_shelf_h;
+
+// A text's coverage, made by the CPU (inktext.c, as inkcpu.c's), to put in its cell of the mask.
+typedef struct {
+    int x, y, w, h;
+    uint8_t *pixels;
+} Upload;
+static Upload g_uploads[UPLOADS_MAX];
+static int g_upload_count;
 
 // --- Setting up ---
 
@@ -368,8 +378,26 @@ static void drawCells(const Mask *mask, int w, int h, float flip)
 
 static void emptyBatch(void)
 {
+    for (int i = 0; i < g_upload_count; i++)
+        free(g_uploads[i].pixels);
+    g_upload_count = 0;
     g_capsule_data.count = g_cell_data.count = 0;
     g_cell_count = g_shelf_x = g_shelf_y = g_shelf_h = 0;
+}
+
+// The texts' coverage into their cells, after the mask was cleared and its capsules drawn.
+static void uploadTexts(const Mask *mask)
+{
+    if (g_upload_count == 0)
+        return;
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, mask->texture);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    for (int i = 0; i < g_upload_count; i++) {
+        const Upload *u = &g_uploads[i];
+        glTexSubImage2D(GL_TEXTURE_2D, 0, u->x, u->y, u->w, u->h, GL_RED, GL_UNSIGNED_BYTE, u->pixels);
+    }
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 }
 
 static void flushTile(const InkTile *t)
@@ -377,6 +405,7 @@ static void flushTile(const InkTile *t)
     if (g_cell_count > 0) {
         int used = g_shelf_y + g_shelf_h;
         drawCapsules(&g_atlas, &(Cell){0, 0, ATLAS, used < ATLAS ? used : ATLAS});
+        uploadTexts(&g_atlas);
         glBindFramebuffer(GL_FRAMEBUFFER, g_tile_framebuffer);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t->texture, 0);
         glViewport(0, 0, TILE_PIXELS, TILE_PIXELS);
@@ -421,6 +450,27 @@ static bool addStroke(const InkTile *t, InkView view, InkKind kind, uint32_t col
     }
     return addCapsules(view, points, count, pairs, &cell, x - cell.x0, y - cell.y0) &&
            addCell(&cell, x - cell.x0, y - cell.y0, kind, color);
+}
+
+// A text: its coverage by the CPU, in a cell of its own.
+static bool addText(const InkTile *t, InkView view, const InkItem *item)
+{
+    Cell cell = cellOf(item->box, view, TILE_PIXELS, TILE_PIXELS);
+    if (cell.x1 <= cell.x0 || cell.y1 <= cell.y0)
+        return true;
+    int x, y, w = cell.x1 - cell.x0, h = cell.y1 - cell.y0;
+    if (g_upload_count >= UPLOADS_MAX || !placeCell(w, h, &x, &y)) {
+        flushTile(t);
+        placeCell(w, h, &x, &y);
+    }
+    uint8_t *pixels = calloc((size_t)w * h, 1);
+    if (!pixels)
+        return false;
+    InkBox box;
+    InkView shifted = {view.ox + (float)cell.x0 / view.scale, view.oy + (float)cell.y0 / view.scale, view.scale};
+    inkTextMask(pixels, w, h, shifted, item, &box);
+    g_uploads[g_upload_count++] = (Upload){x, y, w, h, pixels};
+    return addCell(&cell, x - cell.x0, y - cell.y0, INK_PEN, item->color);
 }
 
 // --- Tiles ---
@@ -476,8 +526,11 @@ bool inkTileRender(InkTile *t, InkView view, const Page *page, int64_t from_item
     InkBox shown = inkViewBox(view, TILE_PIXELS, TILE_PIXELS);
     for (int i = 0; ok && i < page->item_count; i++) {
         const InkItem *item = &page->items[i];
-        if (item->id >= from_item && pageShows(item) && inkBoxMeets(item->box, shown))
-            ok = addStroke(t, view, item->kind, item->color, item->points, item->count, false, item->box);
+        if (!(item->id >= from_item && pageShows(item) && inkBoxMeets(item->box, shown)))
+            continue;
+        ok = item->kind == INK_TEXT ? addText(t, view, item)
+                                    : addStroke(t, view, item->kind, item->color, item->points, item->count, false,
+                                                item->box);
     }
     flushTile(t);
     gfxGlRestore();
@@ -498,7 +551,58 @@ bool inkTileRead(const InkTile *t, uint32_t *out)
     return glGetError() == GL_NO_ERROR;
 }
 
-// --- The stroke being drawn ---
+// --- On the screen: the stroke being drawn, an item being moved ---
+
+// The screen's mask, as big as the screen. False if there's none.
+static bool screenMask(int w, int h)
+{
+    return (g_screen.w == w && g_screen.h == h) || makeMask(&g_screen, w, h);
+}
+
+// The batch's cells onto the screen, within gfx.h's clip (px: screen pixels per framebuffer pixel).
+static void drawOnScreen(const Cell *cell, int w, int h, float px, const float clip[4])
+{
+    drawCapsules(&g_screen, cell);
+    uploadTexts(&g_screen);
+    gfxGlBindScreen();
+    glEnable(GL_SCISSOR_TEST);  // The screen's rows go up.
+    glScissor((int)(clip[0] * px), h - (int)(clip[3] * px), (int)((clip[2] - clip[0]) * px),
+              (int)((clip[3] - clip[1]) * px));
+    drawCells(&g_screen, w, h, -1.0f);
+    glDisable(GL_SCISSOR_TEST);
+}
+
+void inkItemShow(InkView view, const InkItem *item)
+{
+    int w, h;
+    float clip[4];
+    if (item->kind != INK_TEXT) {
+        inkStrokeShow(view, item->kind, item->color, item->points, item->count);
+        return;
+    }
+    if (!inkDrawInit())
+        return;
+    gfxFlush();
+    gfxGlScreen(&w, &h, clip);
+    float px = (float)h / GFX_FB_HEIGHT;
+    InkView screen = {view.ox, view.oy, view.scale * px};
+    Cell cell = cellOf(item->box, screen, w, h);
+    emptyBatch();
+    uint8_t *pixels = cell.x1 > cell.x0 && cell.y1 > cell.y0 && screenMask(w, h)
+                          ? calloc((size_t)(cell.x1 - cell.x0) * (cell.y1 - cell.y0), 1)
+                          : NULL;
+    if (pixels) {
+        InkBox box;
+        InkView shifted = {screen.ox + (float)cell.x0 / screen.scale, screen.oy + (float)cell.y0 / screen.scale,
+                           screen.scale};
+        inkTextMask(pixels, cell.x1 - cell.x0, cell.y1 - cell.y0, shifted, item, &box);
+        g_uploads[g_upload_count++] = (Upload){cell.x0, cell.y0, cell.x1 - cell.x0, cell.y1 - cell.y0, pixels};
+        if (addCell(&cell, 0, 0, INK_PEN, item->color))
+            drawOnScreen(&cell, w, h, px, clip);
+    }
+    emptyBatch();
+    gfxGlRestore();
+}
 
 void inkStrokeShow(InkView view, InkKind kind, uint32_t color, const InkPoint *points, int count)
 {
@@ -511,18 +615,10 @@ void inkStrokeShow(InkView view, InkKind kind, uint32_t color, const InkPoint *p
     float px = (float)h / GFX_FB_HEIGHT;
     InkView screen = {view.ox, view.oy, view.scale * px};
     Cell cell = cellOf(inkBoxOf(points, count), screen, w, h);
-    bool ok = cell.x1 > cell.x0 && cell.y1 > cell.y0 &&
-              ((g_screen.w == w && g_screen.h == h) || makeMask(&g_screen, w, h));
+    bool ok = cell.x1 > cell.x0 && cell.y1 > cell.y0 && screenMask(w, h);
     emptyBatch();
-    if (ok && addCapsules(screen, points, count, false, &cell, 0, 0) && addCell(&cell, 0, 0, kind, color)) {
-        drawCapsules(&g_screen, &cell);
-        gfxGlBindScreen();
-        glEnable(GL_SCISSOR_TEST);  // gfx.h's clip; the screen's rows go up.
-        glScissor((int)(clip[0] * px), h - (int)(clip[3] * px), (int)((clip[2] - clip[0]) * px),
-                  (int)((clip[3] - clip[1]) * px));
-        drawCells(&g_screen, w, h, -1.0f);
-        glDisable(GL_SCISSOR_TEST);
-    }
+    if (ok && addCapsules(screen, points, count, false, &cell, 0, 0) && addCell(&cell, 0, 0, kind, color))
+        drawOnScreen(&cell, w, h, px, clip);
     emptyBatch();
     gfxGlRestore();
 }

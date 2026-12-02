@@ -61,11 +61,28 @@ static float segmentToSegment(const float a[4], const float b[4])
     return fminf(d, pointToSegment(b[2], b[3], a[0], a[1], a[2], a[3]));
 }
 
+// True if the segment meets the box grown by radius: a text is touched anywhere in its box.
+static bool segmentMeetsBox(const float path[4], InkBox box, float radius)
+{
+    float x0 = (float)box.x0 - radius, y0 = (float)box.y0 - radius;
+    float x1 = (float)box.x1 + radius, y1 = (float)box.y1 + radius;
+    for (int i = 0; i < 4; i += 2)
+        if (path[i] >= x0 && path[i] <= x1 && path[i + 1] >= y0 && path[i + 1] <= y1)
+            return true;
+    const float sides[4][4] = {{x0, y0, x1, y0}, {x1, y0, x1, y1}, {x1, y1, x0, y1}, {x0, y1, x0, y0}};
+    for (int i = 0; i < 4; i++)
+        if (segmentsCross(path, sides[i]))
+            return true;
+    return false;
+}
+
 bool inkTouches(const InkItem *item, float x0, float y0, float x1, float y1, float radius)
 {
     if (fminf(x0, x1) - radius > item->box.x1 || fmaxf(x0, x1) + radius < item->box.x0 ||
         fminf(y0, y1) - radius > item->box.y1 || fmaxf(y0, y1) + radius < item->box.y0)
         return false;
+    if (item->kind == INK_TEXT)
+        return segmentMeetsBox((const float[4]){x0, y0, x1, y1}, item->box, radius);
     const float path[4] = {x0, y0, x1, y1};
     for (int i = 0; i < item->count; i++) {
         const InkPoint *p = &item->points[i], *q = i + 1 < item->count ? p + 1 : p;
@@ -80,6 +97,7 @@ bool inkTouches(const InkItem *item, float x0, float y0, float x1, float y1, flo
 void inkItemFree(InkItem *item)
 {
     free(item->points);
+    free(item->text);
     *item = (InkItem){0};
 }
 
@@ -87,11 +105,48 @@ bool inkItemCopy(InkItem *out, const InkItem *item)
 {
     size_t size = (size_t)item->count * sizeof(InkPoint);
     InkPoint *points = malloc(size ? size : 1);
-    if (!points)
+    char *text = item->text ? strdup(item->text) : NULL;
+    if (!points || (item->text && !text)) {
+        free(points);
+        free(text);
         return false;
+    }
     memcpy(points, item->points, size);
     *out = *item;
     out->points = points;
+    out->text = text;
+    return true;
+}
+
+static int32_t clampCoord(float v)
+{
+    return v < -INK_COORD_MAX ? -INK_COORD_MAX : v > INK_COORD_MAX ? INK_COORD_MAX : (int32_t)lroundf(v);
+}
+
+static int clampInt(float v, int low, int high)
+{
+    return v < (float)low ? low : v > (float)high ? high : (int)lroundf(v);
+}
+
+bool inkItemTransformed(InkItem *out, const InkItem *item, float ox, float oy, float scale, float dx, float dy)
+{
+    if (!inkItemCopy(out, item))
+        return false;
+    for (int i = 0; i < out->count; i++) {
+        InkPoint *p = &out->points[i];
+        p->x = clampCoord(ox + ((float)p->x - ox) * scale + dx);
+        p->y = clampCoord(oy + ((float)p->y - oy) * scale + dy);
+        p->r = (uint16_t)clampInt((float)p->r * scale, 0, INK_RADIUS_MAX);
+    }
+    if (out->kind == INK_TEXT) {
+        out->width = (uint16_t)clampInt((float)out->width * scale, INK_TEXT_SIZE_MIN, INK_TEXT_SIZE_MAX);
+        const InkBox b = item->box;  // Measured again by whoever knows the font (inktext.h).
+        out->box = (InkBox){clampCoord(ox + ((float)b.x0 - ox) * scale + dx), clampCoord(oy + ((float)b.y0 - oy) * scale + dy),
+                            clampCoord(ox + ((float)b.x1 - ox) * scale + dx), clampCoord(oy + ((float)b.y1 - oy) * scale + dy)};
+    } else {
+        out->width = (uint16_t)clampInt((float)out->width * scale, 1, INK_WIDTH_MAX);
+        out->box = inkBoxOf(out->points, out->count);
+    }
     return true;
 }
 

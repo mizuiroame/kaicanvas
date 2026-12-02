@@ -33,6 +33,9 @@ static uint64_t nowMs(void)
 void jobFree(Job *j)
 {
     inkItemFree(&j->item);
+    for (int i = 0; i < j->item_count; i++)
+        inkItemFree(&j->items[i]);
+    free(j->items);
     free(j->ids);
     free(j);
 }

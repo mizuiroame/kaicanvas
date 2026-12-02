@@ -8,6 +8,7 @@ typedef enum {
     // Changes to the open notebook: saved together.
     JOB_ADD,
     JOB_ERASE,
+    JOB_REPLACE,
     JOB_UNDO,
     JOB_REDO,
     JOB_ADD_PAGE,
@@ -38,6 +39,8 @@ typedef struct Job {
     InkItem item;
     int64_t *ids;
     int count;
+    InkItem *items;  // JOB_REPLACE: those added.
+    int item_count;
     int position, w, h;
     Paper paper;
     PageSize size;

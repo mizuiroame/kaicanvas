@@ -42,7 +42,8 @@ static void settingsFile(void)
     fileReplace(FOLDER "/settings.txt", big, sizeof(big));
     CHECK(!prefsLoad(&q, FOLDER "/settings.txt"));
     for (int i = 0; i < TOOL_COUNT; i++) {
-        CHECK(toolName((Tool)i)[0] && toolWidth((Tool)i, -5) > 0 && toolWidth((Tool)i, 99) <= INK_WIDTH_MAX);
+        int most = i == TOOL_TEXT ? INK_TEXT_SIZE_MAX : INK_WIDTH_MAX;
+        CHECK(toolName((Tool)i)[0] && toolWidth((Tool)i, -5) > 0 && toolWidth((Tool)i, 99) <= most);
         CHECK(toolColor((Tool)i, 3) <= 0xFFFFFF);
     }
 }
@@ -173,10 +174,95 @@ static void oddStrokes(void)
     CHECK(cutDoubleOpens() == 0);
 }
 
+extern const char *g_preview_typed;
+
+static void tap(float x, float y)
+{
+    drawBegin(&g_app, x, y, DRAW_BY_FINGER);
+    drawEnd(&g_app);
+}
+
+// Layout pixels of a page unit.
+static float layoutX(float u)
+{
+    return g_app.canvas.view.x + u * g_app.canvas.view.scale;
+}
+
+static float layoutY(float u)
+{
+    return g_app.canvas.view.y + u * g_app.canvas.view.scale;
+}
+
+static const InkItem *onlyText(void)
+{
+    const Page *p = &g_app.canvas.page;
+    const InkItem *found = NULL;
+    for (int i = 0; i < p->item_count; i++)
+        if (pageShows(&p->items[i]) && p->items[i].kind == INK_TEXT)
+            found = found ? NULL : &p->items[i];
+    return found;
+}
+
+// Written, chosen, edited, moved, restyled, undone, kept; erased by emptying it.
+static void textTool(void)
+{
+    start();
+    Canvas *c = &g_app.canvas;
+    canvasSetTool(&g_app, TOOL_TEXT);
+    tap(500, 300);  // Cancelled keyboard: nothing.
+    CHECK(pageShown(&c->page) == 0);
+    g_preview_typed = "Hola\r\nmundo\x01";
+    tap(500, 300);
+    const InkItem *t = onlyText();
+    CHECK(t && !strcmp(t->text, "Hola\nmundo") && c->text_id == t->id && t->width == toolWidth(TOOL_TEXT, 2));
+    float cx = layoutX((float)(t->box.x0 + t->box.x1) / 2), cy = layoutY((float)(t->box.y0 + t->box.y1) / 2);
+    tap(1100, 650);  // Elsewhere, with one chosen: it's let go, nothing new.
+    CHECK(c->text_id == 0 && pageShown(&c->page) == 1);
+    tap(cx, cy);
+    CHECK(c->text_id == onlyText()->id);
+    g_preview_typed = "Adiós";
+    tap(cx, cy);  // The chosen one again: its words.
+    t = onlyText();
+    CHECK(t && !strcmp(t->text, "Adiós") && c->page.ops[c->page.op_count - 1].kind == OP_REPLACE);
+    int32_t x0 = t->points[0].x;
+    drawBegin(&g_app, cx, cy, DRAW_BY_FINGER);
+    drawMove(&g_app, cx + 40, cy + 10);
+    drawMove(&g_app, cx + 100, cy + 30);
+    float dx, dy;
+    CHECK(textMoving(&g_app, &dx, &dy) && dx > 0 && pageShown(&c->page) == 0);  // Hidden while it moves.
+    drawEnd(&g_app);
+    t = onlyText();
+    CHECK(t && abs(t->points[0].x - x0 - (int)(100 / c->view.scale)) < 3 && c->text_id == t->id);
+    canvasStepColor(&g_app, 1);
+    canvasStepWidth(&g_app, 2);
+    t = onlyText();
+    CHECK(t && t->color == toolColor(TOOL_TEXT, 1) && t->width == toolWidth(TOOL_TEXT, 4));
+    press(HidNpadButton_Y);
+    press(HidNpadButton_Y);
+    t = onlyText();
+    CHECK(t && t->color == toolColor(TOOL_TEXT, 0) && t->width == toolWidth(TOOL_TEXT, 2));
+    CHECK(waitState(SAVER_ALL_SAVED));
+    press(HidNpadButton_B);
+    frames(100);
+    appLibraryActivate(&g_app, 1);
+    CHECK(waitReady() && (t = onlyText()) && !strcmp(t->text, "Adiós"));
+    canvasSetTool(&g_app, TOOL_TEXT);
+    cx = layoutX((float)(t->box.x0 + t->box.x1) / 2), cy = layoutY((float)(t->box.y0 + t->box.y1) / 2);
+    tap(cx, cy);
+    g_preview_typed = "";
+    tap(cx, cy);  // Emptied: gone.
+    CHECK(pageShown(&c->page) == 0 && c->text_id == 0);
+    press(HidNpadButton_Y);
+    CHECK(pageShown(&c->page) == 1);
+    CHECK(appFree(&g_app));
+    CHECK(cutDoubleOpens() == 0);
+}
+
 void testApp(void)
 {
     settingsFile();
     cardFills();
     oddStrokes();
+    textTool();
     inkDrawExit();
 }

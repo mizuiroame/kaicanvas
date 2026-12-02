@@ -13,7 +13,9 @@
 #include "gfx.h"
 #include "gfx_gl.h"
 #include "helpers.h"
+#include "font_regular_ttf.h"
 #include "inkcpu.h"
+#include "inktext.h"
 #include "tiles.h"
 
 #define CLOSE_ENOUGH 2
@@ -147,6 +149,27 @@ static void tiles(void)
     pageFree(&dense);
 }
 
+// Texts among strokes, at several zooms: their coverage is the CPU's in both, so only the composition differs.
+static void texts(void)
+{
+    static const char *const WORDS[4] = {"KaiCanvas", "Línea uno\nline two", "Ñandú 123 !?", "w\n\nW"};
+    Page page = busyPage(PAPER_RULED, 200, 40);
+    for (int i = 0; i < 60; i++) {
+        InkItem item = {.id = 1000 + i, .kind = INK_TEXT, .color = (uint32_t)(i * 0x3A5F17) & 0xFFFFFF,
+                        .width = (uint16_t)INK_PT(8 + i % 40), .count = 1};
+        item.points = malloc(sizeof(InkPoint));
+        item.points[0] = (InkPoint){(i * 7919) % 55000, (i * 3571) % 30000, 0};
+        item.text = strdup(WORDS[i % 4]);
+        item.box = inkTextBox(&item);
+        CHECK(pageAdd(&page, item, 1000 + i));
+    }
+    tileAt("texts, whole page", (InkView){0, 0, 512.0f / (float)page.w}, &page);
+    tileAt("texts, 1080p", (InkView){0, 0, 1920.0f / (float)page.w}, &page);
+    tileAt("texts, 8x", (InkView){20000.5f, 14000.25f, 8 * 1920.0f / (float)page.w}, &page);
+    tileAt("texts, 40x", (InkView){30000.5f, 9000.25f, 40 * 1920.0f / (float)page.w}, &page);
+    pageFree(&page);
+}
+
 static void addedToTile(void)
 {
     Page page = busyPage(PAPER_GRID, 100, 60);
@@ -186,6 +209,11 @@ static void screen(void)
     static const float AREA[4] = {0, 0, GFX_FB_WIDTH, GFX_FB_HEIGHT};
     Page page = busyPage(PAPER_RULED, 3000, 60);
     InkItem drawn = strokeItem(5000, 200), marked = strokeItem(5004, 100);
+    InkItem words = {.kind = INK_TEXT, .color = 0x8020A0, .width = INK_PT(30), .count = 1};
+    words.points = malloc(sizeof(InkPoint));
+    words.points[0] = (InkPoint){INK_PT(300), INK_PT(200), 0};
+    words.text = strdup("Moving words");
+    words.box = inkTextBox(&words);
     InkView view = {0, 0, 1920.0f / (float)page.w};
     tilesInit(&cache);
     for (int frame = 0; frame < 3; frame++) {
@@ -195,6 +223,7 @@ static void screen(void)
         tilesShow(&cache, &page, view, 1, AREA, true, nowNs, 60000000000ull);
         inkStrokeShow(view, INK_PEN, 0x1060D0, drawn.points, drawn.count);
         inkStrokeShow(view, INK_HIGHLIGHTER, 0xFFE040, marked.points, marked.count);
+        inkItemShow(view, &words);
         gfxSetClip(600, 300, 100, 100);
         inkStrokeShow(view, INK_PEN, 0xFF0000, drawn.points, drawn.count);
         gfxResetClip();
@@ -211,6 +240,7 @@ static void screen(void)
     inkCpuPage(&t, view, &page);
     inkCpuStroke(&t, view, INK_PEN, 0x1060D0, drawn.points, drawn.count);
     inkCpuStroke(&t, view, INK_HIGHLIGHTER, 0xFFE040, marked.points, marked.count);
+    inkCpuItem(&t, view, &words);
     for (int y = 975; y < 1035; y++)
         for (int x = 1800; x < 1860; x++)
             g_cpu[y * GFX_FB_WIDTH + x] = GFX_RGB(200, 20, 30);
@@ -219,6 +249,7 @@ static void screen(void)
     tilesFree(&cache);
     inkItemFree(&drawn);
     inkItemFree(&marked);
+    inkItemFree(&words);
     pageFree(&page);
 }
 
@@ -228,7 +259,10 @@ int main(void)
         printf("no OpenGL ES\n");
         return 1;
     }
+    if (!inkTextInit(font_regular_ttf))
+        g_failures++;
     tiles();
+    texts();
     addedToTile();
     screen();
     inkDrawExit();

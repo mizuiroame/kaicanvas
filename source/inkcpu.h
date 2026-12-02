@@ -16,6 +16,8 @@ typedef struct {
 void inkCpuPaper(const InkTarget *t, InkView view, const Page *page);
 // One stroke: kind, color and points.
 void inkCpuStroke(const InkTarget *t, InkView view, InkKind kind, uint32_t color, const InkPoint *points, int count);
+// One item of a page: a stroke, or a text's words.
+void inkCpuItem(const InkTarget *t, InkView view, const InkItem *item);
 // Paper and every item shown.
 void inkCpuPage(const InkTarget *t, InkView view, const Page *page);
 // Only the coverage, added to the mask: the rectangle touched, in pixels, into box (empty if x1 < x0).

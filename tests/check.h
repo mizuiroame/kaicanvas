@@ -20,6 +20,7 @@ extern int g_checks;
 #define TMP_ROOT "/tmp/kaicanvas_test"
 
 void testInk(void);
+void testText(void);
 void testUpdate(void);
 void testExport(void);
 void testCompat(void);

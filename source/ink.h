@@ -20,7 +20,12 @@ typedef struct {
 typedef enum {
     INK_PEN = 1,          // Over what's under it.
     INK_HIGHLIGHTER = 2,  // Multiplied with what's under it.
+    INK_TEXT = 3,         // Words, over what's under them (notebooks of format 2 on: store.h).
 } InkKind;
+
+#define INK_TEXT_BYTES_MAX 2000          // Of one text's words, UTF-8.
+#define INK_TEXT_SIZE_MIN INK_PT(4)
+#define INK_TEXT_SIZE_MAX INK_PT(160)
 
 typedef struct {
     int32_t x0, y0, x1, y1;  // Empty if x1 < x0.
@@ -30,10 +35,11 @@ typedef struct {
     int64_t id;      // Grows with each item of a notebook: also its order, oldest at the bottom.
     InkKind kind;
     uint32_t color;  // 0xRRGGBB.
-    uint16_t width;  // The chosen width (each point has its own radius).
+    uint16_t width;  // The chosen width (each point has its own radius); a text's size (its em).
     InkBox box;      // Of the ink, radii included.
-    InkPoint *points;
+    InkPoint *points;  // A text has one: its top left corner (r 0).
     int count;
+    char *text;        // A text's words: UTF-8, lines split by "\n". NULL for strokes.
     // 0: on the page. > 0: erased by that operation. < 0: its drawing was undone (that operation's, negated).
     int64_t deleted_op;
     bool hidden;     // Under the eraser now, not erased yet: never saved.
@@ -47,8 +53,11 @@ bool inkBoxMeets(InkBox a, InkBox b);
 // True if the ink of item is within radius of the segment (x0, y0)-(x1, y1): an eraser's path.
 bool inkTouches(const InkItem *item, float x0, float y0, float x1, float y1, float radius);
 void inkItemFree(InkItem *item);
-// A copy with its own points. False if there's no memory.
+// A copy with its own points (and words). False if there's no memory.
 bool inkItemCopy(InkItem *out, const InkItem *item);
+// The same item moved by dx, dy and scaled by scale around (ox, oy): a new copy, as inkItemCopy. Widths, radii
+// and a text's size scale too, kept within their limits.
+bool inkItemTransformed(InkItem *out, const InkItem *item, float ox, float oy, float scale, float dx, float dy);
 
 // The saved form of the points: a version, how many, then each one's difference with the one before.
 #define INK_CODEC_VERSION 1

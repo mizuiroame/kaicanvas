@@ -171,6 +171,7 @@ static bool isNotebook(Store *s)
     if (id != APPLICATION_ID || version < 1)
         return false;
     s->error = STORE_NEWER;
+    s->format = (int)version;
     return version <= STORE_SCHEMA_VERSION && schemaIsOurs(s);
 }
 
@@ -211,7 +212,8 @@ static bool fillNew(Store *s, const char *title, PageSize size, Paper paper, int
     pageDimensions(size, &w, &h);
     char pragmas[96];
     snprintf(pragmas, sizeof(pragmas), "PRAGMA application_id=%d; PRAGMA user_version=%d", APPLICATION_ID,
-             STORE_SCHEMA_VERSION);
+             STORE_FORMAT_FIRST);
+    s->format = STORE_FORMAT_FIRST;
     if (!settle(s) || !storeBegin(s))
         return false;
     bool ok = storeExec(s, pragmas);
@@ -259,6 +261,23 @@ StoreError storeLastError(const Store *s)
     return s->error;
 }
 
+int storeFormat(const Store *s)
+{
+    return s->format;
+}
+
+bool storeNeedFormat(Store *s, int format)
+{
+    if (s->format >= format)
+        return true;
+    char sql[48];
+    snprintf(sql, sizeof(sql), "PRAGMA user_version=%d", format);
+    if (!storeExec(s, sql))
+        return false;
+    s->format = format;  // Back as it was if the transaction is rolled back: storeRollback.
+    return true;
+}
+
 bool storeBegin(Store *s)
 {
     return storeExec(s, "BEGIN IMMEDIATE");
@@ -271,10 +290,12 @@ bool storeCommit(Store *s)
 
 void storeRollback(Store *s)
 {
-    if (sqlite3_get_autocommit(s->db))
-        return;  // SQLite already did, as after a full card.
     StoreError error = s->error;
-    storeExec(s, "ROLLBACK");
+    if (!sqlite3_get_autocommit(s->db))  // Else SQLite already did, as after a full card.
+        storeExec(s, "ROLLBACK");
+    int64_t version = s->format;
+    if (storeNumber(s, "PRAGMA user_version", &version))  // The format may have gone back too.
+        s->format = (int)version;
     s->error = error;
 }
 

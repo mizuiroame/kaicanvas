@@ -39,6 +39,7 @@ typedef struct {
     char update_tag[32];       // The newer version it found ("v0.2.0"), "" none.
     // What the pen was left as.
     int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
+    int text_color, text_size;
 } Prefs;
 
 void prefsDefaults(Prefs *p);

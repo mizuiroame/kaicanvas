@@ -87,6 +87,9 @@ language = 한국어
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] 그리기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 굵기  [<>] 색상  [-] 도구  [B] 뒤로  [+] 메뉴
 
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] 쓰기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 크기  [<>] 색상  [-] 도구  [B] 뒤로  [+] 메뉴
+
 A copy of it, with its pages.
 페이지까지 함께 복사해요.
 
@@ -195,6 +198,9 @@ Delete "%s" for good?
 Delete for good
 완전히 삭제
 
+Delete the chosen text
+선택한 텍스트 삭제
+
 Delete this page
 이 페이지 삭제
 
@@ -218,6 +224,9 @@ Draws
 
 Duplicate
 복제
+
+Edit the chosen text
+선택한 텍스트 편집
 
 Eraser
 지우개
@@ -522,6 +531,9 @@ Screen (16:9)
 Settings
 설정
 
+Size
+크기
+
 Smoothing
 손떨림 보정
 
@@ -533,6 +545,12 @@ Strokes aren't being saved. It's tried again every few seconds.
 
 Strokes follow the hand's tremble less.
 선이 손 떨림을 덜 따라가요.
+
+Text
+텍스트
+
+Text on the page
+페이지의 텍스트
 
 Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
 글자: Noto Sans(SIL OFL 1.1)와 본체 글꼴. 이미지 저장: zlib. 버전 확인: curl과 Jansson(MIT). 그 밖에 libnx, libounce(ISC), Mesa(MIT).

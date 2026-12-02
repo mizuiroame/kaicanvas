@@ -87,6 +87,9 @@ La %s est sortie : A cherche à nouveau
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Tracer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Épaisseur  [<>] Couleur  [-] Outils  [B] Retour  [+] Menu
 
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] Écrire  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Taille  [<>] Couleur  [-] Outils  [B] Retour  [+] Menu
+
 A copy of it, with its pages.
 Une copie, avec ses pages.
 
@@ -195,6 +198,9 @@ Supprimer « %s » définitivement ?
 Delete for good
 Supprimer définitivement
 
+Delete the chosen text
+Supprimer le texte choisi
+
 Delete this page
 Supprimer cette page
 
@@ -218,6 +224,9 @@ Dessine
 
 Duplicate
 Dupliquer
+
+Edit the chosen text
+Modifier le texte choisi
 
 Eraser
 Gomme
@@ -522,6 +531,9 @@ Screen (16:9)
 Settings
 Paramètres
 
+Size
+Taille
+
 Smoothing
 Lissage
 
@@ -533,6 +545,12 @@ Les traits ne sont pas enregistrés. Nouvel essai toutes les quelques secondes.
 
 Strokes follow the hand's tremble less.
 Les traits suivent moins le tremblement de la main.
+
+Text
+Texte
+
+Text on the page
+Texte sur la page
 
 Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
 Texte : Noto Sans (SIL OFL 1.1) et les polices de la console. Images enregistrées avec zlib. La recherche de versions : curl et Jansson (MIT). Aussi libnx, libounce (ISC) et Mesa (MIT).

@@ -98,7 +98,7 @@ typedef struct {
 } Notebook;
 
 typedef enum { DRAW_BY_FINGER, DRAW_BY_PAD, DRAW_BY_MOUSE } DrawBy;
-typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING } StrokeState;
+typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING, STROKE_TEXT } StrokeState;
 
 typedef struct {
     // The notebook open.
@@ -123,6 +123,12 @@ typedef struct {
     float erase_x, erase_y; // and where it was, units.
     StickCursor cursor;     // Layout pixels.
     bool cursor_shown;
+    // The text tool (app_text.c).
+    int64_t text_id;        // The text chosen (its frame shown; color and size go to it), 0 none.
+    int64_t text_hit;       // The text under the finger when it came down, 0 none.
+    float text_x, text_y;   // Where it came down, and how far it went since, units.
+    float text_dx, text_dy;
+    bool text_moved;
 } Canvas;
 
 // The Joy-Con mouse (app_mouse.c).
@@ -265,6 +271,23 @@ void drawBegin(App *app, float x, float y, DrawBy by);
 void drawMove(App *app, float x, float y);
 void drawEnd(App *app);
 void drawCancel(App *app);
+// A new item on the page (its id, and a text's box, are set here; the page takes its points), as one operation.
+bool canvasAddItem(App *app, InkItem *item);
+// Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
+// the added items, or they're freed if it can't). False if nothing changed.
+bool canvasReplace(App *app, const int64_t *erase, int erase_count, InkItem *add, int add_count);
+// The text tool (app_text.c): page units.
+void textBegin(App *app, float x, float y);
+void textMove(App *app, float x, float y);
+void textEnd(App *app);
+void textCancel(App *app);
+// The chosen text takes the tool's color and size, or goes.
+void textRestyle(App *app);
+void textDelete(App *app);
+void textEditChosen(App *app);  // Its words with the keyboard.
+// The chosen text (NULL none); the one being moved (NULL none) and how far, units.
+const InkItem *textChosen(App *app);
+const InkItem *textMoving(App *app, float *dx, float *dy);
 
 // The + menu, and the panels (app_menu.c, app_panels.c).
 void appOpenMenu(App *app);

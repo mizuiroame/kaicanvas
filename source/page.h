@@ -16,13 +16,16 @@
 
 typedef enum { PAPER_PLAIN, PAPER_RULED, PAPER_GRID, PAPER_DOTS, PAPER_COUNT } Paper;
 typedef enum { SIZE_SCREEN, SIZE_A4, SIZE_LETTER, SIZE_COUNT } PageSize;  // SIZE_SCREEN: 16:9, the default.
-typedef enum { OP_ADD = 1, OP_ERASE = 2 } OpKind;
+// OP_REPLACE (format 2 on): some items erased and others in their place, as one step (moved, cut, edited).
+typedef enum { OP_ADD = 1, OP_ERASE = 2, OP_REPLACE = 3 } OpKind;
 
 typedef struct {
     int64_t id;
     OpKind kind;
-    int64_t *items;  // The items added or erased.
+    int64_t *items;  // The items added (OP_ADD) or erased (OP_ERASE, OP_REPLACE).
     int count;
+    int64_t *added;  // OP_REPLACE: the items put in their place.
+    int added_count;
 } PageOp;
 
 typedef struct {
@@ -45,6 +48,10 @@ void pageDimensions(PageSize size, int *w, int *h);
 bool pageAdd(Page *p, InkItem item, int64_t op_id);
 // Erases the items (on the page) as one operation. False if nothing changed.
 bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id);
+// Erases some items (on the page) and adds others (their ids above every other, growing; their points and
+// words become the page's) as one operation. False, with nothing changed and the items still the caller's, if
+// none of the erased is on the page or there's no room.
+bool pageReplace(Page *p, const int64_t *erase, int erase_count, InkItem *add, int add_count, int64_t op_id);
 // Undoes the last operation, or redoes the last undone one: the area that changed. False if there's none.
 bool pageUndo(Page *p, InkBox *changed);
 bool pageRedo(Page *p, InkBox *changed);

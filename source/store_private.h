@@ -8,7 +8,11 @@
 struct Store {
     sqlite3 *db;
     StoreError error;
+    int format;  // PRAGMA user_version.
 };
+
+// The notebook becomes format (in the transaction under way) if it's older.
+bool storeNeedFormat(Store *s, int format);
 
 StoreError storeErrorOf(int rc);
 // Remembers and logs what failed; always false.

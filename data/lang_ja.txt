@@ -87,6 +87,9 @@ language = 日本語
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] 描く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] 太さ  [<>] 色  [-] ツール  [B] 戻る  [+] メニュー
 
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] 書く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] サイズ  [<>] 色  [-] ツール  [B] 戻る  [+] メニュー
+
 A copy of it, with its pages.
 ページごとコピーします。
 
@@ -195,6 +198,9 @@ Delete "%s" for good?
 Delete for good
 完全に削除
 
+Delete the chosen text
+選んだテキストを削除
+
 Delete this page
 このページを削除
 
@@ -218,6 +224,9 @@ Draws
 
 Duplicate
 複製
+
+Edit the chosen text
+選んだテキストを編集
 
 Eraser
 消しゴム
@@ -522,6 +531,9 @@ Screen (16:9)
 Settings
 設定
 
+Size
+サイズ
+
 Smoothing
 手ぶれ補正
 
@@ -533,6 +545,12 @@ Strokes aren't being saved. It's tried again every few seconds.
 
 Strokes follow the hand's tremble less.
 線が手のふるえを拾いにくくなります。
+
+Text
+テキスト
+
+Text on the page
+ページのテキスト
 
 Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
 文字: Noto Sans (SIL OFL 1.1) と本体のフォント。画像の保存に zlib。バージョン確認に curl と Jansson (MIT)。ほかに libnx、libounce (ISC)、Mesa (MIT)。

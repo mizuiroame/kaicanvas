@@ -49,6 +49,8 @@ static bool apply(const Job *j)
         return storeAdd(g_store, j->page, &j->item, j->op);
     case JOB_ERASE:
         return storeErase(g_store, j->page, j->ids, j->count, j->op);
+    case JOB_REPLACE:
+        return storeReplace(g_store, j->page, j->ids, j->count, j->items, j->item_count, j->op);
     case JOB_UNDO:
         return storeUndo(g_store, j->page, j->op);
     case JOB_REDO:
@@ -466,6 +468,31 @@ bool saverErase(int64_t page, const int64_t *ids, int count, int64_t op, int64_t
     memcpy(copy, ids, (size_t)count * sizeof(*copy));
     j->ids = copy;
     j->count = count;
+    return saverPush(j);
+}
+
+bool saverReplace(int64_t page, const int64_t *erase, int erase_count, const InkItem *add, int add_count,
+                  int64_t op, int64_t now)
+{
+    Job *j = newJob(JOB_REPLACE, page, op, now);
+    bool ok = j && erase_count > 0 && add_count > 0;
+    if (ok) {
+        j->ids = malloc((size_t)erase_count * sizeof(*j->ids));
+        j->items = calloc((size_t)add_count, sizeof(*j->items));
+        ok = j->ids && j->items;
+    }
+    if (ok) {
+        memcpy(j->ids, erase, (size_t)erase_count * sizeof(*j->ids));
+        j->count = erase_count;
+        for (; ok && j->item_count < add_count; j->item_count++)
+            ok = inkItemCopy(&j->items[j->item_count], &add[j->item_count]);
+        j->item_count -= !ok;
+    }
+    if (!ok) {
+        if (j)
+            jobFree(j);
+        return false;
+    }
     return saverPush(j);
 }
 

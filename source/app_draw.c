@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "app.h"
+#include "inktext.h"
 #include "lang.h"
 
 #define TOUCHED_MAX 256
@@ -80,6 +81,65 @@ static void endInk(App *app)
     strokeEnd(&c->builder);
     keepInk(app);
     strokeCancel(&c->builder);
+}
+
+// --- Items made whole (texts, shapes, moved or cut ones) ---
+
+static void measured(App *app, InkItem *item)
+{
+    item->id = app->canvas.info.next_item++;
+    item->deleted_op = 0;
+    item->hidden = false;
+    if (item->kind == INK_TEXT)
+        item->box = inkTextBox(item);
+    else
+        item->box = inkBoxOf(item->points, item->count);
+}
+
+bool canvasAddItem(App *app, InkItem *item)
+{
+    Canvas *c = &app->canvas;
+    measured(app, item);
+    InkItem saved = *item;
+    if (!pageAdd(&c->page, *item, c->info.next_op)) {
+        inkItemFree(item);
+        appNotice(app, NOTICE_ERROR, T("This page is full: go on in another."));
+        return false;
+    }
+    if (!saverAdd(c->page.id, &saved, c->info.next_op, appNow()))
+        reloadPage(app);
+    c->info.next_op++;
+    tilesAdd(&c->tiles, &c->page, pageFind(&c->page, saved.id));
+    return true;
+}
+
+bool canvasReplace(App *app, const int64_t *erase, int erase_count, InkItem *add, int add_count)
+{
+    Canvas *c = &app->canvas;
+    InkBox changed = inkBoxEmpty();
+    for (int i = 0; i < add_count; i++) {
+        measured(app, &add[i]);
+        changed = inkBoxJoin(changed, add[i].box);
+    }
+    for (int i = 0; i < erase_count; i++) {
+        const InkItem *item = pageFind(&c->page, erase[i]);
+        changed = item ? inkBoxJoin(changed, item->box) : changed;
+    }
+    if (!pageReplace(&c->page, erase, erase_count, add, add_count, c->info.next_op)) {
+        for (int i = 0; i < add_count; i++)
+            inkItemFree(&add[i]);
+        return false;
+    }
+    const PageOp *op = &c->page.ops[c->page.op_count - 1];
+    InkItem *kept = malloc((size_t)add_count * sizeof(*kept));
+    for (int i = 0; kept && i < add_count; i++)
+        kept[i] = *pageFind(&c->page, op->added[i]);  // The page's: the saver copies them.
+    if (!kept || !saverReplace(c->page.id, op->items, op->count, kept, add_count, c->info.next_op, appNow()))
+        reloadPage(app);
+    free(kept);
+    c->info.next_op++;
+    tilesStale(&c->tiles, changed);
+    return true;
 }
 
 // --- The eraser ---
@@ -169,6 +229,9 @@ void drawBegin(App *app, float x, float y, DrawBy by)
     } else if (app->prefs.tool == TOOL_ERASER) {
         c->stroke = STROKE_ERASING;
         eraseTo(app, px, py);
+    } else if (app->prefs.tool == TOOL_TEXT) {
+        c->stroke = STROKE_TEXT;
+        textBegin(app, px, py);
     } else if (beginInk(app, px, py)) {
         c->stroke = STROKE_INK;
     }
@@ -183,6 +246,8 @@ void drawMove(App *app, float x, float y)
         moveInk(app, px, py);
     } else if (c->stroke == STROKE_ERASING) {
         eraseTo(app, px, py);
+    } else if (c->stroke == STROKE_TEXT) {
+        textMove(app, px, py);
     } else if (c->stroke == STROKE_PANNING) {
         viewportPan(&c->view, x - c->erase_x, y - c->erase_y);
         c->erase_x = x, c->erase_y = y;
@@ -198,6 +263,8 @@ void drawEnd(App *app)
         endInk(app);
     else if (was == STROKE_ERASING)
         endErasing(app);
+    else if (was == STROKE_TEXT)
+        textEnd(app);
 }
 
 void drawCancel(App *app)
@@ -207,5 +274,7 @@ void drawCancel(App *app)
         strokeCancel(&c->builder);
     else if (c->stroke == STROKE_ERASING)
         cancelErasing(c);
+    else if (c->stroke == STROKE_TEXT)
+        textCancel(app);
     c->stroke = STROKE_NONE;
 }

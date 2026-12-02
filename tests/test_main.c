@@ -4,6 +4,8 @@
 #include <sys/stat.h>
 
 #include "check.h"
+#include "font_regular_ttf.h"
+#include "inktext.h"
 
 int g_failures;
 int g_checks;
@@ -22,6 +24,7 @@ static const struct {
     {"update", testUpdate},
     {"export", testExport},
     {"compat", testCompat},
+    {"text", testText},
 };
 
 static bool wanted(int argc, char **argv, const char *name)
@@ -35,6 +38,8 @@ static bool wanted(int argc, char **argv, const char *name)
 int main(int argc, char **argv)
 {
     mkdir(TMP_ROOT, 0777);
+    if (!inkTextInit(font_regular_ttf))  // As fontInit does on the console.
+        g_failures++;
     for (size_t i = 0; i < sizeof(GROUPS) / sizeof(GROUPS[0]); i++) {
         if (!wanted(argc, argv, GROUPS[i].name))
             continue;

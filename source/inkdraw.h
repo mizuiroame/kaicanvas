@@ -23,5 +23,7 @@ bool inkTileRender(InkTile *t, InkView view, const Page *page, int64_t from_item
 void inkTileShow(const InkTile *t, float x, float y, float w, float h);
 // A stroke being drawn, right on the screen (view: to framebuffer pixels).
 void inkStrokeShow(InkView view, InkKind kind, uint32_t color, const InkPoint *points, int count);
+// An item (a stroke or a text) right on the screen, as inkStrokeShow: one being moved.
+void inkItemShow(InkView view, const InkItem *item);
 // The pixels of a tile, 0xAABBGGRR, top row first: for checks.
 bool inkTileRead(const InkTile *t, uint32_t *out);

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "idlist.h"
+#include "inktext.h"
 #include "store_private.h"
 
 #define OPS_LOAD_MAX (4 * PAGE_HISTORY)
@@ -116,6 +117,15 @@ void notebookInfoFree(NotebookInfo *info)
     info->page_count = 0;
 }
 
+static bool readText(sqlite3_stmt *st, InkItem *item)
+{
+    if (item->width < INK_TEXT_SIZE_MIN || item->width > INK_TEXT_SIZE_MAX ||
+        !inkTextDecode(sqlite3_column_blob(st, 4), sqlite3_column_bytes(st, 4), item))
+        return false;
+    item->box = inkTextBox(item);  // Never the saved one: it could lie.
+    return true;
+}
+
 static bool readItem(sqlite3_stmt *st, InkItem *item)
 {
     *item = (InkItem){.id = sqlite3_column_int64(st, 0)};
@@ -123,10 +133,14 @@ static bool readItem(sqlite3_stmt *st, InkItem *item)
     item->color = (uint32_t)sqlite3_column_int64(st, 2) & 0xFFFFFF;
     int width = sqlite3_column_int(st, 3);
     item->deleted_op = sqlite3_column_int64(st, 5);
-    if ((kind != INK_PEN && kind != INK_HIGHLIGHTER) || width < 1 || width > INK_WIDTH_MAX || item->id < 1)
+    if (item->id < 1 || width < 1)
         return false;
     item->kind = (InkKind)kind;
-    item->width = (uint16_t)width;
+    item->width = (uint16_t)(width > 0xFFFF ? 0 : width);
+    if (kind == INK_TEXT)
+        return readText(st, item);
+    if ((kind != INK_PEN && kind != INK_HIGHLIGHTER) || width > INK_WIDTH_MAX)
+        return false;
     const void *data = sqlite3_column_blob(st, 4);
     item->points = inkDecode(data, sqlite3_column_bytes(st, 4), &item->count);
     if (!item->points)
@@ -162,13 +176,25 @@ static bool loadItems(Store *s, int64_t page, Page *out)
 
 static bool readOp(sqlite3_stmt *st, PageOp *op)
 {
-    int kind = sqlite3_column_int(st, 1), column = kind == OP_ERASE ? 2 : 3;
+    int kind = sqlite3_column_int(st, 1), column = kind == OP_ADD ? 3 : 2;
     *op = (PageOp){.id = sqlite3_column_int64(st, 0), .kind = (OpKind)kind};
-    if (kind != OP_ADD && kind != OP_ERASE)
+    if (kind != OP_ADD && kind != OP_ERASE && kind != OP_REPLACE)
         return false;
-    const void *data = sqlite3_column_blob(st, column);
-    op->items = idListDecode(data, sqlite3_column_bytes(st, column), &op->count);
+    op->items = idListDecode(sqlite3_column_blob(st, column), sqlite3_column_bytes(st, column), &op->count);
+    if (op->items && kind == OP_REPLACE) {
+        op->added = idListDecode(sqlite3_column_blob(st, 3), sqlite3_column_bytes(st, 3), &op->added_count);
+        if (!op->added) {
+            free(op->items);
+            op->items = NULL;
+        }
+    }
     return op->items != NULL;
+}
+
+static void opFree(PageOp *op)
+{
+    free(op->items);
+    free(op->added);
 }
 
 static bool loadOps(Store *s, int64_t page, int64_t undo_pos, Page *out)
@@ -185,7 +211,7 @@ static bool loadOps(Store *s, int64_t page, int64_t undo_pos, Page *out)
         PageOp op;
         ok = readOp(st, &op);
         if (ok && !pageLoadOp(out, op)) {
-            free(op.items);
+            opFree(&op);
             ok = false;
         }
         if (ok && op.id <= undo_pos)
@@ -277,38 +303,61 @@ static bool setUndoPosition(Store *s, int64_t page, int64_t op)
     return storeRun(s, st) && (sqlite3_changes(s->db) == 1 || storeFailed(s, SQLITE_CORRUPT, "no such page"));
 }
 
-static bool addOp(Store *s, int64_t page, int64_t op, OpKind kind, const int64_t *ids, int count)
+// An id list's saved form bound to a statement's place (none if count is 0). False if there's no memory.
+static bool bindList(Store *s, sqlite3_stmt *st, int place, const int64_t *ids, int count)
 {
+    if (count < 1)
+        return true;
     uint8_t *list = malloc((size_t)ID_LIST_ENCODED_MAX(count));
+    if (!list)
+        return storeFailed(s, SQLITE_NOMEM, "an operation");
+    sqlite3_bind_blob(st, place, list, idListEncode(ids, count, list), free);
+    return true;
+}
+
+// An operation: what it erased (before) and what it added (after).
+static bool addOp(Store *s, int64_t page, int64_t op, OpKind kind, const int64_t *before, int before_count,
+                  const int64_t *after, int after_count)
+{
     sqlite3_stmt *st =
-        list ? storePrepare(s, "INSERT INTO ops(id, page, kind, item, items_before, items_after) VALUES(?1,?2,?3,?4,?5,?6)")
-             : NULL;
-    if (!st) {
-        free(list);
-        return list ? false : storeFailed(s, SQLITE_NOMEM, "an operation");
-    }
-    int size = idListEncode(ids, count, list);
+        storePrepare(s, "INSERT INTO ops(id, page, kind, item, items_before, items_after) VALUES(?1,?2,?3,?4,?5,?6)");
+    if (!st)
+        return false;
     sqlite3_bind_int64(st, 1, op);
     sqlite3_bind_int64(st, 2, page);
     sqlite3_bind_int(st, 3, (int)kind);
-    sqlite3_bind_int64(st, 4, ids[0]);
-    sqlite3_bind_blob(st, kind == OP_ERASE ? 5 : 6, list, size, SQLITE_STATIC);
-    bool ok = storeRun(s, st);
-    free(list);
-    return ok && setUndoPosition(s, page, op) && trimHistory(s, page);
+    sqlite3_bind_int64(st, 4, after_count > 0 ? after[0] : before[0]);
+    if (!bindList(s, st, 5, before, before_count) || !bindList(s, st, 6, after, after_count)) {
+        sqlite3_finalize(st);
+        return false;
+    }
+    return storeRun(s, st) && setUndoPosition(s, page, op) && trimHistory(s, page);
+}
+
+// The item's saved form (free it): its bytes in size; NULL, with the error kept, if it can't be kept.
+static uint8_t *encodeItem(Store *s, const InkItem *item, int *size)
+{
+    bool text = item->kind == INK_TEXT;
+    uint8_t *data = malloc(text ? INK_TEXT_ENCODED_MAX : (size_t)INK_ENCODED_MAX(item->count));
+    *size = !data ? 0 : text ? inkTextEncode(item, data) : inkEncode(item->points, item->count, data);
+    if (*size > 0 && (!text || storeNeedFormat(s, 2)))
+        return data;
+    free(data);
+    if (*size <= 0)
+        storeFailed(s, data ? SQLITE_MISMATCH : SQLITE_NOMEM, "an item");
+    return NULL;
 }
 
 static bool insertItem(Store *s, int64_t page, const InkItem *item)
 {
-    uint8_t *data = malloc((size_t)INK_ENCODED_MAX(item->count));
-    int size = data ? inkEncode(item->points, item->count, data) : 0;
-    sqlite3_stmt *st =
-        size ? storePrepare(s, "INSERT INTO items(id, page, layer, z, kind, color, width, x0, y0, x1, y1, data) "
-                               "VALUES(?1,?2,0,?1,?3,?4,?5,?6,?7,?8,?9,?10)")
-             : NULL;
+    int size;
+    uint8_t *data = encodeItem(s, item, &size);
+    sqlite3_stmt *st = data ? storePrepare(s, "INSERT INTO items(id, page, layer, z, kind, color, width, x0, y0, x1, "
+                                              "y1, data) VALUES(?1,?2,0,?1,?3,?4,?5,?6,?7,?8,?9,?10)")
+                            : NULL;
     if (!st) {
         free(data);
-        return size ? false : storeFailed(s, data ? SQLITE_MISMATCH : SQLITE_NOMEM, "a stroke");
+        return false;
     }
     const int32_t box[4] = {item->box.x0, item->box.y0, item->box.x1, item->box.y1};
     sqlite3_bind_int64(st, 1, item->id);
@@ -318,15 +367,13 @@ static bool insertItem(Store *s, int64_t page, const InkItem *item)
     sqlite3_bind_int(st, 5, item->width);
     for (int i = 0; i < 4; i++)
         sqlite3_bind_int(st, 6 + i, box[i]);
-    sqlite3_bind_blob(st, 10, data, size, SQLITE_STATIC);
-    bool ok = storeRun(s, st);
-    free(data);
-    return ok;
+    sqlite3_bind_blob(st, 10, data, size, free);
+    return storeRun(s, st);
 }
 
 bool storeAdd(Store *s, int64_t page, const InkItem *item, int64_t op)
 {
-    return forgetUndone(s, page) && insertItem(s, page, item) && addOp(s, page, op, OP_ADD, &item->id, 1);
+    return forgetUndone(s, page) && insertItem(s, page, item) && addOp(s, page, op, OP_ADD, NULL, 0, &item->id, 1);
 }
 
 // deleted_op of the items, where it's old.
@@ -350,7 +397,33 @@ static bool markItems(Store *s, const int64_t *ids, int count, int64_t to, int64
 bool storeErase(Store *s, int64_t page, const int64_t *ids, int count, int64_t op)
 {
     return count > 0 && forgetUndone(s, page) && markItems(s, ids, count, op, 0) &&
-           addOp(s, page, op, OP_ERASE, ids, count);
+           addOp(s, page, op, OP_ERASE, ids, count, NULL, 0);
+}
+
+bool storeReplace(Store *s, int64_t page, const int64_t *erase, int erase_count, const InkItem *add, int add_count,
+                  int64_t op)
+{
+    int64_t *added = add_count > 0 ? malloc((size_t)add_count * sizeof(*added)) : NULL;
+    bool ok = erase_count > 0 && added && storeNeedFormat(s, 2) && forgetUndone(s, page);
+    for (int i = 0; ok && i < add_count; i++) {
+        added[i] = add[i].id;
+        ok = insertItem(s, page, &add[i]);
+    }
+    ok = ok && markItems(s, erase, erase_count, op, 0) &&
+         addOp(s, page, op, OP_REPLACE, erase, erase_count, added, add_count);
+    free(added);
+    return ok;
+}
+
+// The operation's items as before it (undo) or after it.
+static bool applyOp(Store *s, const PageOp *op, bool undo)
+{
+    int64_t id = op->id;
+    if (op->kind == OP_ADD)
+        return undo ? markItems(s, op->items, op->count, -id, 0) : markItems(s, op->items, op->count, 0, -id);
+    bool ok = undo ? markItems(s, op->items, op->count, 0, id) : markItems(s, op->items, op->count, id, 0);
+    return ok && (undo ? markItems(s, op->added, op->added_count, -id, 0)
+                       : markItems(s, op->added, op->added_count, 0, -id));
 }
 
 static bool loadOp(Store *s, int64_t page, int64_t id, PageOp *op)
@@ -371,8 +444,8 @@ bool storeUndo(Store *s, int64_t page, int64_t id)
     PageOp op;
     if (!loadOp(s, page, id, &op))
         return false;
-    bool ok = op.kind == OP_ADD ? markItems(s, op.items, op.count, -id, 0) : markItems(s, op.items, op.count, 0, id);
-    free(op.items);
+    bool ok = applyOp(s, &op, true);
+    opFree(&op);
     int64_t before = 0;
     sqlite3_stmt *st = ok ? storePrepare(s, "SELECT max(id) FROM ops WHERE page=?1 AND id<?2") : NULL;
     if (!st)
@@ -390,8 +463,8 @@ bool storeRedo(Store *s, int64_t page, int64_t id)
     PageOp op;
     if (!loadOp(s, page, id, &op))
         return false;
-    bool ok = op.kind == OP_ADD ? markItems(s, op.items, op.count, 0, -id) : markItems(s, op.items, op.count, id, 0);
-    free(op.items);
+    bool ok = applyOp(s, &op, false);
+    opFree(&op);
     return ok && setUndoPosition(s, page, id);
 }
 

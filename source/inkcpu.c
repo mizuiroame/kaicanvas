@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "inkcpu.h"
 
+#include "inktext.h"
+
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -100,6 +102,18 @@ void inkCpuStroke(const InkTarget *t, InkView view, InkKind kind, uint32_t color
         compose(t, box, kind, color);
 }
 
+void inkCpuItem(const InkTarget *t, InkView view, const InkItem *item)
+{
+    if (item->kind != INK_TEXT) {
+        inkCpuStroke(t, view, item->kind, item->color, item->points, item->count);
+        return;
+    }
+    InkBox box;
+    inkTextMask(t->mask, t->w, t->h, view, item, &box);
+    if (box.x1 >= box.x0)
+        compose(t, box, INK_PEN, item->color);
+}
+
 void inkCpuPaper(const InkTarget *t, InkView view, const Page *page)
 {
     for (int y = 0; y < t->h; y++)
@@ -129,6 +143,6 @@ void inkCpuPage(const InkTarget *t, InkView view, const Page *page)
     for (int i = 0; i < page->item_count; i++) {
         const InkItem *item = &page->items[i];
         if (pageShows(item) && inkBoxMeets(item->box, shown))
-            inkCpuStroke(t, view, item->kind, item->color, item->points, item->count);
+            inkCpuItem(t, view, item);
     }
 }

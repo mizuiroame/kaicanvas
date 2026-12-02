@@ -12,6 +12,7 @@ void pageInit(Page *p)
 static void opFree(PageOp *op)
 {
     free(op->items);
+    free(op->added);
     *op = (PageOp){0};
 }
 
@@ -109,7 +110,7 @@ void pageTrim(Page *p)
         return;
     extra = extra > p->op_position ? p->op_position : extra;
     for (int i = 0; i < extra; i++) {
-        if (p->ops[i].kind == OP_ERASE)
+        if (p->ops[i].kind != OP_ADD)
             forgetItems(p, p->ops[i].id);
         opFree(&p->ops[i]);
     }
@@ -136,7 +137,7 @@ bool pageAdd(Page *p, InkItem item, int64_t op_id)
     forgetUndone(p);
     item.deleted_op = 0;
     appendItem(p, item);
-    appendOp(p, (PageOp){op_id, OP_ADD, ids, 1});
+    appendOp(p, (PageOp){op_id, OP_ADD, ids, 1, NULL, 0});
     return true;
 }
 
@@ -155,13 +156,9 @@ InkItem *pageFind(Page *p, int64_t id)
     return NULL;
 }
 
-bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id)
+// The ids of the items on the page among ids, marked as erased by op_id; how many (none: nothing marked).
+static int markErased(Page *p, const int64_t *ids, int count, int64_t op_id, int64_t *erased)
 {
-    if (count < 1 || !roomForOp(p))
-        return false;
-    int64_t *erased = malloc((size_t)count * sizeof(*erased));
-    if (!erased)
-        return false;
     int n = 0;
     for (int i = 0; i < count; i++) {
         InkItem *item = pageFind(p, ids[i]);
@@ -172,27 +169,96 @@ bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id)
             erased[n++] = ids[i];
         }
     }
+    return n;
+}
+
+bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id)
+{
+    if (count < 1 || !roomForOp(p))
+        return false;
+    int64_t *erased = malloc((size_t)count * sizeof(*erased));
+    int n = erased ? markErased(p, ids, count, op_id, erased) : 0;
     if (n == 0) {
         free(erased);
         return false;
     }
     forgetUndone(p);
-    appendOp(p, (PageOp){op_id, OP_ERASE, erased, n});
+    appendOp(p, (PageOp){op_id, OP_ERASE, erased, n, NULL, 0});
     return true;
 }
 
-// Puts the operation's items in the state they have before it (undo) or after it.
-static void apply(Page *p, const PageOp *op, bool undo, InkBox *changed)
+static bool fitsAll(const Page *p, const InkItem *add, int count)
 {
-    int64_t state = op->kind == OP_ADD ? (undo ? -op->id : 0) : (undo ? 0 : op->id);
-    *changed = inkBoxEmpty();
-    for (int i = 0; i < op->count; i++) {
-        InkItem *item = pageFind(p, op->items[i]);
+    size_t points = p->point_count;
+    int64_t last = p->item_count ? p->items[p->item_count - 1].id : 0;
+    for (int i = 0; i < count; i++) {
+        if (add[i].id <= last || add[i].count < 1)
+            return false;
+        last = add[i].id;
+        points += (size_t)add[i].count;
+    }
+    return p->item_count + count <= PAGE_ITEMS_MAX && points <= PAGE_POINTS_MAX;
+}
+
+static bool roomForItems(Page *p, int count)
+{
+    int capacity = p->item_capacity ? p->item_capacity : 256;
+    while (capacity < p->item_count + count)
+        capacity *= 2;
+    if (capacity == p->item_capacity)
+        return true;
+    InkItem *items = realloc(p->items, (size_t)capacity * sizeof(*items));
+    if (!items)
+        return false;
+    p->items = items;
+    p->item_capacity = capacity;
+    return true;
+}
+
+bool pageReplace(Page *p, const int64_t *erase, int erase_count, InkItem *add, int add_count, int64_t op_id)
+{
+    if (erase_count < 1 || add_count < 1 || !fitsAll(p, add, add_count) || !roomForItems(p, add_count) ||
+        !roomForOp(p))
+        return false;
+    int64_t *erased = malloc((size_t)erase_count * sizeof(*erased)), *added = malloc((size_t)add_count * sizeof(*added));
+    int n = erased && added ? markErased(p, erase, erase_count, op_id, erased) : 0;
+    if (n == 0) {
+        free(erased);
+        free(added);
+        return false;
+    }
+    forgetUndone(p);
+    for (int i = 0; i < add_count; i++) {
+        add[i].deleted_op = 0;
+        add[i].hidden = false;
+        added[i] = add[i].id;
+        appendItem(p, add[i]);
+    }
+    appendOp(p, (PageOp){op_id, OP_REPLACE, erased, n, added, add_count});
+    return true;
+}
+
+static void setState(Page *p, const int64_t *ids, int count, int64_t state, InkBox *changed)
+{
+    for (int i = 0; i < count; i++) {
+        InkItem *item = pageFind(p, ids[i]);
         if (!item)
             continue;
         item->deleted_op = state;
         *changed = inkBoxJoin(*changed, item->box);
     }
+}
+
+// Puts the operation's items in the state they have before it (undo) or after it.
+static void apply(Page *p, const PageOp *op, bool undo, InkBox *changed)
+{
+    *changed = inkBoxEmpty();
+    if (op->kind == OP_ADD) {
+        setState(p, op->items, op->count, undo ? -op->id : 0, changed);
+        return;
+    }
+    setState(p, op->items, op->count, undo ? 0 : op->id, changed);
+    setState(p, op->added, op->added_count, undo ? -op->id : 0, changed);
 }
 
 bool pageCanUndo(const Page *p)

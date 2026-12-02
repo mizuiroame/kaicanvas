@@ -47,13 +47,15 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
     memcpy(out, list, sizeof(list));
 }
 
-#define EXTRAS 3
+#define EXTRAS 5
 
 static void extrasOf(Prefs *p, Number out[EXTRAS])
 {
     out[0] = (Number){"marker_width", &p->marker_width, NULL, TOOL_WIDTHS - 1};
     out[1] = (Number){"eraser_width", &p->eraser_width, NULL, TOOL_WIDTHS - 1};
     out[2] = (Number){"update_check", NULL, &p->update_check, 1};
+    out[3] = (Number){"text_color", &p->text_color, NULL, TOOL_COLORS - 1};
+    out[4] = (Number){"text_size", &p->text_size, NULL, TOOL_WIDTHS - 1};
 }
 
 void prefsDefaults(Prefs *p)
@@ -71,6 +73,7 @@ void prefsDefaults(Prefs *p)
     p->pen_width = 3;
     p->marker_width = 3;
     p->eraser_width = 3;
+    p->text_size = 2;
     p->update_check = true;
     snprintf(p->language, sizeof(p->language), "en");
 }

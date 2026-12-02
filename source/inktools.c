@@ -15,6 +15,9 @@ static const int MARKER_WIDTHS[TOOL_WIDTHS] = {INK_PT(6), INK_PT(9), INK_PT(12),
 static const int ERASER_WIDTHS[TOOL_WIDTHS] = {INK_PT(4), INK_PT(8), INK_PT(12), INK_PT(18),
                                                INK_PT(26), INK_PT(36), INK_PT(48), INK_PT(64)};
 
+static const int TEXT_SIZES[TOOL_WIDTHS] = {INK_PT(10), INK_PT(12), INK_PT(14), INK_PT(18),
+                                            INK_PT(24), INK_PT(32), INK_PT(48), INK_PT(72)};
+
 static int inRange(int i, int count)
 {
     return i < 0 ? 0 : i >= count ? count - 1 : i;
@@ -22,7 +25,8 @@ static int inRange(int i, int count)
 
 const char *toolName(Tool tool)
 {
-    static const char *const NAMES[TOOL_COUNT] = {N_("Pen"), N_("Highlighter"), N_("Eraser"), N_("Hand")};
+    static const char *const NAMES[TOOL_COUNT] = {N_("Pen"), N_("Highlighter"), N_("Eraser"), N_("Hand"),
+                                                             N_("Text")};
     return NAMES[inRange((int)tool, TOOL_COUNT)];
 }
 
@@ -33,6 +37,9 @@ uint32_t toolColor(Tool tool, int index)
 
 int toolWidth(Tool tool, int index)
 {
-    const int *widths = tool == TOOL_MARKER ? MARKER_WIDTHS : tool == TOOL_ERASER ? ERASER_WIDTHS : PEN_WIDTHS;
+    const int *widths = tool == TOOL_MARKER   ? MARKER_WIDTHS
+                        : tool == TOOL_ERASER ? ERASER_WIDTHS
+                        : tool == TOOL_TEXT   ? TEXT_SIZES
+                                              : PEN_WIDTHS;
     return widths[inRange(index, TOOL_WIDTHS)];
 }

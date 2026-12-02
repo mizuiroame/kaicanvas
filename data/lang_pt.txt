@@ -87,6 +87,9 @@ Saiu a %s: A procura de novo
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Traçar  [Y] Desfazer  [X] Refazer  [L][R] Páginas  [^v] Espessura  [<>] Cor  [-] Ferramentas  [B] Voltar  [+] Menu
 
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] Escrever  [Y] Desfazer  [X] Refazer  [L][R] Páginas  [^v] Tamanho  [<>] Cor  [-] Ferramentas  [B] Voltar  [+] Menu
+
 A copy of it, with its pages.
 Uma cópia dele, com suas páginas.
 
@@ -195,6 +198,9 @@ Apagar "%s" para sempre?
 Delete for good
 Apagar para sempre
 
+Delete the chosen text
+Apagar o texto escolhido
+
 Delete this page
 Apagar esta página
 
@@ -218,6 +224,9 @@ Desenha
 
 Duplicate
 Duplicar
+
+Edit the chosen text
+Editar o texto escolhido
 
 Eraser
 Borracha
@@ -522,6 +531,9 @@ Tela (16:9)
 Settings
 Configurações
 
+Size
+Tamanho
+
 Smoothing
 Suavização
 
@@ -533,6 +545,12 @@ Os traços não estão sendo salvos. Tenta-se de novo a cada poucos segundos.
 
 Strokes follow the hand's tremble less.
 Os traços seguem menos o tremor da mão.
+
+Text
+Texto
+
+Text on the page
+Texto na página
 
 Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
 Texto: Noto Sans (SIL OFL 1.1) e as fontes do console. Imagens salvas com zlib. A busca de versões: curl e Jansson (MIT). Também libnx, libounce (ISC) e Mesa (MIT).

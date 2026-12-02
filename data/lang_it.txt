@@ -87,6 +87,9 @@ language = Italiano
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Traccia  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Spessore  [<>] Colore  [-] Strumenti  [B] Indietro  [+] Menu
 
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] Scrivi  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Dimensione  [<>] Colore  [-] Strumenti  [B] Indietro  [+] Menu
+
 A copy of it, with its pages.
 Una sua copia, con le sue pagine.
 
@@ -195,6 +198,9 @@ Eliminare "%s" per sempre?
 Delete for good
 Elimina per sempre
 
+Delete the chosen text
+Elimina il testo scelto
+
 Delete this page
 Elimina questa pagina
 
@@ -218,6 +224,9 @@ Disegna
 
 Duplicate
 Duplica
+
+Edit the chosen text
+Modifica il testo scelto
 
 Eraser
 Gomma
@@ -522,6 +531,9 @@ Schermo (16:9)
 Settings
 Impostazioni
 
+Size
+Dimensione
+
 Smoothing
 Levigatura
 
@@ -533,6 +545,12 @@ I tratti non vengono salvati. Si riprova ogni pochi secondi.
 
 Strokes follow the hand's tremble less.
 I tratti seguono meno il tremolio della mano.
+
+Text
+Testo
+
+Text on the page
+Testo sulla pagina
 
 Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
 Testo: Noto Sans (SIL OFL 1.1) e i caratteri della console. Immagini salvate con zlib. La ricerca di versioni: curl e Jansson (MIT). Inoltre libnx, libounce (ISC) e Mesa (MIT).

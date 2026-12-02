@@ -87,6 +87,9 @@ language = 简体中文
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] 绘制  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 粗细  [<>] 颜色  [-] 工具  [B] 返回  [+] 菜单
 
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] 书写  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 大小  [<>] 颜色  [-] 工具  [B] 返回  [+] 菜单
+
 A copy of it, with its pages.
 复制一份，连同所有页面。
 
@@ -195,6 +198,9 @@ Delete "%s" for good?
 Delete for good
 永久删除
 
+Delete the chosen text
+删除所选文字
+
 Delete this page
 删除此页
 
@@ -218,6 +224,9 @@ Draws
 
 Duplicate
 创建副本
+
+Edit the chosen text
+编辑所选文字
 
 Eraser
 橡皮擦
@@ -522,6 +531,9 @@ Screen (16:9)
 Settings
 设置
 
+Size
+大小
+
 Smoothing
 平滑
 
@@ -533,6 +545,12 @@ Strokes aren't being saved. It's tried again every few seconds.
 
 Strokes follow the hand's tremble less.
 笔迹较少跟随手的抖动。
+
+Text
+文字
+
+Text on the page
+页面上的文字
 
 Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
 文字：Noto Sans（SIL OFL 1.1）和主机的字体。图片用 zlib 保存。版本检查：curl 和 Jansson（MIT）。另有 libnx、libounce（ISC）和 Mesa（MIT）。

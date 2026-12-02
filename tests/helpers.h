@@ -35,11 +35,15 @@ static inline uint64_t pageDigest(const Page *p)
         h = mix(mix(h, (uint64_t)it->kind), it->width);
         for (int k = 0; k < it->count; k++)
             h = mix(mix(mix(h, (uint64_t)it->points[k].x), (uint64_t)it->points[k].y), it->points[k].r);
+        for (const char *c = it->text; c && *c; c++)
+            h = mix(h, (unsigned char)*c);
     }
     for (int i = 0; i < p->op_count; i++) {
         h = mix(mix(h, (uint64_t)p->ops[i].id), (uint64_t)p->ops[i].kind);
         for (int k = 0; k < p->ops[i].count; k++)
             h = mix(h, (uint64_t)p->ops[i].items[k]);
+        for (int k = 0; k < p->ops[i].added_count; k++)
+            h = mix(h, (uint64_t)p->ops[i].added[k] * 31);
     }
     return mix(h, (uint64_t)p->op_position);
 }
