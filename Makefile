@@ -45,7 +45,7 @@ DATA		:=	data
 INCLUDES	:=	include third_party third_party/sqlite
 APP_TITLE	?=	KaiCanvas
 APP_AUTHOR	:=	Mizuiro
-APP_VERSION	:=	0.1.0
+APP_VERSION	:=	0.1.1
 #ROMFS	:=	romfs
 
 #---------------------------------------------------------------------------------
