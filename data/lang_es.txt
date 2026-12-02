@@ -119,6 +119,9 @@ Amber
 Any letters: the file's own name is a plain one.
 Con cualquier letra: el nombre del archivo es otro, simple.
 
+Arrow
+Flecha
+
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Pregunta a GitHub una vez al día si hay un KaiCanvas más nuevo, y te avisa.
 
@@ -226,6 +229,9 @@ Duplicar
 
 Edit the chosen text
 Editar el texto elegido
+
+Ellipse
+Elipse
 
 Eraser
 Borrador
@@ -346,6 +352,9 @@ Biblioteca
 
 Light blue
 Celeste
+
+Line
+Línea
 
 Look for new versions
 Buscar versiones nuevas
@@ -494,6 +503,9 @@ Recuperar
 Recents
 Recientes
 
+Rectangle
+Rectángulo
+
 Red
 Rojo
 
@@ -541,6 +553,12 @@ Pantalla (16:9)
 
 Settings
 Configuración
+
+Shape
+Forma
+
+Shapes
+Formas
 
 Size
 Tamaño

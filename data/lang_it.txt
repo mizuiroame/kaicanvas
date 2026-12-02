@@ -120,6 +120,9 @@ Ambra
 Any letters: the file's own name is a plain one.
 Qualsiasi lettera: il file stesso riceve un nome semplice.
 
+Arrow
+Freccia
+
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Chiede a GitHub una volta al giorno se c'è un KaiCanvas più recente, e te lo dice.
 
@@ -227,6 +230,9 @@ Duplica
 
 Edit the chosen text
 Modifica il testo scelto
+
+Ellipse
+Ellisse
 
 Eraser
 Gomma
@@ -347,6 +353,9 @@ Libreria
 
 Light blue
 Azzurro
+
+Line
+Linea
 
 Look for new versions
 Cerca nuove versioni
@@ -495,6 +504,9 @@ Ripristina
 Recents
 Recenti
 
+Rectangle
+Rettangolo
+
 Red
 Rosso
 
@@ -542,6 +554,12 @@ Schermo (16:9)
 
 Settings
 Impostazioni
+
+Shape
+Forma
+
+Shapes
+Forme
 
 Size
 Dimensione

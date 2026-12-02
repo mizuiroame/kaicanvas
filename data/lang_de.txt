@@ -120,6 +120,9 @@ Bernstein
 Any letters: the file's own name is a plain one.
 Beliebige Zeichen: die Datei selbst bekommt einen einfachen Namen.
 
+Arrow
+Pfeil
+
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Fragt GitHub einmal am Tag, ob es ein neueres KaiCanvas gibt, und sagt es dir.
 
@@ -227,6 +230,9 @@ Duplizieren
 
 Edit the chosen text
 Gewählten Text bearbeiten
+
+Ellipse
+Ellipse
 
 Eraser
 Radierer
@@ -347,6 +353,9 @@ Bibliothek
 
 Light blue
 Hellblau
+
+Line
+Linie
 
 Look for new versions
 Nach neuen Versionen suchen
@@ -495,6 +504,9 @@ Zurücklegen
 Recents
 Zuletzt
 
+Rectangle
+Rechteck
+
 Red
 Rot
 
@@ -542,6 +554,12 @@ Bildschirm (16:9)
 
 Settings
 Einstellungen
+
+Shape
+Form
+
+Shapes
+Formen
 
 Size
 Größe

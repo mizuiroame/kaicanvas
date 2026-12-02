@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "app.h"
+#include "shape.h"
 #include "buttons.h"
 #include "inkview.h"
 #include "keyboard_system.h"
@@ -19,7 +20,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE,
+    R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW,
 };
 
@@ -188,7 +189,9 @@ static int toolRows(App *app, PanelRow *rows)
     Tool tool = (Tool)app->prefs.tool;
     int n = 0;
     rows[n++] = named(R_TOOL, ROW_STEP, N_("Tool"), toolName(tool), NULL);
-    if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_TEXT)
+    if (tool == TOOL_SHAPE)
+        rows[n++] = named(R_SHAPE, ROW_STEP, N_("Shape"), shapeName((ShapeKind)app->prefs.shape), NULL);
+    if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_TEXT || tool == TOOL_SHAPE)
         rows[n++] = named(R_COLOR, ROW_STEP, N_("Color"), COLOR_NAMES[tool == TOOL_MARKER][*canvasColor(app)], NULL);
     if (tool != TOOL_HAND)
         rows[n++] = number(R_WIDTH, tool == TOOL_TEXT ? N_("Size") : N_("Width"), "%g pt",
@@ -418,6 +421,9 @@ static void doTool(App *app, int id, int step)
         break;
     case R_PAGE_PAPER:
         canvasSetPaper(app, (Paper)wrap((int)app->canvas.page.paper, step, PAPER_COUNT));
+        break;
+    case R_SHAPE:
+        app->prefs.shape = wrap(app->prefs.shape, step, SHAPE_COUNT);
         break;
     case R_TEXT_EDIT:
         app->panel = PANEL_NONE;

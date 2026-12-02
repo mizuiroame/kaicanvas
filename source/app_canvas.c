@@ -314,7 +314,7 @@ int *canvasColor(App *app)
 {
     return app->prefs.tool == TOOL_MARKER ? &app->prefs.marker_color
            : app->prefs.tool == TOOL_TEXT ? &app->prefs.text_color
-                                          : &app->prefs.pen_color;
+                                          : &app->prefs.pen_color;  // Shapes are the pen's.
 }
 
 int *canvasWidth(App *app)

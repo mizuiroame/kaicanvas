@@ -38,3 +38,4 @@ int shownNow(void);
 void newNotebook(const char *title);
 void demoScenes(void);  // demo.c
 void v1Scenes(void);    // preview_v1.c
+void toolScenes(void);  // preview_tools.c

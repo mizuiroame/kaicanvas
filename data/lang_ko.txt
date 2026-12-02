@@ -120,6 +120,9 @@ Amber
 Any letters: the file's own name is a plain one.
 어떤 글자든 괜찮아요. 파일 이름은 따로 간단하게 붙어요.
 
+Arrow
+화살표
+
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 하루에 한 번 GitHub에 새 KaiCanvas가 있는지 묻고 알려 줘요.
 
@@ -227,6 +230,9 @@ Duplicate
 
 Edit the chosen text
 선택한 텍스트 편집
+
+Ellipse
+타원
 
 Eraser
 지우개
@@ -347,6 +353,9 @@ Library
 
 Light blue
 하늘색
+
+Line
+직선
 
 Look for new versions
 새 버전 찾기
@@ -495,6 +504,9 @@ Put back
 Recents
 최근
 
+Rectangle
+사각형
+
 Red
 빨간색
 
@@ -542,6 +554,12 @@ Screen (16:9)
 
 Settings
 설정
+
+Shape
+도형
+
+Shapes
+도형
 
 Size
 크기

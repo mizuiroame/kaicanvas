@@ -120,6 +120,9 @@ Amber
 Any letters: the file's own name is a plain one.
 任何文字都可以：文件本身会用一个简单的名字。
 
+Arrow
+箭头
+
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 每天询问 GitHub 一次是否有更新的 KaiCanvas，并告诉你。
 
@@ -227,6 +230,9 @@ Duplicate
 
 Edit the chosen text
 编辑所选文字
+
+Ellipse
+椭圆
 
 Eraser
 橡皮擦
@@ -347,6 +353,9 @@ Library
 
 Light blue
 浅蓝色
+
+Line
+直线
 
 Look for new versions
 查找新版本
@@ -495,6 +504,9 @@ Put back
 Recents
 最近
 
+Rectangle
+矩形
+
 Red
 红色
 
@@ -542,6 +554,12 @@ Screen (16:9)
 
 Settings
 设置
+
+Shape
+形状
+
+Shapes
+形状
 
 Size
 大小

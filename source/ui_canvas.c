@@ -11,6 +11,7 @@
 #include "ui.h"
 #include "ui_buttons.h"
 #include "ui_common.h"
+#include "shape.h"
 
 #define DESK_COLOR GFX_RGB(0x2A, 0x2A, 0x30)
 #define TOOL_H 50
@@ -69,6 +70,8 @@ static void drawStroke(App *app, InkView view)
         n += strokeTail(&c->builder, points + n);
     }
     Tool tool = (Tool)app->prefs.tool;
+    if (tool == TOOL_SHAPE)
+        n = canvasShape(app, points);
     inkStrokeShow(view, tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN, toolColor(tool, *canvasColor(app)), points, n);
 }
 
@@ -268,6 +271,14 @@ static void drawTextIcon(float cx, float cy, Color color)
     gfxLine(cx - 5, cy + 12, cx + 5, cy + 12, 2.5f, color);
 }
 
+static void drawShapeIcon(float cx, float cy, Color color)
+{
+    const float r[4][4] = {{-13, -12, 5, -12}, {5, -12, 5, 4}, {5, 4, -13, 4}, {-13, 4, -13, -12}};
+    for (int i = 0; i < 4; i++)
+        gfxLine(cx + r[i][0], cy + r[i][1], cx + r[i][2], cy + r[i][3], 2.5f, color);
+    gfxArc(cx + 5, cy + 5, 7.0f, 2.5f, 0, 6.2832f, color);
+}
+
 static void drawCurvedArrow(float cx, float cy, bool left, Color color)
 {
     float side = left ? -1.0f : 1.0f;
@@ -279,21 +290,24 @@ static void drawCurvedArrow(float cx, float cy, bool left, Color color)
 static void drawTools(App *app, int x, int *y)
 {
     static void (*const ICONS[TOOL_COUNT])(float, float, Color) = {drawPenIcon, drawMarkerIcon, drawEraserIcon,
-                                                                  drawHandIcon, drawTextIcon};
-    for (int i = 0; i < TOOL_COUNT; i++, *y += TOOL_H) {
+                                                                  drawHandIcon, drawTextIcon, drawShapeIcon};
+    // Two columns, as the colors: the pen and the highlighter first.
+    int half = UI_TOOLBAR_W / 2;
+    for (int i = 0; i < TOOL_COUNT; i++) {
+        int cx = x + (i % 2) * half, cy = *y + i / 2 * TOOL_H;
         bool on = app->prefs.tool == i;
         if (on)
-            gfxFillRoundRect(x + 8, *y + 1, UI_TOOLBAR_W - 16, TOOL_H - 4, 12, COLOR_SURFACE_HI);
-        ICONS[i](x + UI_TOOLBAR_W / 2.0f, *y + (TOOL_H - 2) / 2.0f, on ? COLOR_ACCENT : COLOR_DIM);
-        uiHitAdd(x, *y, UI_TOOLBAR_W, TOOL_H, HIT_TOOL, i);
+            gfxFillRoundRect(cx + 3, cy + 1, half - 6, TOOL_H - 4, 10, COLOR_SURFACE_HI);
+        ICONS[i](cx + half / 2.0f, cy + (TOOL_H - 2) / 2.0f, on ? COLOR_ACCENT : COLOR_DIM);
+        uiHitAdd(cx, cy, half, TOOL_H, HIT_TOOL, i);
     }
-    *y += 8;
+    *y += (TOOL_COUNT + 1) / 2 * TOOL_H + 8;
 }
 
 static void drawColors(App *app, int x, int *y)
 {
     Tool tool = (Tool)app->prefs.tool;
-    if (tool != TOOL_PEN && tool != TOOL_MARKER && tool != TOOL_TEXT)
+    if (tool != TOOL_PEN && tool != TOOL_MARKER && tool != TOOL_TEXT && tool != TOOL_SHAPE)
         return;
     for (int i = 0; i < TOOL_COLORS; i++) {
         int cx = x + UI_TOOLBAR_W / 2 + (i % 2 ? 17 : -17), cy = *y + SWATCH / 2 + i / 2 * (SWATCH + 4);

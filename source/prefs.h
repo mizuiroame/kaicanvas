@@ -40,6 +40,7 @@ typedef struct {
     // What the pen was left as.
     int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
     int text_color, text_size;
+    int shape;  // ShapeKind (shape.h).
 } Prefs;
 
 void prefsDefaults(Prefs *p);

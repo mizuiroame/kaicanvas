@@ -275,6 +275,8 @@ void drawMove(App *app, float x, float y);
 void drawEnd(App *app);
 void drawCancel(App *app);
 // A new item on the page (its id, and a text's box, are set here; the page takes its points), as one operation.
+// The shape being dragged (shape.h's points, SHAPE_POINTS_MAX long); how many.
+int canvasShape(const App *app, InkPoint *out);
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.

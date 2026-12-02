@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "prefs.h"
+#include "shape.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +48,7 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
     memcpy(out, list, sizeof(list));
 }
 
-#define EXTRAS 5
+#define EXTRAS 6
 
 static void extrasOf(Prefs *p, Number out[EXTRAS])
 {
@@ -56,6 +57,7 @@ static void extrasOf(Prefs *p, Number out[EXTRAS])
     out[2] = (Number){"update_check", NULL, &p->update_check, 1};
     out[3] = (Number){"text_color", &p->text_color, NULL, TOOL_COLORS - 1};
     out[4] = (Number){"text_size", &p->text_size, NULL, TOOL_WIDTHS - 1};
+    out[5] = (Number){"shape", &p->shape, NULL, SHAPE_COUNT - 1};
 }
 
 void prefsDefaults(Prefs *p)

@@ -739,6 +739,7 @@ static void everyScene(void)
     libraryScenes();
     canvasTouchScenes();
     v1Scenes();
+    toolScenes();
     canvasPadScenes();
     mouseScenes();
     pagesScenes();

@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "inktext.h"
+#include "shape.h"
 #include "lang.h"
 
 #define TOUCHED_MAX 256
@@ -64,6 +65,10 @@ static bool keepInk(App *app)
 static void moveInk(App *app, float x, float y)
 {
     Canvas *c = &app->canvas;
+    if (app->prefs.tool == TOOL_SHAPE) {  // Only where it began and where it is.
+        c->builder.raw_x = x, c->builder.raw_y = y;
+        return;
+    }
     if (strokeAdd(&c->builder, x, y) || c->straight)
         return;
     // The stroke is as long as one can be: it goes on as another.
@@ -73,9 +78,41 @@ static void moveInk(App *app, float x, float y)
         c->stroke = STROKE_NONE;
 }
 
+// The shape dragged, as a pen stroke.
+static void keepShape(App *app)
+{
+    Canvas *c = &app->canvas;
+    InkPoint points[SHAPE_POINTS_MAX];
+    int n = canvasShape(app, points);
+    InkItem item = {.kind = INK_PEN, .color = toolColor(TOOL_PEN, app->prefs.pen_color),
+                    .width = (uint16_t)c->builder.style.width, .count = n};
+    item.box = inkBoxOf(points, n);
+    item.points = malloc((size_t)n * sizeof(InkPoint));
+    if (!item.points) {
+        reloadPage(app);
+        return;
+    }
+    memcpy(item.points, points, (size_t)n * sizeof(InkPoint));
+    if (inkBoxMeets(item.box, (InkBox){0, 0, c->page.w, c->page.h}))
+        canvasAddItem(app, &item);
+    else
+        inkItemFree(&item);
+}
+
+int canvasShape(const App *app, InkPoint *out)
+{
+    const StrokeBuilder *b = &app->canvas.builder;
+    return shapePoints((ShapeKind)app->prefs.shape, b->first_x, b->first_y, b->raw_x, b->raw_y, b->style.width / 2, out);
+}
+
 static void endInk(App *app)
 {
     Canvas *c = &app->canvas;
+    if (app->prefs.tool == TOOL_SHAPE) {
+        keepShape(app);
+        strokeCancel(&c->builder);
+        return;
+    }
     if (c->straight)
         strokeMakeStraight(&c->builder);
     strokeEnd(&c->builder);
