@@ -33,6 +33,10 @@ typedef struct {
     bool clock_24h;
     bool toolbar_right;
     bool canvas_help;    // The help line under the canvas.
+    // Updates (Settings > About).
+    bool update_check;         // Look for a new version once a day.
+    long long update_checked;  // When it last looked (seconds since 1970), 0 never.
+    char update_tag[32];       // The newer version it found ("v0.2.0"), "" none.
     // What the pen was left as.
     int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
 } Prefs;

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "fitcheck.h"
 #include "font.h"
 #include "ui_common.h"
 
@@ -135,8 +136,10 @@ void uiDrawHelp(int x, float cy, int max_width, const char *help)
         const char *end = strstr(help, "  ");
         size_t len = end ? (size_t)(end - help) : strlen(help);
         int w = helpItem(help, len, x + used, cy, false);
-        if (used + w > max_width)
+        if (used + w > max_width) {
+            fitNote(help);  // The items from here on are left out.
             return;
+        }
         helpItem(help, len, x + used, cy, true);
         used += w + ITEM_GAP;
         help += len;

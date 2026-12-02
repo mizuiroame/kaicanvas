@@ -116,6 +116,24 @@ void appOpenPanel(App *app, Panel panel)
 
 // --- The saver ---
 
+static void exported(App *app, const SaverResult *r)
+{
+    char text[NOTICE_TEXT_MAX];
+    if (r->error != STORE_OK && r->count == 0) {
+        appNotice(app, NOTICE_ERROR,
+                  r->error == STORE_IO ? T("The picture couldn't be written to the SD card.") : T("It couldn't be done."));
+        return;
+    }
+    if (r->error != STORE_OK)
+        snprintf(text, sizeof(text), T("Only %d pictures could be saved in exports, the first one: %s"), r->count,
+                 r->file);
+    else if (r->count == 1)
+        snprintf(text, sizeof(text), T("Saved as a picture in exports: %s"), r->file);
+    else
+        snprintf(text, sizeof(text), T("%d pictures saved in exports, the first one: %s"), r->count, r->file);
+    appNotice(app, r->error == STORE_OK ? NOTICE_DONE : NOTICE_ERROR, text);
+}
+
 static void saverSays(App *app, SaverResult *r)
 {
     switch (r->kind) {
@@ -150,6 +168,9 @@ static void saverSays(App *app, SaverResult *r)
     case SAVER_SAVED:
         appNotice(app, NOTICE_DONE, T("Everything is saved now."));
         break;
+    case SAVER_EXPORTED:
+        exported(app, r);
+        break;
     case SAVER_CLOSED:
         break;
     }
@@ -169,6 +190,7 @@ void appUpdate(App *app, uint64_t now_ns)
     if (app->view == VIEW_CANVAS)
         canvasUpdate(app);
     appMouseUpdate(app);
+    appUpdatesTick(app);
 }
 
 // --- Buttons ---

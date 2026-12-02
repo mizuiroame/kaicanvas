@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "fitcheck.h"
 #include "lang.h"
 #include "ui_buttons.h"
 #include "ui_hit.h"
@@ -88,6 +89,10 @@ int uiWrapLines(FontFace face, int px, const char *text, int w, char lines[][160
         snprintf(lines[n++], 160, "%.*s", (int)best, s);
         s += best;
     }
+    while (*s == ' ')
+        s++;
+    if (*s)
+        fitNote(text);  // More than max_lines.
     return n;
 }
 

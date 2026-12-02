@@ -33,6 +33,8 @@ static const char *menuLabel(MenuItem item)
         [MENU_ADD_PAGE] = N_("Add a page after this one"),
         [MENU_CLEAR_PAGE] = N_("Clear this page"),
         [MENU_DELETE_PAGE] = N_("Delete this page"),
+        [MENU_EXPORT_PAGE] = N_("Save it as a picture"),
+        [MENU_EXPORT_NOTEBOOK] = N_("Save every page as a picture"),
         [MENU_LIBRARY] = N_("Back to the library"),
         [MENU_SETTINGS] = N_("Settings"),
         [MENU_EXIT] = N_("Exit KaiCanvas"),

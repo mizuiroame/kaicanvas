@@ -154,9 +154,12 @@ int main(int argc, char **argv)
     bool started = strlen(g_folder) < APP_FOLDER_MAX && appInit(&app, g_folder);
     bool saved = true;
     if (started) {
+        // After everything else is up: the network starts only through netInit, on the check's own call.
+        appStartUpdates(&app, argc > 0 ? argv[0] : NULL);
         if (!inkDrawInit())
             appNotice(&app, NOTICE_ERROR, T("The GPU refused what the ink needs: pages won't show their strokes."));
         runLoop(&app);
+        appStopUpdates();  // Its download cancelled, its thread joined.
         saved = appFree(&app);
     }
     inkDrawExit();

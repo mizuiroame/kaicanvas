@@ -14,12 +14,13 @@
 
 enum {
     R_OPEN_LIBRARY, R_OPEN_DRAWING, R_OPEN_DISPLAY, R_OPEN_ABOUT,
-    R_FOLDER, R_PAPER, R_SIZE, R_BACKUPS,
+    R_FOLDER, R_PICTURES, R_PAPER, R_SIZE, R_BACKUPS,
     R_SMOOTHING, R_SPEED_WIDTH, R_HAND, R_FINGER, R_CURSOR, R_MOUSE, R_MOUSE_SPEED,
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ADD_PAGE, R_CLEAR_PAGE, R_DELETE_PAGE, R_ZOOM_FIT,
+    R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT,
+    R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW,
 };
 
 static const char *const COLOR_NAMES[2][TOOL_COLORS] = {
@@ -73,20 +74,36 @@ static int mainRows(PanelRow *rows)
     rows[1] = row(R_OPEN_DRAWING, ROW_OPEN, N_("Drawing"), N_("How strokes are made, and the hand and the sticks."));
     rows[2] = row(R_OPEN_DISPLAY, ROW_OPEN, N_("Display"), N_("Language, colors, clock and background."));
     rows[3] = plain(R_OPEN_ABOUT, ROW_OPEN, N_("About"), "KaiCanvas " KAICANVAS_VERSION,
-                    N_("KaiCanvas' version, credits and licenses."));
+                    N_("KaiCanvas' version, updates, credits and licenses."));
     return 4;
+}
+
+static int aboutRows(const App *app, PanelRow *rows)
+{
+    rows[0] = row(R_CREDITS, ROW_OPEN, N_("Credits and licenses"), N_("Who made KaiCanvas, and its licenses."));
+    rows[1] = named(R_UPDATE_AUTO, ROW_STEP, N_("Look for new versions"), yesNo(app->prefs.update_check),
+                    N_("Asks GitHub once a day whether there's a newer KaiCanvas, and says so."));
+    rows[2] = plain(R_UPDATE_NOW, ROW_ACTION, N_("New version"), "",
+                    N_("A looks for one now, or installs the one found (checked against GitHub's SHA-256)."));
+    appUpdatesValue(app, rows[2].value, sizeof(rows[2].value));
+    return 3;
 }
 
 static int libraryRows(const App *app, PanelRow *rows)
 {
-    rows[0] = plain(R_FOLDER, ROW_INFO, N_("Folder"), app->notebooks, N_("Copy this folder to your PC now and then."));
-    rows[1] = named(R_SIZE, ROW_STEP, N_("New page size"), pageSizeName(app->prefs.new_size),
+    char pictures[sizeof(rows[0].value)];  // Too long to show: none.
+    if (!exportFolder(app->notebooks, pictures, sizeof(pictures)))
+        pictures[0] = 0;
+    rows[0] = named(R_SIZE, ROW_STEP, N_("New page size"), pageSizeName(app->prefs.new_size),
                     N_("The pages of new notebooks."));
-    rows[2] = named(R_PAPER, ROW_STEP, N_("New paper"), paperName(app->prefs.new_paper),
+    rows[1] = named(R_PAPER, ROW_STEP, N_("New paper"), paperName(app->prefs.new_paper),
                     N_("The paper of new notebooks. Each page can have another."));
-    rows[3] = named(R_BACKUPS, ROW_INFO, N_("Backups"), N_("3, a day apart"),
+    rows[2] = plain(R_FOLDER, ROW_INFO, N_("Folder"), app->notebooks, N_("Copy this folder to your PC now and then."));
+    rows[3] = plain(R_PICTURES, ROW_INFO, N_("Pictures"), pictures,
+                    N_("Pages saved as pictures (PNG) with the + menu, on the canvas."));
+    rows[4] = named(R_BACKUPS, ROW_INFO, N_("Backups"), N_("3, a day apart"),
                     N_("Made when a notebook is opened, beside it. If it's ever damaged, one can be restored."));
-    return 4;
+    return 5;
 }
 
 static int drawingRows(const App *app, PanelRow *rows)
@@ -117,14 +134,14 @@ static int displayRows(const App *app, PanelRow *rows)
                       N_("KaiCanvas' language."));
     rows[n++] = named(R_ACCENT, ROW_STEP, N_("Accent color"), themeAccentName(p->accent),
                       N_("The color of the chosen row and the buttons."));
+    rows[n++] = named(R_CLOCK, ROW_STEP, N_("Clock"), p->clock_24h ? N_("24-hour") : N_("12-hour"),
+                      N_("The time at the top right."));
     rows[n] = plain(R_BACKGROUND, ROW_PICK, N_("Background"), p->background[0] ? p->background : N_("None"),
                     N_("A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder."));
     rows[n++].value_is_name = !p->background[0];
     if (p->background[0])
         rows[n++] = plain(R_BLUR, ROW_STEP, N_("Background blur"), backgroundBlurName(p->background_blur),
                           N_("How soft the picture behind is."));
-    rows[n++] = named(R_CLOCK, ROW_STEP, N_("Clock"), p->clock_24h ? N_("24-hour") : N_("12-hour"),
-                      N_("The time at the top right."));
     rows[n++] = named(R_TOOLBAR, ROW_STEP, N_("Toolbar"), p->toolbar_right ? N_("Right") : N_("Left"),
                       N_("The side of the canvas it's on."));
     rows[n++] = named(R_HELP, ROW_STEP, N_("Help on the canvas"), yesNo(p->canvas_help),
@@ -176,10 +193,6 @@ static int toolRows(App *app, PanelRow *rows)
     if (tool != TOOL_HAND)
         rows[n++] = number(R_WIDTH, N_("Width"), "%g pt", toolWidth(tool, *canvasWidth(app)) / 64.0, NULL);
     rows[n++] = named(R_PAGE_PAPER, ROW_STEP, N_("This page's paper"), paperName(app->canvas.page.paper), NULL);
-    rows[n++] = row(R_ADD_PAGE, ROW_ACTION, N_("Add a page after this one"), NULL);
-    rows[n++] = row(R_CLEAR_PAGE, ROW_ACTION, N_("Clear this page"), NULL);
-    if (app->canvas.info.page_count > 1)
-        rows[n++] = row(R_DELETE_PAGE, ROW_ACTION, N_("Delete this page"), NULL);
     rows[n++] = row(R_ZOOM_FIT, ROW_ACTION, N_("Fit the page to the screen"), NULL);
     return n;
 }
@@ -205,14 +218,17 @@ int appPanelRows(App *app, PanelRow *rows)
         return drawingRows(app, rows);
     case SET_DISPLAY:
         return displayRows(app, rows);
+    case SET_ABOUT:
+        return aboutRows(app, rows);
     default:
-        return 0;  // About: drawn as text.
+        return 0;  // Credits: drawn as text.
     }
 }
 
 const char *appPanelTitle(App *app)
 {
-    static const char *const PAGES[] = {N_("Settings"), N_("Library"), N_("Drawing"), N_("Display"), N_("About")};
+    static const char *const PAGES[] = {N_("Settings"), N_("Library"), N_("Drawing"), N_("Display"), N_("About"),
+                                         N_("Credits and licenses")};
     const Notebook *b;
     switch (app->panel) {
     case PANEL_OPTIONS:
@@ -389,15 +405,6 @@ static void doTool(App *app, int id, int step)
     case R_PAGE_PAPER:
         canvasSetPaper(app, (Paper)wrap((int)app->canvas.page.paper, step, PAPER_COUNT));
         break;
-    case R_ADD_PAGE:
-        appMenuChosen(app, MENU_ADD_PAGE);
-        break;
-    case R_CLEAR_PAGE:
-        appMenuChosen(app, MENU_CLEAR_PAGE);
-        break;
-    case R_DELETE_PAGE:
-        appMenuChosen(app, MENU_DELETE_PAGE);
-        break;
     default:
         app->panel = PANEL_NONE;
         canvasZoom(app, 0, 0, 0);
@@ -410,6 +417,13 @@ static void doSetting(App *app, int id, int step)
     if (id <= R_OPEN_ABOUT) {
         app->settings_page = SET_LIBRARY + (id - R_OPEN_LIBRARY);
         app->settings_cursor = 0;
+    } else if (id == R_CREDITS) {
+        app->settings_page = SET_CREDITS;
+        app->settings_cursor = 0;
+    } else if (id == R_UPDATE_AUTO) {
+        app->prefs.update_check = !app->prefs.update_check;
+    } else if (id == R_UPDATE_NOW) {
+        appUpdatesActivate(app);
     } else if (id == R_SIZE) {
         app->prefs.new_size = (PageSize)wrap((int)app->prefs.new_size, step, SIZE_COUNT);
     } else if (id == R_PAPER) {
@@ -444,6 +458,11 @@ void appPanelActivate(App *app, int index, int dir)
 
 void appPanelBack(App *app)
 {
+    if (app->panel == PANEL_SETTINGS && app->settings_page == SET_CREDITS) {
+        app->settings_page = SET_ABOUT;
+        app->settings_cursor = 0;  // Credits' row.
+        return;
+    }
     if (app->panel == PANEL_SETTINGS && app->settings_page != SET_MAIN) {
         app->settings_cursor = app->settings_page - SET_LIBRARY;
         app->settings_page = SET_MAIN;

@@ -11,21 +11,23 @@ SAN     := -fsanitize=address,undefined -fno-omit-frame-pointer
 # SQLite as on the console: KaiCanvas' own VFS (kvfs.c), no threads, temporary tables in memory.
 SQLITE_FLAGS := -DSQLITE_OS_OTHER=1 -DSQLITE_THREADSAFE=0 -DSQLITE_TEMP_STORE=3 -DSQLITE_OMIT_LOAD_EXTENSION \
                 -DSQLITE_OMIT_WAL -DSQLITE_DEFAULT_MEMSTATUS=0
-BASE    := -DKAICANVAS_VERSION=\"test\" -std=gnu11 -g -Wall -Wextra -fwrapv -pthread -I$(SRC) -I$(TP) -I$(TP)/sqlite
+BASE    := -DKAICANVAS_VERSION=\"0.1.1\" -std=gnu11 -g -Wall -Wextra -fwrapv -pthread -I$(SRC) -I$(TP) -I$(TP)/sqlite
 CFLAGS  := $(BASE) -O1 $(SAN)
 OBJDIR  := build
 
 CORE    := ink.c stroke.c page.c idlist.c paper.c inkcpu.c viewport.c gesture.c stickcursor.c touchring.c ktrace.c pacing.c \
-           fileio.c store.c store_data.c library.c saver.c saver_jobs.c kvfs.c applog.c lang.c measure.c
+           fileio.c store.c store_data.c library.c saver.c saver_jobs.c kvfs.c applog.c lang.c measure.c \
+           export.c plainname.c util.c
 DRAW    := tiles.c inkdraw_cpu.c gfx.c
 APP     := app.c app_canvas.c app_draw.c app_library.c app_panels.c app_menu.c app_measure.c prefs.c inktools.c app_mouse.c mousecore.c touch.c kinetic.c input.c notice.c theme.c \
-           languages.c background.c image_impl.c util.c ui_hit.c approot.c
+           languages.c background.c image_impl.c ui_hit.c approot.c app_update.c update.c updaterelease.c
 TESTS   := test_main.c test_ink.c test_page.c test_render.c test_files.c test_store.c test_library.c test_saver.c \
-           test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c test_pacing.c mouse_sim.c preview/host_stubs.c
-EMBED   := preview/build/lang_es_txt.c
+           test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c test_pacing.c mouse_sim.c preview/host_stubs.c \
+           test_update.c test_export.c test_compat.c preview/update_host.c
+EMBED   := $(foreach l,de es fr it ja ko pt zh,preview/build/lang_$(l)_txt.c)
 # Every file operation goes through cutdisk.c: it records them, fails them, and refuses to open a file twice.
 WRAP    := -Wl,--wrap=open,--wrap=write,--wrap=close,--wrap=fsync,--wrap=ftruncate,--wrap=remove,--wrap=rename,--wrap=fopen,--wrap=fclose
-LDFLAGS := -pthread -lm $(WRAP)
+LDFLAGS := -pthread -lm -ljansson -lz $(WRAP)
 NOASLR  := setarch $$(uname -m) -R
 LIMIT   := timeout 900
 
@@ -49,14 +51,14 @@ $(OBJDIR)/test_main: $(TESTS) check.h helpers.h cutdisk.h $(addprefix $(SRC)/,$(
 	@mkdir -p $(OBJDIR)
 	cd $(OBJDIR) && $(CC) $(BASE:-I%=-I../%) -I../preview/build -O1 $(SAN) --coverage \
 		$(addprefix ../,$(TESTS)) ../../inputtest/source/series.c $(addprefix ../$(SRC)/,$(CORE) $(DRAW) $(APP)) \
-		../$(EMBED) sqlite3.o -o test_main $(SAN) $(LDFLAGS) --coverage
+		$(addprefix ../,$(EMBED)) sqlite3.o -o test_main $(SAN) $(LDFLAGS) --coverage
 
 # The saver against the app's thread: races.
 tsan: $(OBJDIR)/sqlite3.o
-	$(CC) $(BASE) -O1 -fsanitize=thread tsan_saver.c $(addprefix $(SRC)/,$(CORE)) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/tsan_saver -pthread -lm
+	$(CC) $(BASE) -O1 -fsanitize=thread tsan_saver.c $(addprefix $(SRC)/,$(CORE)) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/tsan_saver -pthread -lm -lz
 	rm -rf /tmp/kaicanvas_tsan && $(LIMIT) $(NOASLR) $(OBJDIR)/tsan_saver
 
-GLSRC   := gltest.c $(addprefix $(SRC)/,inkgl.c gfx_gl.c gfx.c tiles.c $(filter-out saver.c saver_jobs.c library.c store.c store_data.c kvfs.c,$(CORE)))
+GLSRC   := gltest.c $(addprefix $(SRC)/,inkgl.c gfx_gl.c gfx.c tiles.c $(filter-out saver.c saver_jobs.c library.c store.c store_data.c kvfs.c export.c plainname.c util.c,$(CORE)))
 gl: $(OBJDIR)/gltest
 	$(LIMIT) $(NOASLR) $(OBJDIR)/gltest
 
@@ -65,13 +67,13 @@ $(OBJDIR)/gltest: $(GLSRC) helpers.h $(wildcard $(SRC)/*.h)
 	$(CC) $(BASE) -O2 -DKAI_GPU $(GLSRC) -o $@ -lEGL -lGLESv2 -lm
 
 perf: $(OBJDIR)/sqlite3.o
-	$(CC) $(BASE) -O2 perf.c $(addprefix $(SRC)/,$(CORE) $(DRAW)) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/perf -pthread -lm
+	$(CC) $(BASE) -O2 perf.c $(addprefix $(SRC)/,$(CORE) $(DRAW)) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/perf -pthread -lm -lz
 	rm -rf /tmp/kaicanvas_perf && mkdir -p /tmp/kaicanvas_perf && $(LIMIT) $(OBJDIR)/perf
 
 # What the console's test copy begins with (make_test_copy.c), into COPY.
 COPY ?= build/testcopy
 testcopy: $(OBJDIR)/sqlite3.o
-	$(CC) $(BASE) -O1 $(SAN) make_test_copy.c $(addprefix $(SRC)/,$(CORE) prefs.c inktools.c) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/make_test_copy -pthread -lm
+	$(CC) $(BASE) -O1 $(SAN) make_test_copy.c $(addprefix $(SRC)/,$(CORE) prefs.c inktools.c) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/make_test_copy -pthread -lm -lz
 	mkdir -p $(COPY) && $(LIMIT) $(NOASLR) $(OBJDIR)/make_test_copy $(COPY)
 
 clean:

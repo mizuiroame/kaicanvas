@@ -20,7 +20,7 @@ switch ($Target) {
     'test'      { docker run @limits @sanitizers @mount -w /src/tests kaicanvas-host timeout 1800 make coverage }
     'tsan'      { docker run @limits @sanitizers @mount -w /src/tests kaicanvas-host timeout 1200 make tsan }
     'gl'        { docker run @limits @sanitizers @mount -w /src/tests kaicanvas-host timeout 1200 make gl }
-    'preview'   { docker run @limits @sanitizers @mount -w /src/tests/preview kaicanvas-host timeout 1200 make }
+    'preview'   { docker run @limits @sanitizers @mount -w /src/tests/preview kaicanvas-host timeout 3600 make }
     'clean'     { docker run @limits @mount -w /src kaicanvas-devkit sh -c 'make clean; make -C inputtest clean; rm -rf tests/build tests/preview/build' }
 }
 if ($LASTEXITCODE -ne 0) { throw "Failed (exit code $LASTEXITCODE)." }

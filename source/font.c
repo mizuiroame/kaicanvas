@@ -6,6 +6,7 @@
 
 #include "font_bold_ttf.h"
 #include "font_regular_ttf.h"
+#include "fitcheck.h"
 #include "font_system.h"
 #include "gfx.h"
 #include "stb_truetype.h"
@@ -294,7 +295,10 @@ int fontDraw(FontFace face, int px, int x, int y, const char *utf8, Color color)
 {
     if (!g_faces[face].ok)
         return 0;
-    return (int)ceilf(drawRun(face, px, (float)x, y, utf8, (float)GFX_WIDTH * 4, color));
+    int w = (int)ceilf(drawRun(face, px, (float)x, y, utf8, (float)GFX_WIDTH * 4, color));
+    if (x < 0 || x + w > GFX_WIDTH)
+        fitNote(utf8);  // Past the screen's edge.
+    return w;
 }
 
 void fontDrawClipped(FontFace face, int px, int x, int y, int max_width, const char *utf8, Color color)
@@ -305,6 +309,7 @@ void fontDrawClipped(FontFace face, int px, int x, int y, int max_width, const c
         fontDraw(face, px, x, y, utf8, color);
         return;
     }
+    fitNote(utf8);
     float ellipsis = (float)fontTextWidth(face, px, ELLIPSIS);
     if (ellipsis > (float)max_width)
         return;

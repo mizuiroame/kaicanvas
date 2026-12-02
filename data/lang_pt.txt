@@ -1,0 +1,703 @@
+# KaiCanvas em português (Brasil).
+# Cada linha em inglês vem seguida da sua tradução, com uma linha em branco
+# entre os pares. %d, %s e similares ficam iguais e na mesma ordem. Veja source/lang.h.
+language = Português (Brasil)
+
+%d notebook
+%d caderno
+
+%d notebooks
+%d cadernos
+
+%d page
+%d página
+
+%d pages
+%d páginas
+
+%d pictures saved in exports, the first one: %s
+%d imagens salvas em exports, a primeira: %s
+
+%s (copy)
+%s (cópia)
+
+%s installed: open KaiCanvas again
+%s instalada: abra o KaiCanvas de novo
+
+%s is out
+Saiu a %s
+
+%s is out, in Brewstore
+Saiu a %s, no Brewstore
+
+%s is out: A installs it
+Saiu a %s: A instala
+
+%s is out: A looks again
+Saiu a %s: A procura de novo
+
+12-hour
+12 horas
+
+24-hour
+24 horas
+
+3, a day apart
+3, com um dia entre eles
+
+[<>] Change  [A] Choose  [B] Back
+[<>] Mudar  [A] Escolher  [B] Voltar
+
+[<>] Change  [A] Choose  [B] Close
+[<>] Mudar  [A] Escolher  [B] Fechar
+
+[A] Choose  [B] Back
+[A] Escolher  [B] Voltar
+
+[A] Choose  [B] Cancel
+[A] Escolher  [B] Cancelar
+
+[A] Choose  [B] Cancel  [+] Exit
+[A] Escolher  [B] Cancelar  [+] Sair
+
+[A] Choose  [B] Close
+[A] Escolher  [B] Fechar
+
+[A] Choose  [B] Close  [+] Exit
+[A] Escolher  [B] Fechar  [+] Sair
+
+[A] Open  [B] Close
+[A] Abrir  [B] Fechar
+
+[A] Open  [X] Options  [Y] New  [-] Sort  [ZL][ZR] Tabs  [+] Menu
+[A] Abrir  [X] Opções  [Y] Novo  [-] Ordenar  [ZL][ZR] Abas  [+] Menu
+
+[A] Open  [X] Options  [Y] New  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] Abrir  [X] Opções  [Y] Novo  [ZL][ZR] Abas  [B] Cadernos  [+] Menu
+
+[A] Options  [-] Sort  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] Opções  [-] Ordenar  [ZL][ZR] Abas  [B] Cadernos  [+] Menu
+
+[B] Back
+[B] Voltar
+
+[B] Back  [+] Menu
+[B] Voltar  [+] Menu
+
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] Traçar  [Y] Desfazer  [X] Refazer  [L][R] Páginas  [^v] Espessura  [<>] Cor  [-] Ferramentas  [B] Voltar  [+] Menu
+
+A copy of it, with its pages.
+Uma cópia dele, com suas páginas.
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+A procura uma agora, ou instala a encontrada (conferida com o SHA-256 do GitHub).
+
+A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
+Uma imagem sua atrás da biblioteca: coloque arquivos JPEG ou PNG na pasta Backgrounds do KaiCanvas.
+
+A4
+A4
+
+About
+Sobre
+
+Accent color
+Cor de destaque
+
+Add a page after this one
+Adicionar uma página depois desta
+
+Already on it.
+Já está em andamento.
+
+Amber
+Âmbar
+
+Any letters: the file's own name is a plain one.
+Qualquer letra: o arquivo em si recebe um nome simples.
+
+Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
+Pergunta ao GitHub uma vez por dia se há um KaiCanvas mais novo, e avisa você.
+
+Back
+Voltar
+
+Back among the notebooks.
+De volta aos cadernos.
+
+Back to the library
+Voltar à biblioteca
+
+Background
+Fundo
+
+Background blur
+Desfoque do fundo
+
+Backups
+Backups
+
+Black
+Preto
+
+Blue
+Azul
+
+Brown
+Marrom
+
+By name
+Por nome
+
+Can't be opened
+Não abre
+
+Cancel
+Cancelar
+
+Clear this page
+Limpar esta página
+
+Clear this page? It can be undone.
+Limpar esta página? Dá para desfazer.
+
+Clock
+Relógio
+
+Close KaiCanvas and open it again to use the new version.
+Feche o KaiCanvas e abra de novo para usar a versão nova.
+
+Color
+Cor
+
+Copy this folder to your PC now and then.
+Copie esta pasta para o seu PC de vez em quando.
+
+Couldn't look: A tries again
+Não foi possível procurar: A tenta de novo
+
+Create
+Criar
+
+Credits and licenses
+Créditos e licenças
+
+Cursor speed
+Velocidade do cursor
+
+Damaged
+Danificado
+
+Delete "%s" for good?
+Apagar "%s" para sempre?
+
+Delete for good
+Apagar para sempre
+
+Delete this page
+Apagar esta página
+
+Delete this page and all it has? It can't be undone.
+Apagar esta página e tudo o que ela tem? Não dá para desfazer.
+
+Display
+Tela
+
+Dots
+Pontilhado
+
+Downloading %s... %d%%
+Baixando a %s... %d%%
+
+Drawing
+Desenho
+
+Draws
+Desenha
+
+Duplicate
+Duplicar
+
+Eraser
+Borracha
+
+Everything is saved now.
+Agora está tudo salvo.
+
+Exit
+Sair
+
+Exit KaiCanvas
+Sair do KaiCanvas
+
+Exit KaiCanvas?
+Sair do KaiCanvas?
+
+File
+Arquivo
+
+Fit the page to the screen
+Ajustar a página à tela
+
+Folder
+Pasta
+
+From a newer KaiCanvas
+De um KaiCanvas mais novo
+
+GitHub couldn't be reached.
+Não foi possível acessar o GitHub.
+
+GitHub's answer about the latest version couldn't be used.
+Não foi possível usar a resposta do GitHub sobre a versão mais recente.
+
+Gray
+Cinza
+
+Green
+Verde
+
+Grid
+Quadriculado
+
+Hand
+Mão
+
+Hand zone
+Zona da mão
+
+Help on the canvas
+Ajuda sob a página
+
+High
+Alto
+
+Highlighter
+Marca-texto
+
+How far the pointer goes.
+O quanto o ponteiro anda.
+
+How soft the picture behind is.
+O quanto a imagem de fundo fica suave.
+
+How strokes are made, and the hand and the sticks.
+Como os traços são feitos, a mão e os direcionais.
+
+It can be put back from the Trash tab.
+Ele pode ser recuperado na aba Lixeira.
+
+It can't be recovered.
+Ele não poderá ser recuperado.
+
+It couldn't be done.
+Não foi possível.
+
+Its title. The file's name doesn't change.
+O título dele. O nome do arquivo não muda.
+
+Joy-Con mouse
+Joy-Con como mouse
+
+KaiCanvas %s is installed: it runs from the next start.
+KaiCanvas %s está instalada: vale a partir da próxima abertura.
+
+KaiCanvas %s is out, on its GitHub page.
+Saiu o KaiCanvas %s, na página do GitHub.
+
+KaiCanvas %s is out: Settings > About installs it.
+Saiu o KaiCanvas %s: Configurações > Sobre instala.
+
+KaiCanvas %s is out: update it in Brewstore.
+Saiu o KaiCanvas %s: atualize no Brewstore.
+
+KaiCanvas is up to date.
+O KaiCanvas está atualizado.
+
+KaiCanvas' language.
+O idioma do KaiCanvas.
+
+KaiCanvas' version, updates, credits and licenses.
+Versão do KaiCanvas, atualizações, créditos e licenças.
+
+Language
+Idioma
+
+Language, colors, clock and background.
+Idioma, cores, relógio e fundo.
+
+Left
+Esquerda
+
+Letter
+Carta (EUA)
+
+Library
+Biblioteca
+
+Light blue
+Azul-claro
+
+Look for new versions
+Procurar versões novas
+
+Looking...
+Procurando...
+
+Low
+Baixo
+
+Made by
+Feito por
+
+Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
+Feitos ao abrir um caderno, ao lado dele. Se ele um dia for danificado, dá para restaurar um.
+
+Making the picture...
+Criando a imagem...
+
+Making the pictures...
+Criando as imagens...
+
+Medium
+Médio
+
+Mouse speed
+Velocidade do mouse
+
+Move "%s" to the trash?
+Mover "%s" para a lixeira?
+
+Move to the trash
+Mover para a lixeira
+
+Moves the page
+Move a página
+
+Moving the page is for drawing with the sticks.
+Mover a página serve para desenhar com os direcionais.
+
+New notebook
+Novo caderno
+
+New page size
+Tamanho dos novos
+
+New paper
+Papel dos novos
+
+New version
+Versão nova
+
+New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
+Novo, pouco testado: um Joy-Con 2 deslizando na mesa desenha com o botão L ou R dele.
+
+Newest first
+Mais novos primeiro
+
+No backup could be restored. Nothing was changed.
+Nenhum backup pôde ser restaurado. Nada foi alterado.
+
+No notebooks yet.
+Ainda não há cadernos.
+
+None
+Nenhum
+
+Not a notebook
+Não é um caderno
+
+Not affiliated with Nintendo. Your notebooks never leave the console: the only thing sent is one question to GitHub, at most once a day, about the latest version, which About can turn off. Keep copies of your notebooks on a PC.
+Sem vínculo com a Nintendo. Seus cadernos nunca saem do console: a única coisa enviada é uma pergunta ao GitHub, no máximo uma vez por dia, sobre a versão mais recente, que pode ser desligada em Sobre. Guarde cópias dos seus cadernos em um PC.
+
+Not installed: A tries again
+Não instalada: A tenta de novo
+
+Not saved
+Não salvo
+
+Notebook
+Caderno
+
+Notebook %d
+Caderno %d
+
+Notebooks
+Cadernos
+
+Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0, without warranty. Its source: github.com/mizuiroame/kaicanvas
+Anotações e desenho para homebrew do Switch 2, por Mizuiro. Software livre sob a GNU AGPL 3.0, sem garantia. Código: github.com/mizuiroame/kaicanvas
+
+Off
+Não
+
+On
+Sim
+
+One finger
+Um dedo
+
+Only %d pictures could be saved in exports, the first one: %s
+Só %d imagens puderam ser salvas em exports, a primeira: %s
+
+Open source (AGPL 3.0)  ·  by Mizuiro
+Código aberto (AGPL 3.0)  ·  por Mizuiro
+
+Orange
+Laranja
+
+Page
+Página
+
+Page size
+Tamanho da página
+
+Pages
+Páginas
+
+Pages saved as pictures (PNG) with the + menu, on the canvas.
+As páginas salvas como imagem (PNG) com o menu +, num caderno aberto.
+
+Paper
+Papel
+
+Pen
+Caneta
+
+Pictures
+Imagens
+
+Pink
+Rosa
+
+Plain
+Liso
+
+Purple
+Roxo
+
+Put back
+Recuperar
+
+Recents
+Recentes
+
+Red
+Vermelho
+
+Redo
+Refazer
+
+Rename
+Renomear
+
+Restore the backup
+Restaurar o backup
+
+Right
+Direita
+
+Ruled
+Pautado
+
+Save every page as a picture
+Salvar cada página como imagem
+
+Save it as a picture
+Salvar como imagem
+
+Saved
+Salvo
+
+Saved as a picture in exports: %s
+Salva como imagem em exports: %s
+
+Saving...
+Salvando...
+
+Screen (16:9)
+Tela (16:9)
+
+Settings
+Configurações
+
+Smoothing
+Suavização
+
+Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
+Os traços são suavizados como no perfect-freehand (Stephen Ruiz, MIT). Cadernos: SQLite (domínio público). Imagens e letras: stb_image e stb_truetype (domínio público).
+
+Strokes aren't being saved. It's tried again every few seconds.
+Os traços não estão sendo salvos. Tenta-se de novo a cada poucos segundos.
+
+Strokes follow the hand's tremble less.
+Os traços seguem menos o tremor da mão.
+
+Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
+Texto: Noto Sans (SIL OFL 1.1) e as fontes do console. Imagens salvas com zlib. A busca de versões: curl e Jansson (MIT). Também libnx, libounce (ISC) e Mesa (MIT).
+
+That file isn't a KaiCanvas notebook.
+Esse arquivo não é um caderno do KaiCanvas.
+
+That language's file can't be read.
+Não dá para ler o arquivo desse idioma.
+
+That notebook is damaged. Its file is kept as it is.
+Esse caderno está danificado. O arquivo dele fica como está.
+
+That notebook was made by a newer KaiCanvas.
+Esse caderno foi feito por um KaiCanvas mais novo.
+
+That page has more than KaiCanvas can show.
+Essa página tem mais do que o KaiCanvas consegue mostrar.
+
+That picture can't be read.
+Não dá para ler essa imagem.
+
+The backup is in its place. The damaged file is kept beside it.
+O backup está no lugar. O arquivo danificado fica ao lado.
+
+The bottom of the screen doesn't draw, for resting the hand.
+A parte de baixo da tela não desenha, para apoiar a mão.
+
+The color of the chosen row and the buttons.
+A cor da linha escolhida e dos botões.
+
+The download didn't match GitHub's checksum: nothing was changed.
+O download não bateu com o checksum do GitHub: nada foi alterado.
+
+The GPU refused what the ink needs: pages won't show their strokes.
+A GPU recusou o que a tinta precisa: as páginas não vão mostrar os traços.
+
+The Joy-Con mouse couldn't start: it stays off.
+O Joy-Con como mouse não pôde iniciar: ele fica desligado.
+
+The last strokes aren't saved yet. Make room on the SD card: it's tried again.
+Os últimos traços ainda não foram salvos. Libere espaço no cartão SD: tenta-se de novo.
+
+The last strokes aren't saved, and would be lost. Exit KaiCanvas?
+Os últimos traços não foram salvos e seriam perdidos. Sair do KaiCanvas?
+
+The left stick's cursor.
+O cursor do direcional esquerdo.
+
+The line of buttons under it: without it the page has more room.
+A linha de botões embaixo: sem ela a página tem mais espaço.
+
+The network can't be used.
+Não é possível usar a rede.
+
+The new version couldn't be downloaded.
+Não foi possível baixar a versão nova.
+
+The new version couldn't be written to the card: nothing was changed.
+Não foi possível gravar a versão nova no cartão: nada foi alterado.
+
+The notebook isn't there any more, or it can't be opened.
+O caderno não está mais lá, ou não pode ser aberto.
+
+The notebook's title
+O título do caderno
+
+The pages of new notebooks.
+As páginas dos cadernos novos.
+
+The paper of new notebooks. Each page can have another.
+O papel dos cadernos novos. Cada página pode ter outro.
+
+The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
+A espessura vem da velocidade: a tela não sente a força com que se aperta.
+
+The picture couldn't be written to the SD card.
+Não foi possível gravar a imagem no cartão SD.
+
+The SD card couldn't be read or written.
+Não foi possível ler ou gravar o cartão SD.
+
+The SD card is full.
+O cartão SD está cheio.
+
+The SD card is full: strokes aren't being saved. Make room and they will be.
+O cartão SD está cheio: os traços não estão sendo salvos. Libere espaço e eles serão.
+
+The settings couldn't be saved.
+Não foi possível salvar as configurações.
+
+The side of the canvas it's on.
+O lado da área de desenho em que ela fica.
+
+The time at the top right.
+A hora, no canto superior direito.
+
+The trash is empty.
+A lixeira está vazia.
+
+There isn't enough memory.
+Não há memória suficiente.
+
+There isn't enough memory: the page is read again.
+Não há memória suficiente: a página é lida de novo.
+
+There's nothing to redo on this page.
+Não há nada para refazer nesta página.
+
+There's nothing to undo on this page.
+Não há nada para desfazer nesta página.
+
+Thinner when fast
+Mais fino se rápido
+
+This is %s: A looks now
+Esta é a %s: A procura agora
+
+This is the last page, and it's empty.
+Esta é a última página, e está vazia.
+
+This notebook has all the pages it can have.
+Este caderno já tem todas as páginas que pode ter.
+
+This notebook is damaged. Restore its last backup? The damaged file is kept.
+Este caderno está danificado. Restaurar o último backup? O arquivo danificado é mantido.
+
+This page is full: go on in another.
+Esta página está cheia: continue em outra.
+
+This page's paper
+Papel desta página
+
+Title
+Título
+
+Tool
+Ferramenta
+
+Toolbar
+Barra de ferramentas
+
+Tools and page
+Ferramentas e página
+
+Trash
+Lixeira
+
+Undo
+Desfazer
+
+Up to date
+Atualizado
+
+Update it in Brewstore.
+Atualize no Brewstore.
+
+Where notebooks are, and how new ones begin.
+Onde estão os cadernos, e como os novos começam.
+
+Who made KaiCanvas, and its licenses.
+Quem fez o KaiCanvas, e suas licenças.
+
+Width
+Espessura
+
+Yellow
+Amarelo

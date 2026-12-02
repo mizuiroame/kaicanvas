@@ -5,6 +5,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "app_pad.h"
@@ -59,13 +60,15 @@ typedef enum {
     MENU_ADD_PAGE,
     MENU_CLEAR_PAGE,
     MENU_DELETE_PAGE,
+    MENU_EXPORT_PAGE,
+    MENU_EXPORT_NOTEBOOK,
     MENU_LIBRARY,
     MENU_SETTINGS,
     MENU_EXIT,
     MENU_COUNT,
 } MenuItem;
 
-typedef enum { SET_MAIN, SET_LIBRARY, SET_DRAWING, SET_DISPLAY, SET_ABOUT } SettingsPage;
+typedef enum { SET_MAIN, SET_LIBRARY, SET_DRAWING, SET_DISPLAY, SET_ABOUT, SET_CREDITS } SettingsPage;
 
 // A row of a panel in pages: what it does and shows.
 typedef enum {
@@ -171,6 +174,10 @@ typedef struct {
     int confirm_cursor;
     char confirm_text[320];
     char confirm_name[LIBRARY_NAME_MAX];  // The notebook it's about.
+
+    // Updates (app_update.c).
+    unsigned update_seen;  // The update status last said.
+    bool update_manual;    // Asked from Settings: "up to date" and failures are said.
 } App;
 
 bool appInit(App *app, const char *folder);
@@ -198,6 +205,13 @@ void appOpenPanel(App *app, Panel panel);
 void appAsk(App *app, ConfirmKind kind, const char *name, const char *text);
 void appSaveSettings(App *app);
 void appTapped(App *app, const HitRegion *r);
+
+// Updates (app_update.c): the daily look on GitHub, and Settings > About's rows.
+void appStartUpdates(App *app, const char *nro_path);
+void appStopUpdates(void);
+void appUpdatesTick(App *app);
+void appUpdatesActivate(App *app);
+void appUpdatesValue(const App *app, char *out, size_t size);
 
 // The library (app_library.c).
 void appLibraryScan(App *app);
@@ -230,6 +244,8 @@ void canvasDeletePage(App *app);
 void canvasClearPage(App *app);
 void canvasSetPaper(App *app, Paper paper);
 void canvasRename(App *app);
+// The page shown, or every page, saved as pictures in exports/ (the saver says when).
+void canvasExport(App *app, bool every_page);
 void canvasUndo(App *app);
 void canvasRedo(App *app);
 void canvasPad(App *app, const PadInput *pad);

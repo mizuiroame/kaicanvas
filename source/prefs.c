@@ -47,10 +47,13 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
     memcpy(out, list, sizeof(list));
 }
 
-static void widthsOf(Prefs *p, Number out[2])
+#define EXTRAS 3
+
+static void extrasOf(Prefs *p, Number out[EXTRAS])
 {
     out[0] = (Number){"marker_width", &p->marker_width, NULL, TOOL_WIDTHS - 1};
     out[1] = (Number){"eraser_width", &p->eraser_width, NULL, TOOL_WIDTHS - 1};
+    out[2] = (Number){"update_check", NULL, &p->update_check, 1};
 }
 
 void prefsDefaults(Prefs *p)
@@ -68,6 +71,7 @@ void prefsDefaults(Prefs *p)
     p->pen_width = 3;
     p->marker_width = 3;
     p->eraser_width = 3;
+    p->update_check = true;
     snprintf(p->language, sizeof(p->language), "en");
 }
 
@@ -110,15 +114,19 @@ static void setLine(Prefs *p, char *line)
         return;
     *eq = 0;
     const char *key = trim(line), *value = trim(eq + 1);
-    Number numbers[NUMBERS + 2];
+    Number numbers[NUMBERS + EXTRAS];
     numbersOf(p, numbers);
-    widthsOf(p, numbers + NUMBERS);
+    extrasOf(p, numbers + NUMBERS);
     if (!strcmp(key, "language"))
         text(value, p->language, sizeof(p->language));
     else if (!strcmp(key, "background"))
         text(value, p->background, sizeof(p->background));
+    else if (!strcmp(key, "update_checked"))
+        p->update_checked = strtoll(value, NULL, 10);
+    else if (!strcmp(key, "update_tag"))
+        text(value, p->update_tag, sizeof(p->update_tag));
     else
-        setNumber(numbers, NUMBERS + 2, key, value);
+        setNumber(numbers, NUMBERS + EXTRAS, key, value);
 }
 
 bool prefsLoad(Prefs *p, const char *file)
@@ -139,13 +147,15 @@ bool prefsLoad(Prefs *p, const char *file)
 bool prefsSave(const Prefs *p, const char *file)
 {
     Prefs copy = *p;
-    Number numbers[NUMBERS + 2];
+    Number numbers[NUMBERS + EXTRAS];
     numbersOf(&copy, numbers);
-    widthsOf(&copy, numbers + NUMBERS);
+    extrasOf(&copy, numbers + NUMBERS);
     char out[4096];
     int n = snprintf(out, sizeof(out), "# KaiCanvas' settings\nlanguage = %s\nbackground = %s\n", p->language,
                      p->background);
-    for (int i = 0; i < NUMBERS + 2; i++)
+    n += snprintf(out + n, sizeof(out) - (size_t)n, "update_checked = %lld\nupdate_tag = %s\n", p->update_checked,
+                  p->update_tag);
+    for (int i = 0; i < NUMBERS + EXTRAS; i++)
         n += snprintf(out + n, sizeof(out) - (size_t)n, "%s = %d\n", numbers[i].key,
                       numbers[i].flag ? *numbers[i].flag : *numbers[i].value);
     n += snprintf(out + n, sizeof(out) - (size_t)n, MARKER);

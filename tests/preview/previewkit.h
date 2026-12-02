@@ -24,6 +24,7 @@ void draw(void);
 bool isBackground(const HitRegion *r);
 void checkTouch(const char *name);
 void shot(const char *name);
+void shotWithNotices(const char *name);  // The notices on screen too.
 void frame(const PadInput *pad);
 void press(uint64_t buttons);
 void touchAt(int count, float x1, float y1, float x2, float y2);

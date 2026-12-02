@@ -1,4 +1,5 @@
-// The languages KaiCanvas can be shown in: English, Spanish (in the app) (data/lang_*.txt), and
+// The languages KaiCanvas can be shown in: English, and Spanish, French, Italian, Portuguese, German,
+// Japanese, Chinese and Korean (in the app, data/lang_*.txt), as the other Kai apps; and
 // any language file put in config/lang (a .txt, see lang.h), by its name.
 // Chosen in Settings > Display > Language and kept as its id: "en", "es" or
 // the file's name.

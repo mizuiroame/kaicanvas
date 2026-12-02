@@ -3,14 +3,17 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
 #include "buttons.h"
+#include "fitcheck.h"
 #include "font.h"
 #include "lang.h"
 
 static uint32_t g_pixels[GFX_FB_WIDTH * GFX_FB_HEIGHT];
+static char g_fit_scratch[FIT_NOTES_MAX][FIT_TEXT_MAX];
 int g_problems, g_expected;
 const char *g_dir;
 uint64_t g_now = 1000000000ull;
@@ -114,14 +117,67 @@ void checkTouch(const char *name)
     checkArrows(name);
 }
 
-void shot(const char *name)
+// User data may be cut with an ellipsis: paths, notebooks' titles, pictures' names. A translation may not.
+static bool mayBeCut(const char *text)
 {
-    g_app.notices = (Notices){0};
+    if (strchr(text, '/') || !strcmp(text, g_app.canvas.info.title))
+        return true;
+    for (int i = 0; i < g_app.book_count; i++)
+        if (!strcmp(text, g_app.books[i].entry.title) || !strcmp(text, g_app.books[i].entry.name))
+            return true;
+    for (int i = 0; i < g_app.pick_count; i++)
+        if (!strcmp(text, g_app.pick_names[i]))
+            return true;
+    return !strcmp(text, g_app.confirm_text) && strchr(text, '"');  // A question about a notebook, by its title.
+}
+
+static void checkFit(const char *name)
+{
+    char notes[FIT_NOTES_MAX][FIT_TEXT_MAX];
+    int n = fitTake(notes);
+    for (int i = 0; i < n; i++) {
+        if (mayBeCut(notes[i])) {
+            if (getenv("KAICANVAS_FIT_ALL"))  // Those allowed too, to see the check at work.
+                printf("FIT: %s (%s): cut, as it may be: %s\n", name, langName(), notes[i]);
+            continue;
+        }
+        if (!fontCanDraw(FONT_REGULAR, notes[i])) {  // No font for its letters here (Japanese without one): boxes.
+            printf("FIT: %s (%s): can't be measured without its font: %s\n", name, langName(), notes[i]);
+            continue;
+        }
+        printf("FIT: %s (%s): doesn't fit: %s\n", name, langName(), notes[i]);
+        g_problems++;
+    }
+}
+
+static void shotOf(const char *name, bool keep_notices)
+{
+    if (!keep_notices)
+        g_app.notices = (Notices){0};
+    else
+        g_now += 2 * NOTICE_SLIDE_NS;  // The newest has slid in.
+    fitTake((char (*)[FIT_TEXT_MAX])g_fit_scratch);
     draw();
     for (int i = 0; i < 100 && g_app.view == VIEW_CANVAS && g_app.canvas.tiles.missing > 0; i++)  // Until every tile is made.
         draw();
     checkTouch(name);
+    checkFit(name);
     writePpm(name);
+    if (getenv("KAICANVAS_TIMES")) {  // How long each scene takes, to find a slow one.
+        struct timespec t;
+        clock_gettime(CLOCK_MONOTONIC, &t);
+        fprintf(stderr, "%ld.%03ld %s\n",(long)t.tv_sec, t.tv_nsec / 1000000, name);
+    }
+}
+
+void shot(const char *name)
+{
+    shotOf(name, false);
+}
+
+void shotWithNotices(const char *name)
+{
+    shotOf(name, true);
 }
 
 // --- Buttons, sticks and fingers ---

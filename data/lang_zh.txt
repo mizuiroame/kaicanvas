@@ -1,0 +1,703 @@
+# KaiCanvas 简体中文。
+# 每行英文后面是其译文，每对之间空一行。
+# %d、%s 等占位符保持原样，顺序不变。详见 source/lang.h。
+language = 简体中文
+
+%d notebook
+%d 本笔记本
+
+%d notebooks
+%d 本笔记本
+
+%d page
+%d 页
+
+%d pages
+%d 页
+
+%d pictures saved in exports, the first one: %s
+已将 %d 张图片保存到 exports，第一张：%s
+
+%s (copy)
+%s（副本）
+
+%s installed: open KaiCanvas again
+%s 已安装：请重新打开 KaiCanvas
+
+%s is out
+%s 已发布
+
+%s is out, in Brewstore
+%s 已发布，在 Brewstore 中
+
+%s is out: A installs it
+%s 已发布：按 A 安装
+
+%s is out: A looks again
+%s 已发布：按 A 重新检查
+
+12-hour
+12小时制
+
+24-hour
+24小时制
+
+3, a day apart
+3 份，每份相隔一天
+
+[<>] Change  [A] Choose  [B] Back
+[<>] 更改  [A] 选择  [B] 返回
+
+[<>] Change  [A] Choose  [B] Close
+[<>] 更改  [A] 选择  [B] 关闭
+
+[A] Choose  [B] Back
+[A] 选择  [B] 返回
+
+[A] Choose  [B] Cancel
+[A] 选择  [B] 取消
+
+[A] Choose  [B] Cancel  [+] Exit
+[A] 选择  [B] 取消  [+] 退出
+
+[A] Choose  [B] Close
+[A] 选择  [B] 关闭
+
+[A] Choose  [B] Close  [+] Exit
+[A] 选择  [B] 关闭  [+] 退出
+
+[A] Open  [B] Close
+[A] 打开  [B] 关闭
+
+[A] Open  [X] Options  [Y] New  [-] Sort  [ZL][ZR] Tabs  [+] Menu
+[A] 打开  [X] 选项  [Y] 新建  [-] 排序  [ZL][ZR] 标签页  [+] 菜单
+
+[A] Open  [X] Options  [Y] New  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] 打开  [X] 选项  [Y] 新建  [ZL][ZR] 标签页  [B] 笔记本  [+] 菜单
+
+[A] Options  [-] Sort  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] 选项  [-] 排序  [ZL][ZR] 标签页  [B] 笔记本  [+] 菜单
+
+[B] Back
+[B] 返回
+
+[B] Back  [+] Menu
+[B] 返回  [+] 菜单
+
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] 绘制  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 粗细  [<>] 颜色  [-] 工具  [B] 返回  [+] 菜单
+
+A copy of it, with its pages.
+复制一份，连同所有页面。
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+按 A 立即查找，或安装已找到的版本（用 GitHub 的 SHA-256 校验）。
+
+A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
+在笔记库后面放一张你自己的图片：把 JPEG 或 PNG 文件放进 KaiCanvas 的 Backgrounds 文件夹。
+
+A4
+A4
+
+About
+关于
+
+Accent color
+强调色
+
+Add a page after this one
+在此页后添加一页
+
+Already on it.
+已在进行中。
+
+Amber
+琥珀色
+
+Any letters: the file's own name is a plain one.
+任何文字都可以：文件本身会用一个简单的名字。
+
+Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
+每天询问 GitHub 一次是否有更新的 KaiCanvas，并告诉你。
+
+Back
+返回
+
+Back among the notebooks.
+放回笔记本中。
+
+Back to the library
+返回媒体库
+
+Background
+背景
+
+Background blur
+背景模糊
+
+Backups
+备份
+
+Black
+黑色
+
+Blue
+蓝色
+
+Brown
+棕色
+
+By name
+按名称
+
+Can't be opened
+无法打开
+
+Cancel
+取消
+
+Clear this page
+清空此页
+
+Clear this page? It can be undone.
+清空此页？可以撤销。
+
+Clock
+时钟
+
+Close KaiCanvas and open it again to use the new version.
+关闭 KaiCanvas 后重新打开即可使用新版本。
+
+Color
+颜色
+
+Copy this folder to your PC now and then.
+请不时把这个文件夹复制到电脑上。
+
+Couldn't look: A tries again
+无法检查：按 A 重试
+
+Create
+创建
+
+Credits and licenses
+致谢和许可证
+
+Cursor speed
+光标速度
+
+Damaged
+已损坏
+
+Delete "%s" for good?
+永久删除“%s”？
+
+Delete for good
+永久删除
+
+Delete this page
+删除此页
+
+Delete this page and all it has? It can't be undone.
+删除此页及其所有内容？无法撤销。
+
+Display
+显示
+
+Dots
+点阵
+
+Downloading %s... %d%%
+正在下载 %s... %d%%
+
+Drawing
+绘图
+
+Draws
+绘制
+
+Duplicate
+创建副本
+
+Eraser
+橡皮擦
+
+Everything is saved now.
+现在已全部保存。
+
+Exit
+退出
+
+Exit KaiCanvas
+退出KaiCanvas
+
+Exit KaiCanvas?
+要退出KaiCanvas吗？
+
+File
+文件
+
+Fit the page to the screen
+使页面适合屏幕
+
+Folder
+文件夹
+
+From a newer KaiCanvas
+来自更新版本的 KaiCanvas
+
+GitHub couldn't be reached.
+无法连接到 GitHub。
+
+GitHub's answer about the latest version couldn't be used.
+无法使用 GitHub 关于最新版本的回复。
+
+Gray
+灰色
+
+Green
+绿色
+
+Grid
+方格
+
+Hand
+抓手
+
+Hand zone
+放手区域
+
+Help on the canvas
+画布下方的按键说明
+
+High
+高
+
+Highlighter
+荧光笔
+
+How far the pointer goes.
+指针移动的距离。
+
+How soft the picture behind is.
+后面图片的模糊程度。
+
+How strokes are made, and the hand and the sticks.
+笔迹的绘制方式、放手区域和摇杆。
+
+It can be put back from the Trash tab.
+可在回收站标签页中恢复。
+
+It can't be recovered.
+无法恢复。
+
+It couldn't be done.
+无法完成。
+
+Its title. The file's name doesn't change.
+笔记本的标题。文件名不会改变。
+
+Joy-Con mouse
+Joy-Con 鼠标
+
+KaiCanvas %s is installed: it runs from the next start.
+KaiCanvas %s 已安装：下次启动时生效。
+
+KaiCanvas %s is out, on its GitHub page.
+KaiCanvas %s 已发布，见其 GitHub 页面。
+
+KaiCanvas %s is out: Settings > About installs it.
+KaiCanvas %s 已发布：在“设置 > 关于”中安装。
+
+KaiCanvas %s is out: update it in Brewstore.
+KaiCanvas %s 已发布：请在 Brewstore 中更新。
+
+KaiCanvas is up to date.
+KaiCanvas 已是最新版本。
+
+KaiCanvas' language.
+KaiCanvas 的语言。
+
+KaiCanvas' version, updates, credits and licenses.
+KaiCanvas 的版本、更新、致谢与许可证。
+
+Language
+语言
+
+Language, colors, clock and background.
+语言、颜色、时钟和背景。
+
+Left
+左侧
+
+Letter
+Letter（美式信纸）
+
+Library
+笔记库
+
+Light blue
+浅蓝色
+
+Look for new versions
+查找新版本
+
+Looking...
+正在检查...
+
+Low
+低
+
+Made by
+制作者
+
+Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
+打开笔记本时在其旁边生成。如果笔记本损坏，可以恢复其中一份。
+
+Making the picture...
+正在生成图片...
+
+Making the pictures...
+正在生成图片...
+
+Medium
+中
+
+Mouse speed
+鼠标速度
+
+Move "%s" to the trash?
+将“%s”移到回收站？
+
+Move to the trash
+移到回收站
+
+Moves the page
+移动页面
+
+Moving the page is for drawing with the sticks.
+移动页面适合用摇杆绘图的人。
+
+New notebook
+新建笔记本
+
+New page size
+新笔记本的页面尺寸
+
+New paper
+新笔记本的纸张
+
+New version
+新版本
+
+New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
+新功能，几乎未经测试：在桌面上滑动的 Joy-Con 2 用 L 或 R 键绘制。
+
+Newest first
+最新的在前
+
+No backup could be restored. Nothing was changed.
+无法恢复任何备份。没有做任何更改。
+
+No notebooks yet.
+还没有笔记本。
+
+None
+无
+
+Not a notebook
+不是笔记本
+
+Not affiliated with Nintendo. Your notebooks never leave the console: the only thing sent is one question to GitHub, at most once a day, about the latest version, which About can turn off. Keep copies of your notebooks on a PC.
+与任天堂无关。你的笔记本从不离开主机：唯一发出的是向 GitHub 询问最新版本的请求，每天最多一次，可在“关于”中关闭。请在电脑上保存笔记本的副本。
+
+Not installed: A tries again
+未安装：按 A 重试
+
+Not saved
+未保存
+
+Notebook
+笔记本
+
+Notebook %d
+笔记本 %d
+
+Notebooks
+笔记本
+
+Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0, without warranty. Its source: github.com/mizuiroame/kaicanvas
+面向 Switch 2 自制软件的笔记与绘图应用，作者 Mizuiro。基于 GNU AGPL 3.0 的自由软件，不提供任何担保。源代码：github.com/mizuiroame/kaicanvas
+
+Off
+关
+
+On
+开
+
+One finger
+单指
+
+Only %d pictures could be saved in exports, the first one: %s
+只有 %d 张图片能保存到 exports，第一张：%s
+
+Open source (AGPL 3.0)  ·  by Mizuiro
+开源（AGPL 3.0）  ·  作者 Mizuiro
+
+Orange
+橙色
+
+Page
+页面
+
+Page size
+页面尺寸
+
+Pages
+页面
+
+Pages saved as pictures (PNG) with the + menu, on the canvas.
+在画布上用 + 菜单保存为图片（PNG）的页面。
+
+Paper
+纸张
+
+Pen
+钢笔
+
+Pictures
+图片
+
+Pink
+粉色
+
+Plain
+空白
+
+Purple
+紫色
+
+Put back
+恢复
+
+Recents
+最近
+
+Red
+红色
+
+Redo
+重做
+
+Rename
+重命名
+
+Restore the backup
+恢复备份
+
+Right
+右侧
+
+Ruled
+横线
+
+Save every page as a picture
+将每一页保存为图片
+
+Save it as a picture
+保存为图片
+
+Saved
+已保存
+
+Saved as a picture in exports: %s
+已保存为图片，位于 exports：%s
+
+Saving...
+正在保存...
+
+Screen (16:9)
+屏幕（16:9）
+
+Settings
+设置
+
+Smoothing
+平滑
+
+Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
+笔迹的平滑方式与 perfect-freehand 相同（Stephen Ruiz，MIT）。笔记本：SQLite（公有领域）。图片与文字：stb_image 和 stb_truetype（公有领域）。
+
+Strokes aren't being saved. It's tried again every few seconds.
+笔迹没有保存。每隔几秒会重试一次。
+
+Strokes follow the hand's tremble less.
+笔迹较少跟随手的抖动。
+
+Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
+文字：Noto Sans（SIL OFL 1.1）和主机的字体。图片用 zlib 保存。版本检查：curl 和 Jansson（MIT）。另有 libnx、libounce（ISC）和 Mesa（MIT）。
+
+That file isn't a KaiCanvas notebook.
+该文件不是 KaiCanvas 笔记本。
+
+That language's file can't be read.
+无法读取该语言的文件。
+
+That notebook is damaged. Its file is kept as it is.
+该笔记本已损坏。其文件保持原样。
+
+That notebook was made by a newer KaiCanvas.
+该笔记本由更新版本的 KaiCanvas 创建。
+
+That page has more than KaiCanvas can show.
+该页面的内容超出 KaiCanvas 能显示的范围。
+
+That picture can't be read.
+无法读取该图片。
+
+The backup is in its place. The damaged file is kept beside it.
+备份已放回原处。损坏的文件保留在旁边。
+
+The bottom of the screen doesn't draw, for resting the hand.
+屏幕底部不绘制，用来放手。
+
+The color of the chosen row and the buttons.
+所选行和按钮的颜色。
+
+The download didn't match GitHub's checksum: nothing was changed.
+下载内容与 GitHub 的校验和不符：未做任何更改。
+
+The GPU refused what the ink needs: pages won't show their strokes.
+GPU 拒绝了墨迹所需的功能：页面将不显示笔迹。
+
+The Joy-Con mouse couldn't start: it stays off.
+Joy-Con 鼠标无法启动：保持关闭。
+
+The last strokes aren't saved yet. Make room on the SD card: it's tried again.
+最后的笔迹尚未保存。请在 SD 卡上腾出空间：会再次尝试。
+
+The last strokes aren't saved, and would be lost. Exit KaiCanvas?
+最后的笔迹尚未保存，将会丢失。退出 KaiCanvas？
+
+The left stick's cursor.
+左摇杆的光标。
+
+The line of buttons under it: without it the page has more room.
+下方的按键说明：去掉后页面空间更大。
+
+The network can't be used.
+无法使用网络。
+
+The new version couldn't be downloaded.
+无法下载新版本。
+
+The new version couldn't be written to the card: nothing was changed.
+无法将新版本写入SD卡：未做任何更改。
+
+The notebook isn't there any more, or it can't be opened.
+该笔记本已不存在，或无法打开。
+
+The notebook's title
+笔记本的标题
+
+The pages of new notebooks.
+新笔记本的页面。
+
+The paper of new notebooks. Each page can have another.
+新笔记本的纸张。每一页可以不同。
+
+The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
+笔的粗细取决于速度：屏幕感觉不到按压的力度。
+
+The picture couldn't be written to the SD card.
+无法将图片写入 SD 卡。
+
+The SD card couldn't be read or written.
+无法读取或写入 SD 卡。
+
+The SD card is full.
+SD 卡已满。
+
+The SD card is full: strokes aren't being saved. Make room and they will be.
+SD 卡已满：笔迹没有保存。腾出空间后就会保存。
+
+The settings couldn't be saved.
+无法保存设置。
+
+The side of the canvas it's on.
+它位于画布的哪一侧。
+
+The time at the top right.
+右上角的时间。
+
+The trash is empty.
+回收站是空的。
+
+There isn't enough memory.
+内存不足。
+
+There isn't enough memory: the page is read again.
+内存不足：将重新读取页面。
+
+There's nothing to redo on this page.
+此页没有可重做的操作。
+
+There's nothing to undo on this page.
+此页没有可撤销的操作。
+
+Thinner when fast
+快速时变细
+
+This is %s: A looks now
+当前为 %s：按 A 立即检查
+
+This is the last page, and it's empty.
+这是最后一页，而且是空的。
+
+This notebook has all the pages it can have.
+此笔记本的页数已达上限。
+
+This notebook is damaged. Restore its last backup? The damaged file is kept.
+此笔记本已损坏。恢复其最后一份备份？损坏的文件会保留。
+
+This page is full: go on in another.
+此页已满：请在另一页继续。
+
+This page's paper
+此页的纸张
+
+Title
+标题
+
+Tool
+工具
+
+Toolbar
+工具栏
+
+Tools and page
+工具与页面
+
+Trash
+回收站
+
+Undo
+撤销
+
+Up to date
+已是最新
+
+Update it in Brewstore.
+请在 Brewstore 中更新。
+
+Where notebooks are, and how new ones begin.
+笔记本的位置，以及新笔记本的初始设置。
+
+Who made KaiCanvas, and its licenses.
+KaiCanvas 的作者及其许可证。
+
+Width
+粗细
+
+Yellow
+黄色

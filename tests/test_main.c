@@ -19,6 +19,9 @@ static const struct {
     {"measure", testMeasure},
     {"mouse", testMouse},
     {"pacing", testPacing},
+    {"update", testUpdate},
+    {"export", testExport},
+    {"compat", testCompat},
 };
 
 static bool wanted(int argc, char **argv, const char *name)

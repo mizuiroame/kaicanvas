@@ -1,0 +1,703 @@
+# KaiCanvas 한국어.
+# 영어 줄 다음에 번역 줄이 오고, 쌍 사이에는 빈 줄이 하나 있습니다.
+# %d, %s 등은 그대로, 같은 순서로 둡니다. source/lang.h 참고.
+language = 한국어
+
+%d notebook
+노트 %d권
+
+%d notebooks
+노트 %d권
+
+%d page
+%d페이지
+
+%d pages
+%d페이지
+
+%d pictures saved in exports, the first one: %s
+이미지 %d장을 exports에 저장했어요. 첫 이미지: %s
+
+%s (copy)
+%s (사본)
+
+%s installed: open KaiCanvas again
+%s 설치됨: KaiCanvas를 다시 여세요
+
+%s is out
+%s 출시됨
+
+%s is out, in Brewstore
+%s 출시됨, Brewstore에서
+
+%s is out: A installs it
+%s 출시됨: A로 설치
+
+%s is out: A looks again
+%s 출시됨: A로 다시 확인
+
+12-hour
+12시간제
+
+24-hour
+24시간제
+
+3, a day apart
+3개, 하루 간격
+
+[<>] Change  [A] Choose  [B] Back
+[<>] 변경  [A] 선택  [B] 뒤로
+
+[<>] Change  [A] Choose  [B] Close
+[<>] 바꾸기  [A] 선택  [B] 닫기
+
+[A] Choose  [B] Back
+[A] 선택  [B] 뒤로
+
+[A] Choose  [B] Cancel
+[A] 선택  [B] 취소
+
+[A] Choose  [B] Cancel  [+] Exit
+[A] 선택  [B] 취소  [+] 종료
+
+[A] Choose  [B] Close
+[A] 선택  [B] 닫기
+
+[A] Choose  [B] Close  [+] Exit
+[A] 선택  [B] 닫기  [+] 종료
+
+[A] Open  [B] Close
+[A] 열기  [B] 닫기
+
+[A] Open  [X] Options  [Y] New  [-] Sort  [ZL][ZR] Tabs  [+] Menu
+[A] 열기  [X] 옵션  [Y] 새로 만들기  [-] 정렬  [ZL][ZR] 탭  [+] 메뉴
+
+[A] Open  [X] Options  [Y] New  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] 열기  [X] 옵션  [Y] 새로 만들기  [ZL][ZR] 탭  [B] 노트  [+] 메뉴
+
+[A] Options  [-] Sort  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] 옵션  [-] 정렬  [ZL][ZR] 탭  [B] 노트  [+] 메뉴
+
+[B] Back
+[B] 뒤로
+
+[B] Back  [+] Menu
+[B] 뒤로  [+] 메뉴
+
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] 그리기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 굵기  [<>] 색상  [-] 도구  [B] 뒤로  [+] 메뉴
+
+A copy of it, with its pages.
+페이지까지 함께 복사해요.
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+A를 누르면 지금 찾거나, 찾은 버전을 설치해요 (GitHub의 SHA-256으로 확인).
+
+A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
+라이브러리 뒤에 내 사진을: KaiCanvas의 Backgrounds 폴더에 JPEG나 PNG 파일을 넣으세요.
+
+A4
+A4
+
+About
+정보
+
+Accent color
+강조 색상
+
+Add a page after this one
+이 페이지 뒤에 페이지 추가
+
+Already on it.
+이미 진행 중입니다.
+
+Amber
+호박색
+
+Any letters: the file's own name is a plain one.
+어떤 글자든 괜찮아요. 파일 이름은 따로 간단하게 붙어요.
+
+Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
+하루에 한 번 GitHub에 새 KaiCanvas가 있는지 묻고 알려 줘요.
+
+Back
+뒤로
+
+Back among the notebooks.
+노트 목록으로 되돌려요.
+
+Back to the library
+라이브러리로 돌아가기
+
+Background
+배경
+
+Background blur
+배경 흐림
+
+Backups
+백업
+
+Black
+검은색
+
+Blue
+파란색
+
+Brown
+갈색
+
+By name
+이름순
+
+Can't be opened
+열 수 없음
+
+Cancel
+취소
+
+Clear this page
+이 페이지 지우기
+
+Clear this page? It can be undone.
+이 페이지를 지울까요? 실행 취소할 수 있어요.
+
+Clock
+시계
+
+Close KaiCanvas and open it again to use the new version.
+새 버전을 쓰려면 KaiCanvas를 닫고 다시 여세요.
+
+Color
+색상
+
+Copy this folder to your PC now and then.
+가끔 이 폴더를 PC에 복사해 두세요.
+
+Couldn't look: A tries again
+확인하지 못했습니다: A로 다시 시도
+
+Create
+만들기
+
+Credits and licenses
+크레딧과 라이선스
+
+Cursor speed
+커서 속도
+
+Damaged
+손상됨
+
+Delete "%s" for good?
+"%s"을(를) 완전히 삭제할까요?
+
+Delete for good
+완전히 삭제
+
+Delete this page
+이 페이지 삭제
+
+Delete this page and all it has? It can't be undone.
+이 페이지와 그 안의 모든 것을 삭제할까요? 되돌릴 수 없어요.
+
+Display
+표시
+
+Dots
+점
+
+Downloading %s... %d%%
+%s 내려받는 중... %d%%
+
+Drawing
+그리기
+
+Draws
+그리기
+
+Duplicate
+복제
+
+Eraser
+지우개
+
+Everything is saved now.
+이제 모두 저장됐어요.
+
+Exit
+종료
+
+Exit KaiCanvas
+KaiCanvas 종료
+
+Exit KaiCanvas?
+KaiCanvas를 종료하시겠습니까?
+
+File
+파일
+
+Fit the page to the screen
+페이지를 화면에 맞추기
+
+Folder
+폴더
+
+From a newer KaiCanvas
+더 새로운 KaiCanvas에서 만듦
+
+GitHub couldn't be reached.
+GitHub에 연결할 수 없었습니다.
+
+GitHub's answer about the latest version couldn't be used.
+최신 버전에 대한 GitHub의 응답을 쓸 수 없었습니다.
+
+Gray
+회색
+
+Green
+초록색
+
+Grid
+모눈
+
+Hand
+손
+
+Hand zone
+손 놓는 자리
+
+Help on the canvas
+캔버스 아래 도움말
+
+High
+높음
+
+Highlighter
+형광펜
+
+How far the pointer goes.
+포인터가 움직이는 거리예요.
+
+How soft the picture behind is.
+뒤 사진이 얼마나 흐린지예요.
+
+How strokes are made, and the hand and the sticks.
+선을 그리는 방식, 손 놓는 자리와 스틱.
+
+It can be put back from the Trash tab.
+휴지통 탭에서 되돌릴 수 있어요.
+
+It can't be recovered.
+복구할 수 없어요.
+
+It couldn't be done.
+할 수 없었어요.
+
+Its title. The file's name doesn't change.
+노트 제목이에요. 파일 이름은 바뀌지 않아요.
+
+Joy-Con mouse
+Joy-Con 마우스
+
+KaiCanvas %s is installed: it runs from the next start.
+KaiCanvas %s 설치됨: 다음 실행부터 쓰입니다.
+
+KaiCanvas %s is out, on its GitHub page.
+KaiCanvas %s 출시됨, GitHub 페이지에서.
+
+KaiCanvas %s is out: Settings > About installs it.
+KaiCanvas %s 출시됨: 설정 > 정보에서 설치합니다.
+
+KaiCanvas %s is out: update it in Brewstore.
+KaiCanvas %s 출시됨: Brewstore에서 업데이트하세요.
+
+KaiCanvas is up to date.
+KaiCanvas는 최신입니다.
+
+KaiCanvas' language.
+KaiCanvas의 언어예요.
+
+KaiCanvas' version, updates, credits and licenses.
+KaiCanvas 버전, 업데이트, 크레딧과 라이선스.
+
+Language
+언어
+
+Language, colors, clock and background.
+언어, 색상, 시계, 배경.
+
+Left
+왼쪽
+
+Letter
+레터
+
+Library
+라이브러리
+
+Light blue
+하늘색
+
+Look for new versions
+새 버전 찾기
+
+Looking...
+확인 중...
+
+Low
+낮음
+
+Made by
+제작
+
+Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
+노트를 열 때 그 옆에 만들어요. 노트가 손상되면 하나를 복원할 수 있어요.
+
+Making the picture...
+이미지를 만드는 중...
+
+Making the pictures...
+이미지를 만드는 중...
+
+Medium
+보통
+
+Mouse speed
+마우스 속도
+
+Move "%s" to the trash?
+"%s"을(를) 휴지통으로 옮길까요?
+
+Move to the trash
+휴지통으로 이동
+
+Moves the page
+페이지 이동
+
+Moving the page is for drawing with the sticks.
+페이지 이동은 스틱으로 그릴 때 쓰는 설정이에요.
+
+New notebook
+새 노트
+
+New page size
+새 노트의 크기
+
+New paper
+새 노트의 용지
+
+New version
+새 버전
+
+New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
+새 기능이라 거의 시험하지 않았어요: 탁자 위에서 미끄러지는 Joy-Con 2가 L 또는 R 버튼으로 그려요.
+
+Newest first
+최신순
+
+No backup could be restored. Nothing was changed.
+어떤 백업도 복원할 수 없었어요. 바뀐 것은 없어요.
+
+No notebooks yet.
+아직 노트가 없어요.
+
+None
+없음
+
+Not a notebook
+노트가 아님
+
+Not affiliated with Nintendo. Your notebooks never leave the console: the only thing sent is one question to GitHub, at most once a day, about the latest version, which About can turn off. Keep copies of your notebooks on a PC.
+Nintendo와 관련이 없어요. 노트는 본체 밖으로 나가지 않아요. 보내는 것은 최신 버전에 대해 GitHub에 묻는 질문 하나뿐이고, 많아야 하루 한 번이에요 (정보에서 끌 수 있어요). 노트의 사본을 PC에 보관하세요.
+
+Not installed: A tries again
+설치하지 못했습니다: A로 다시 시도
+
+Not saved
+저장 안 됨
+
+Notebook
+노트
+
+Notebook %d
+노트 %d
+
+Notebooks
+노트
+
+Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0, without warranty. Its source: github.com/mizuiroame/kaicanvas
+Switch 2 홈브루용 메모와 그림 앱, 제작 Mizuiro. GNU AGPL 3.0의 자유 소프트웨어이며 보증은 없어요. 소스: github.com/mizuiroame/kaicanvas
+
+Off
+끔
+
+On
+켬
+
+One finger
+손가락 하나
+
+Only %d pictures could be saved in exports, the first one: %s
+exports에 저장한 이미지는 %d장뿐이에요. 첫 이미지: %s
+
+Open source (AGPL 3.0)  ·  by Mizuiro
+오픈 소스 (AGPL 3.0)  ·  제작 Mizuiro
+
+Orange
+주황색
+
+Page
+페이지
+
+Page size
+페이지 크기
+
+Pages
+페이지
+
+Pages saved as pictures (PNG) with the + menu, on the canvas.
+캔버스의 + 메뉴로 이미지(PNG)로 저장한 페이지예요.
+
+Paper
+용지
+
+Pen
+펜
+
+Pictures
+이미지
+
+Pink
+분홍색
+
+Plain
+무지
+
+Purple
+보라색
+
+Put back
+되돌리기
+
+Recents
+최근
+
+Red
+빨간색
+
+Redo
+다시 실행
+
+Rename
+이름 바꾸기
+
+Restore the backup
+백업 복원
+
+Right
+오른쪽
+
+Ruled
+줄
+
+Save every page as a picture
+모든 페이지를 이미지로 저장
+
+Save it as a picture
+이미지로 저장
+
+Saved
+저장됨
+
+Saved as a picture in exports: %s
+이미지로 exports에 저장했어요: %s
+
+Saving...
+저장 중...
+
+Screen (16:9)
+화면 (16:9)
+
+Settings
+설정
+
+Smoothing
+손떨림 보정
+
+Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
+선은 perfect-freehand(Stephen Ruiz, MIT)와 같은 방식으로 다듬어요. 노트: SQLite(퍼블릭 도메인). 이미지와 글자: stb_image, stb_truetype(퍼블릭 도메인).
+
+Strokes aren't being saved. It's tried again every few seconds.
+선이 저장되지 않고 있어요. 몇 초마다 다시 시도해요.
+
+Strokes follow the hand's tremble less.
+선이 손 떨림을 덜 따라가요.
+
+Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
+글자: Noto Sans(SIL OFL 1.1)와 본체 글꼴. 이미지 저장: zlib. 버전 확인: curl과 Jansson(MIT). 그 밖에 libnx, libounce(ISC), Mesa(MIT).
+
+That file isn't a KaiCanvas notebook.
+그 파일은 KaiCanvas 노트가 아니에요.
+
+That language's file can't be read.
+그 언어의 파일을 읽을 수 없어요.
+
+That notebook is damaged. Its file is kept as it is.
+그 노트는 손상됐어요. 파일은 그대로 둬요.
+
+That notebook was made by a newer KaiCanvas.
+그 노트는 더 새로운 KaiCanvas에서 만들어졌어요.
+
+That page has more than KaiCanvas can show.
+그 페이지에는 KaiCanvas가 보여 줄 수 있는 것보다 많은 내용이 있어요.
+
+That picture can't be read.
+그 사진을 읽을 수 없어요.
+
+The backup is in its place. The damaged file is kept beside it.
+백업을 제자리에 돌려놨어요. 손상된 파일은 옆에 남겨 뒀어요.
+
+The bottom of the screen doesn't draw, for resting the hand.
+화면 아래쪽은 그리지 않아서 손을 올려 둘 수 있어요.
+
+The color of the chosen row and the buttons.
+선택한 줄과 버튼의 색상이에요.
+
+The download didn't match GitHub's checksum: nothing was changed.
+내려받은 파일이 GitHub의 체크섬과 맞지 않습니다: 아무것도 바꾸지 않았습니다.
+
+The GPU refused what the ink needs: pages won't show their strokes.
+잉크에 필요한 기능을 GPU가 거부했어요: 페이지에 선이 보이지 않아요.
+
+The Joy-Con mouse couldn't start: it stays off.
+Joy-Con 마우스를 시작할 수 없었어요: 꺼진 채로 둬요.
+
+The last strokes aren't saved yet. Make room on the SD card: it's tried again.
+마지막 선이 아직 저장되지 않았어요. SD 카드에 공간을 만들어 주세요: 다시 시도해요.
+
+The last strokes aren't saved, and would be lost. Exit KaiCanvas?
+마지막 선이 저장되지 않아 사라져요. KaiCanvas를 종료할까요?
+
+The left stick's cursor.
+왼쪽 스틱의 커서예요.
+
+The line of buttons under it: without it the page has more room.
+아래의 버튼 줄이에요. 없으면 페이지가 더 넓어져요.
+
+The network can't be used.
+네트워크를 사용할 수 없습니다.
+
+The new version couldn't be downloaded.
+새 버전을 내려받을 수 없었습니다.
+
+The new version couldn't be written to the card: nothing was changed.
+새 버전을 SD 카드에 쓸 수 없었습니다: 아무것도 바꾸지 않았습니다.
+
+The notebook isn't there any more, or it can't be opened.
+그 노트가 더 이상 없거나 열 수 없어요.
+
+The notebook's title
+노트 제목
+
+The pages of new notebooks.
+새 노트의 페이지예요.
+
+The paper of new notebooks. Each page can have another.
+새 노트의 용지예요. 페이지마다 다르게 할 수 있어요.
+
+The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
+펜 굵기는 속도로 정해져요: 화면은 누르는 힘을 느끼지 못해요.
+
+The picture couldn't be written to the SD card.
+이미지를 SD 카드에 쓸 수 없었어요.
+
+The SD card couldn't be read or written.
+SD 카드를 읽거나 쓸 수 없었어요.
+
+The SD card is full.
+SD 카드가 가득 찼어요.
+
+The SD card is full: strokes aren't being saved. Make room and they will be.
+SD 카드가 가득 찼어요: 선이 저장되지 않고 있어요. 공간을 만들면 저장돼요.
+
+The settings couldn't be saved.
+설정을 저장할 수 없었어요.
+
+The side of the canvas it's on.
+캔버스의 어느 쪽에 둘지예요.
+
+The time at the top right.
+오른쪽 위의 시각이에요.
+
+The trash is empty.
+휴지통이 비었어요.
+
+There isn't enough memory.
+메모리가 부족해요.
+
+There isn't enough memory: the page is read again.
+메모리가 부족해요: 페이지를 다시 읽어요.
+
+There's nothing to redo on this page.
+이 페이지에서 다시 실행할 것이 없어요.
+
+There's nothing to undo on this page.
+이 페이지에서 실행 취소할 것이 없어요.
+
+Thinner when fast
+빠르면 가늘게
+
+This is %s: A looks now
+현재 %s: A로 지금 확인
+
+This is the last page, and it's empty.
+마지막 페이지이고, 비어 있어요.
+
+This notebook has all the pages it can have.
+이 노트는 가질 수 있는 페이지를 모두 가졌어요.
+
+This notebook is damaged. Restore its last backup? The damaged file is kept.
+이 노트는 손상됐어요. 마지막 백업을 복원할까요? 손상된 파일은 남겨 둬요.
+
+This page is full: go on in another.
+이 페이지는 가득 찼어요: 다른 페이지에서 계속하세요.
+
+This page's paper
+이 페이지의 용지
+
+Title
+제목
+
+Tool
+도구
+
+Toolbar
+도구 막대
+
+Tools and page
+도구와 페이지
+
+Trash
+휴지통
+
+Undo
+실행 취소
+
+Up to date
+최신
+
+Update it in Brewstore.
+Brewstore에서 업데이트하세요.
+
+Where notebooks are, and how new ones begin.
+노트가 있는 곳과 새 노트의 시작 방식.
+
+Who made KaiCanvas, and its licenses.
+KaiCanvas를 만든 사람과 라이선스.
+
+Width
+굵기
+
+Yellow
+노란색

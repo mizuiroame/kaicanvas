@@ -5,6 +5,7 @@
 // checked by button and by touch. Problems make it fail.
 //   run from tests/preview/build: ./preview <out folder>
 #include <math.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,11 +14,16 @@
 
 #include "buttons.h"
 #include "font.h"
+#include "lang.h"
 #include "languages.h"
 #include "previewkit.h"
 #include "theme.h"
+#include "update_host.h"
 
 extern int g_sim_inits, g_sim_exits;
+
+// KAICANVAS_LANG names a language ("de"): every screen is drawn in it, to see what doesn't fit.
+static const char *g_lang;
 extern uint32_t g_sim_sides;
 
 // --- Scenes ---
@@ -222,6 +228,34 @@ static void mouseScenes(void)
     expect(g_sim_inits == 1 && g_sim_exits == 1, "started once, ended once");
 }
 
+// The row of item in the + menu's page shown, -1 if it isn't there.
+static int menuRowOf(MenuItem item)
+{
+    MenuItem rows[MENU_COUNT];
+    int n = appMenuRows(&g_app, rows);
+    for (int i = 0; i < n; i++)
+        if (rows[i] == item)
+            return i;
+    return -1;
+}
+
+// An item of a group of the + menu, chosen by touch or by buttons.
+static void menuPick(MenuItem group, MenuItem item, bool by_touch)
+{
+    press(HidNpadButton_Plus);
+    MenuItem pages[2] = {group, item};
+    for (int k = 0; k < 2; k++) {
+        int row = menuRowOf(pages[k]);
+        expect(row >= 0, "the item is in the menu");
+        if (by_touch) {
+            tap(HIT_MENU_ITEM, row);
+        } else {
+            g_app.menu_cursor = row;
+            press(HidNpadButton_A);
+        }
+    }
+}
+
 static void pagesScenes(void)
 {
     press(HidNpadButton_R);
@@ -259,27 +293,66 @@ static void pagesScenes(void)
     tap(HIT_ROW_STEP, 1 * 2);
     tap(HIT_ROW_STEP, 2 * 2 + 1);
     tap(HIT_ROW_STEP, 2 * 2);
-    tap(HIT_ROW, 5);
+    press(HidNpadButton_Minus);
+    expect(g_app.panel == PANEL_NONE, "- closes the tools");
+    menuPick(MENU_GROUP_PAGE, MENU_CLEAR_PAGE, true);
     expect(g_app.panel == PANEL_CONFIRM, "clearing asks");
     shot("17-confirm-clear");
     press(HidNpadButton_A);
     expect(g_app.panel == PANEL_NONE && shownNow() > 0, "Cancel is the one chosen");
     int before = shownNow();
-    press(HidNpadButton_Minus);
-    tap(HIT_ROW, 5);
+    menuPick(MENU_GROUP_PAGE, MENU_CLEAR_PAGE, false);
     tap(HIT_CONFIRM_ITEM, 0);
     expect(shownNow() == 0, "cleared");
     press(HidNpadButton_Y);
     expect(shownNow() == before, "and undone in one step");
     tap(HIT_PAGE, 1);
     settle();
-    press(HidNpadButton_Minus);
-    tap(HIT_ROW, 6);
+    menuPick(MENU_GROUP_PAGE, MENU_DELETE_PAGE, true);
     tap(HIT_CONFIRM_ITEM, 0);
     settle();
     expect(g_app.canvas.info.page_count == 2, "a page deleted");
     tap(HIT_PAGE, -1);
     settle();
+}
+
+// Frames go by until the newest notice is format (English, shown with T()) with its values. False after 10 seconds.
+static bool noticeSays(const char *format, ...)
+{
+    char want[NOTICE_TEXT_MAX];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(want, sizeof(want), T(format), args);
+    va_end(args);
+    for (int i = 0; i < 2000; i++) {
+        if (g_app.notices.count && !strcmp(g_app.notices.items[0].text, want))
+            return true;
+        struct timespec t = {0, 5000000};
+        nanosleep(&t, NULL);
+        g_now += FRAME_NS;
+        appUpdate(&g_app, g_now);
+    }
+    return false;
+}
+
+static bool exists(const char *path)
+{
+    struct stat st;
+    return stat(path, &st) == 0;
+}
+
+// A page, and then every page, saved as pictures from the + menu.
+static void exportScenes(void)
+{
+    menuPick(MENU_GROUP_PAGE, MENU_EXPORT_PAGE, true);
+    expect(g_app.panel == PANEL_NONE, "the menu closes");
+    expect(noticeSays("Saved as a picture in exports: %s", "Fisica_ ondas p1.png"), "a page saved");
+    expect(exists("home/exports/Fisica_ ondas p1.png"), "its file, with a plain name");
+    shotWithNotices("24-exported");
+    menuPick(MENU_GROUP_NOTEBOOK, MENU_EXPORT_NOTEBOOK, false);
+    expect(noticeSays("%d pictures saved in exports, the first one: %s", 2, "Fisica_ ondas p1 (2).png"), "every page saved");
+    expect(exists("home/exports/Fisica_ ondas p1 (2).png") && exists("home/exports/Fisica_ ondas p2.png"),
+           "next to the first, none replaced");
 }
 
 static void menuScenes(void)
@@ -310,6 +383,7 @@ static void menuScenes(void)
     expect(g_app.panel == PANEL_MENU, "the three lines open the menu");
     press(HidNpadButton_B);
     expect(g_app.panel == PANEL_NONE, "B closes it");
+    exportScenes();
 }
 
 static void settingsPage(int row, const char *name, bool by_touch)
@@ -339,6 +413,43 @@ static void settingsPage(int row, const char *name, bool by_touch)
     }
 }
 
+// About: its credits, and what the update check says, by touch and by buttons.
+static void aboutScenes(void)
+{
+    g_app.settings_cursor = 3;
+    press(HidNpadButton_A);
+    expect(g_app.settings_page == SET_ABOUT, "About");
+    tap(HIT_ROW, 0);
+    expect(g_app.settings_page == SET_CREDITS, "its credits");
+    shot("38-settings-credits");
+    press(HidNpadButton_B);
+    expect(g_app.settings_page == SET_ABOUT && g_app.settings_cursor == 0, "B back to About");
+    tap(HIT_ROW, 0);
+    tap(HIT_PANEL_BACK, -2);
+    expect(g_app.settings_page == SET_ABOUT, "and its Back pill");
+    tap(HIT_ROW, 2);
+    int checks, installs;
+    updateHostAsked(&checks, &installs);
+    expect(checks == 1 && installs == 0, "New version looks now");
+    updateHostSet(UPDATE_FOUND, UPDATE_PLACE_LOOSE, "v0.2.0", "", 0);
+    appUpdate(&g_app, g_now);
+    expect(noticeSays("KaiCanvas %s is out: Settings > About installs it.", "0.2.0"), "a new version is said");
+    shotWithNotices("39-about-update-found");
+    g_app.settings_cursor = 2;
+    press(HidNpadButton_A);
+    updateHostAsked(&checks, &installs);
+    expect(installs == 1, "A installs it");
+    updateHostSet(UPDATE_DOWNLOADING, UPDATE_PLACE_LOOSE, "v0.2.0", "", 0.37f);
+    shot("3a-about-update-downloading");
+    updateHostSet(UPDATE_INSTALLED, UPDATE_PLACE_LOOSE, "v0.2.0", "", 1);
+    appUpdate(&g_app, g_now);
+    expect(noticeSays("KaiCanvas %s is installed: it runs from the next start.", "0.2.0"), "and says when it's in place");
+    shotWithNotices("3b-about-update-installed");
+    updateFetchInit("sdmc:/switch/kaicanvas/KaiCanvas.nro");
+    tap(HIT_PANEL_BACK, -2);
+    expect(g_app.settings_page == SET_MAIN && g_app.settings_cursor == 3, "back to Settings");
+}
+
 static void settingsScenes(void)
 {
     static const char *const NAMES[4] = {"31-settings-library", "32-settings-drawing", "33-settings-display",
@@ -361,14 +472,17 @@ static void settingsScenes(void)
             tap(HIT_PANEL_BACK, -2);
         expect(g_app.settings_page == SET_MAIN && g_app.settings_cursor == page, "back to the row it was opened from");
     }
+    aboutScenes();
     tap(HIT_ROW, 2);
     tap(HIT_ROW, 0);
     expect(g_app.panel == PANEL_PICK, "the language's list");
     shot("35-pick-language");
-    tap(HIT_PICK, 1);
-    expect(!strcmp(g_app.prefs.language, "es") && g_app.panel == PANEL_SETTINGS, "Spanish");
+    const char *chosen = g_lang ? g_lang : "es";  // Spanish, or the language this run is drawn in.
+    tap(HIT_PICK, languageIndex(chosen));
+    expect(!strcmp(g_app.prefs.language, chosen) && g_app.panel == PANEL_SETTINGS, "the language chosen");
     shot("36-settings-display-es");
-    tap(HIT_ROW, 2);
+    tap(HIT_ROW, 3);
+    expect(g_app.panel == PANEL_PICK && g_app.pick == PICK_BACKGROUND, "the backgrounds' list");
     shot("37-pick-background");
     press(HidNpadButton_B);
     press(HidNpadButton_B);
@@ -471,8 +585,10 @@ static void libraryActions(void)
     expect(g_app.panel == PANEL_OPTIONS, "the three dots open them too");
     tap(HIT_ROW, 1);
     settle();
-    expect(cellOf("Ideas sueltas (copia)") >= 0, "duplicated");
-    g_app.cursor = cellOf("Ideas sueltas (copia)");
+    char copy[96];
+    snprintf(copy, sizeof(copy), T("%s (copy)"), "Ideas sueltas");  // In the language in use.
+    expect(cellOf(copy) >= 0, "duplicated");
+    g_app.cursor = cellOf(copy);
     press(HidNpadButton_Plus);
     tap(HIT_MENU_ITEM, 1);
     expect(g_app.menu_page == MENU_GROUP_NOTEBOOK, "its group in the + menu");
@@ -481,7 +597,7 @@ static void libraryActions(void)
     shot("54-confirm-trash-es");
     tap(HIT_CONFIRM_ITEM, 0);
     settle();
-    expect(cellOf("Ideas sueltas (copia)") < 0, "trashed");
+    expect(cellOf(copy) < 0, "trashed");
     press(HidNpadButton_ZR);
     settle();
     expect(g_app.tab == TAB_RECENTS && g_app.shown_count == RECENTS_MAX, "ZR: Recents, the last ten");
@@ -499,8 +615,8 @@ static void libraryActions(void)
     shot("58-trash-empty-es");
     press(HidNpadButton_B);
     settle();
-    expect(g_app.tab == TAB_NOTEBOOKS && cellOf("Ideas sueltas (copia)") >= 0, "B: the notebooks, with it");
-    g_app.cursor = cellOf("Ideas sueltas (copia)");
+    expect(g_app.tab == TAB_NOTEBOOKS && cellOf(copy) >= 0, "B: the notebooks, with it");
+    g_app.cursor = cellOf(copy);
     press(HidNpadButton_X);
     g_app.rows_cursor = 2;
     press(HidNpadButton_A);
@@ -621,6 +737,12 @@ int main(int argc, char **argv)
     if (!fontInit() || !appInit(&g_app, "home"))
         return 1;
     g_app.sys = (SysInfo){.has_time = true, .hour = 9, .minute = 41, .has_battery = true, .battery_percent = 64};
+    updateFetchInit("sdmc:/switch/kaicanvas/KaiCanvas.nro");  // As main.c, without a look at the start.
+    g_lang = getenv("KAICANVAS_LANG");
+    if (g_lang) {
+        snprintf(g_app.prefs.language, sizeof(g_app.prefs.language), "%s", g_lang);
+        expect(languageUse(g_lang), "the language to draw in");
+    }
     if (getenv("KAICANVAS_DEMO"))
         demoScenes();
     else

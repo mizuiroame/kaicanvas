@@ -6,6 +6,7 @@
 // strokes are kept and tried again until they're saved.
 #pragma once
 
+#include "export.h"
 #include "library.h"
 #include "page.h"
 
@@ -21,6 +22,7 @@ typedef enum {
     SAVER_RESTORED,  // A damaged notebook's backup is in its place.
     SAVER_FAILING,   // Saving failed, and it'll be tried again: error.
     SAVER_SAVED,     // Saved again after failing.
+    SAVER_EXPORTED,  // Pages saved as pictures: count of them, the first's file name; error if not all could be.
 } SaverResultKind;
 
 typedef struct {
@@ -32,6 +34,8 @@ typedef struct {
     LibraryList list;
     bool trash;
     bool has_backup;
+    int count;                    // SAVER_EXPORTED.
+    char file[EXPORT_NAME_MAX];   // SAVER_EXPORTED: the first picture's name, in exports/.
 } SaverResult;
 
 typedef enum { SAVER_ALL_SAVED, SAVER_SAVING, SAVER_ERROR } SaverState;
@@ -61,6 +65,8 @@ void saverRestore(const char *name);
 void saverOpen(const char *name, int64_t now);
 void saverLoadPage(int64_t page);
 void saverClose(void);
+// The open notebook's page saved as a picture (exports/), after the changes before it; page 0: every page.
+void saverExport(int64_t page);
 
 // Changes, as page.h's, to the open notebook. False only if there's no memory for them.
 bool saverAdd(int64_t page, const InkItem *item, int64_t op, int64_t now);

@@ -28,6 +28,7 @@ typedef enum {
     JOB_DUPLICATE,
     JOB_RENAME,
     JOB_RESTORE,
+    JOB_EXPORT,
 } JobKind;
 
 typedef struct Job {

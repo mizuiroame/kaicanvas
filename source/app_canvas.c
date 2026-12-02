@@ -254,6 +254,15 @@ void canvasRename(App *app)
     saverSetTitle(title, appNow());
 }
 
+void canvasExport(App *app, bool every_page)
+{
+    Canvas *c = &app->canvas;
+    if (!canvasReady(app) || c->page_index < 0 || c->page_index >= c->info.page_count)
+        return;
+    saverExport(every_page ? 0 : c->info.pages[c->page_index].id);
+    appNotice(app, NOTICE_INFO, every_page ? T("Making the pictures...") : T("Making the picture..."));
+}
+
 // --- Undo ---
 
 void canvasUndo(App *app)

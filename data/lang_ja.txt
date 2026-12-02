@@ -1,0 +1,703 @@
+# KaiCanvas 日本語版。
+# 英語の行の次の行がその訳で、組ごとに空行を入れます。
+# %d、%s などはそのまま、同じ順番で残します。source/lang.h を参照。
+language = 日本語
+
+%d notebook
+ノート %d 冊
+
+%d notebooks
+ノート %d 冊
+
+%d page
+%d ページ
+
+%d pages
+%d ページ
+
+%d pictures saved in exports, the first one: %s
+%d 枚の画像を exports に保存しました。最初の画像: %s
+
+%s (copy)
+%s (コピー)
+
+%s installed: open KaiCanvas again
+%s をインストールしました：KaiCanvasを開き直してください
+
+%s is out
+%s が出ました
+
+%s is out, in Brewstore
+%s が出ました（Brewstore）
+
+%s is out: A installs it
+%s が出ました：Aでインストール
+
+%s is out: A looks again
+%s が出ました：Aでもう一度確認
+
+12-hour
+12時間制
+
+24-hour
+24時間制
+
+3, a day apart
+3 つ、1 日ずつ
+
+[<>] Change  [A] Choose  [B] Back
+[<>] 変更  [A] 選択  [B] 戻る
+
+[<>] Change  [A] Choose  [B] Close
+[<>] 変更  [A] 選ぶ  [B] 閉じる
+
+[A] Choose  [B] Back
+[A] 選ぶ  [B] 戻る
+
+[A] Choose  [B] Cancel
+[A] 選ぶ  [B] キャンセル
+
+[A] Choose  [B] Cancel  [+] Exit
+[A] 選択  [B] キャンセル  [+] 終了
+
+[A] Choose  [B] Close
+[A] 選ぶ  [B] 閉じる
+
+[A] Choose  [B] Close  [+] Exit
+[A] 選択  [B] 閉じる  [+] 終了
+
+[A] Open  [B] Close
+[A] 開く  [B] 閉じる
+
+[A] Open  [X] Options  [Y] New  [-] Sort  [ZL][ZR] Tabs  [+] Menu
+[A] 開く  [X] オプション  [Y] 新規  [-] 並べ替え  [ZL][ZR] タブ  [+] メニュー
+
+[A] Open  [X] Options  [Y] New  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] 開く  [X] オプション  [Y] 新規  [ZL][ZR] タブ  [B] ノート  [+] メニュー
+
+[A] Options  [-] Sort  [ZL][ZR] Tabs  [B] Notebooks  [+] Menu
+[A] オプション  [-] 並べ替え  [ZL][ZR] タブ  [B] ノート  [+] メニュー
+
+[B] Back
+[B] 戻る
+
+[B] Back  [+] Menu
+[B] 戻る  [+] メニュー
+
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
+[ZR] 描く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] 太さ  [<>] 色  [-] ツール  [B] 戻る  [+] メニュー
+
+A copy of it, with its pages.
+ページごとコピーします。
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+A で今すぐ探すか、見つかったものをインストールします (GitHub の SHA-256 で確認)。
+
+A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
+ライブラリーの後ろに好きな画像を: KaiCanvas の Backgrounds フォルダに JPEG か PNG ファイルを入れてください。
+
+A4
+A4
+
+About
+このアプリについて
+
+Accent color
+アクセントカラー
+
+Add a page after this one
+このページの後ろにページを追加
+
+Already on it.
+すでに実行中です。
+
+Amber
+アンバー
+
+Any letters: the file's own name is a plain one.
+どんな文字でも使えます。ファイル名は別の簡単な名前になります。
+
+Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
+1 日 1 回、新しい KaiCanvas があるか GitHub に確認し、お知らせします。
+
+Back
+戻る
+
+Back among the notebooks.
+ノートの一覧に戻します。
+
+Back to the library
+ライブラリーに戻る
+
+Background
+背景
+
+Background blur
+背景のぼかし
+
+Backups
+バックアップ
+
+Black
+ブラック
+
+Blue
+ブルー
+
+Brown
+ブラウン
+
+By name
+名前順
+
+Can't be opened
+開けません
+
+Cancel
+キャンセル
+
+Clear this page
+このページを消去
+
+Clear this page? It can be undone.
+このページを消去しますか？元に戻せます。
+
+Clock
+時計
+
+Close KaiCanvas and open it again to use the new version.
+新しいバージョンを使うには、KaiCanvasを閉じてもう一度開いてください。
+
+Color
+色
+
+Copy this folder to your PC now and then.
+ときどきこのフォルダを PC にコピーしてください。
+
+Couldn't look: A tries again
+確認できませんでした：Aで再試行
+
+Create
+作成
+
+Credits and licenses
+クレジットとライセンス
+
+Cursor speed
+カーソルの速さ
+
+Damaged
+破損
+
+Delete "%s" for good?
+「%s」を完全に削除しますか？
+
+Delete for good
+完全に削除
+
+Delete this page
+このページを削除
+
+Delete this page and all it has? It can't be undone.
+このページと中身をすべて削除しますか？元に戻せません。
+
+Display
+画面
+
+Dots
+ドット
+
+Downloading %s... %d%%
+%s をダウンロード中... %d%%
+
+Drawing
+描画
+
+Draws
+描く
+
+Duplicate
+複製
+
+Eraser
+消しゴム
+
+Everything is saved now.
+すべて保存しました。
+
+Exit
+終了
+
+Exit KaiCanvas
+KaiCanvasを終了
+
+Exit KaiCanvas?
+KaiCanvasを終了しますか？
+
+File
+ファイル
+
+Fit the page to the screen
+ページを画面に合わせる
+
+Folder
+フォルダ
+
+From a newer KaiCanvas
+新しい KaiCanvas で作成
+
+GitHub couldn't be reached.
+GitHubに接続できませんでした。
+
+GitHub's answer about the latest version couldn't be used.
+最新バージョンについてのGitHubの応答を使えませんでした。
+
+Gray
+グレー
+
+Green
+グリーン
+
+Grid
+方眼
+
+Hand
+ハンド
+
+Hand zone
+手を置く場所
+
+Help on the canvas
+キャンバスの操作ガイド
+
+High
+高
+
+Highlighter
+蛍光ペン
+
+How far the pointer goes.
+ポインターが動く距離です。
+
+How soft the picture behind is.
+後ろの画像のぼかし具合です。
+
+How strokes are made, and the hand and the sticks.
+線の描き方、手を置く場所、スティック。
+
+It can be put back from the Trash tab.
+ゴミ箱タブから元に戻せます。
+
+It can't be recovered.
+元に戻せません。
+
+It couldn't be done.
+できませんでした。
+
+Its title. The file's name doesn't change.
+タイトルです。ファイル名は変わりません。
+
+Joy-Con mouse
+Joy-Con マウス
+
+KaiCanvas %s is installed: it runs from the next start.
+KaiCanvas %s をインストールしました：次回の起動から使われます。
+
+KaiCanvas %s is out, on its GitHub page.
+KaiCanvas %s が出ました（GitHubのページ）。
+
+KaiCanvas %s is out: Settings > About installs it.
+KaiCanvas %s が出ました：設定 > このアプリについて でインストールできます。
+
+KaiCanvas %s is out: update it in Brewstore.
+KaiCanvas %s が出ました：Brewstoreでアップデートしてください。
+
+KaiCanvas is up to date.
+KaiCanvasは最新です。
+
+KaiCanvas' language.
+KaiCanvas の言語です。
+
+KaiCanvas' version, updates, credits and licenses.
+KaiCanvas のバージョン、アップデート、クレジットとライセンス。
+
+Language
+言語
+
+Language, colors, clock and background.
+言語、色、時計、背景。
+
+Left
+左
+
+Letter
+レター
+
+Library
+ライブラリー
+
+Light blue
+ライトブルー
+
+Look for new versions
+新しいバージョンを探す
+
+Looking...
+確認中...
+
+Low
+低
+
+Made by
+制作
+
+Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
+ノートを開いたときに、その隣に作ります。壊れたときは、どれかを復元できます。
+
+Making the picture...
+画像を作成中...
+
+Making the pictures...
+画像を作成中...
+
+Medium
+中
+
+Mouse speed
+マウスの速さ
+
+Move "%s" to the trash?
+「%s」をゴミ箱に移動しますか？
+
+Move to the trash
+ゴミ箱に移動
+
+Moves the page
+ページを動かす
+
+Moving the page is for drawing with the sticks.
+ページを動かす設定は、スティックで描く人向けです。
+
+New notebook
+新しいノート
+
+New page size
+新しいノートのサイズ
+
+New paper
+新しいノートの用紙
+
+New version
+新しいバージョン
+
+New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
+新機能で、ほとんど試していません: テーブルの上で滑らせた Joy-Con 2 が L か R ボタンで描きます。
+
+Newest first
+新しい順
+
+No backup could be restored. Nothing was changed.
+バックアップを復元できませんでした。何も変更していません。
+
+No notebooks yet.
+まだノートがありません。
+
+None
+なし
+
+Not a notebook
+ノートではありません
+
+Not affiliated with Nintendo. Your notebooks never leave the console: the only thing sent is one question to GitHub, at most once a day, about the latest version, which About can turn off. Keep copies of your notebooks on a PC.
+Nintendo とは関係ありません。ノートが本体から出ることはありません。送るのは、最新バージョンについての GitHub への問い合わせだけで、多くて 1 日 1 回です (「このアプリについて」でオフにできます)。ノートのコピーを PC に保存してください。
+
+Not installed: A tries again
+インストールできませんでした：Aで再試行
+
+Not saved
+未保存
+
+Notebook
+ノート
+
+Notebook %d
+ノート %d
+
+Notebooks
+ノート
+
+Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU AGPL 3.0, without warranty. Its source: github.com/mizuiroame/kaicanvas
+Switch 2 homebrew 用のノートとお絵かき。作者は Mizuiro。GNU AGPL 3.0 のフリーソフトウェアで、無保証です。ソース: github.com/mizuiroame/kaicanvas
+
+Off
+オフ
+
+On
+オン
+
+One finger
+指 1 本
+
+Only %d pictures could be saved in exports, the first one: %s
+exports に保存できた画像は %d 枚だけです。最初の画像: %s
+
+Open source (AGPL 3.0)  ·  by Mizuiro
+オープンソース (AGPL 3.0)  ·  作者 Mizuiro
+
+Orange
+オレンジ
+
+Page
+ページ
+
+Page size
+ページサイズ
+
+Pages
+ページ
+
+Pages saved as pictures (PNG) with the + menu, on the canvas.
+キャンバスで + メニューから画像 (PNG) として保存したページです。
+
+Paper
+用紙
+
+Pen
+ペン
+
+Pictures
+画像
+
+Pink
+ピンク
+
+Plain
+無地
+
+Purple
+パープル
+
+Put back
+ゴミ箱から戻す
+
+Recents
+最近
+
+Red
+レッド
+
+Redo
+やり直す
+
+Rename
+名前を変更
+
+Restore the backup
+バックアップを復元
+
+Right
+右
+
+Ruled
+罫線
+
+Save every page as a picture
+すべてのページを画像で保存
+
+Save it as a picture
+画像として保存
+
+Saved
+保存済み
+
+Saved as a picture in exports: %s
+画像として exports に保存しました: %s
+
+Saving...
+保存中...
+
+Screen (16:9)
+画面 (16:9)
+
+Settings
+設定
+
+Smoothing
+手ぶれ補正
+
+Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
+線は perfect-freehand (Stephen Ruiz、MIT) と同じ方法でなめらかにしています。ノート: SQLite (パブリックドメイン)。画像と文字: stb_image、stb_truetype (パブリックドメイン)。
+
+Strokes aren't being saved. It's tried again every few seconds.
+線が保存されていません。数秒ごとに再試行します。
+
+Strokes follow the hand's tremble less.
+線が手のふるえを拾いにくくなります。
+
+Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
+文字: Noto Sans (SIL OFL 1.1) と本体のフォント。画像の保存に zlib。バージョン確認に curl と Jansson (MIT)。ほかに libnx、libounce (ISC)、Mesa (MIT)。
+
+That file isn't a KaiCanvas notebook.
+そのファイルは KaiCanvas のノートではありません。
+
+That language's file can't be read.
+その言語のファイルを読み込めません。
+
+That notebook is damaged. Its file is kept as it is.
+そのノートは壊れています。ファイルはそのまま残します。
+
+That notebook was made by a newer KaiCanvas.
+そのノートは新しい KaiCanvas で作られています。
+
+That page has more than KaiCanvas can show.
+そのページには KaiCanvas で表示できる量を超える内容があります。
+
+That picture can't be read.
+その画像を読み込めません。
+
+The backup is in its place. The damaged file is kept beside it.
+バックアップを元の場所に戻しました。壊れたファイルは隣に残してあります。
+
+The bottom of the screen doesn't draw, for resting the hand.
+画面の下の部分は描かないので、手を置けます。
+
+The color of the chosen row and the buttons.
+選んだ行とボタンの色です。
+
+The download didn't match GitHub's checksum: nothing was changed.
+ダウンロードがGitHubのチェックサムと一致しませんでした：何も変更していません。
+
+The GPU refused what the ink needs: pages won't show their strokes.
+インクに必要な機能を GPU が拒否しました: ページに線が表示されません。
+
+The Joy-Con mouse couldn't start: it stays off.
+Joy-Con マウスを開始できませんでした: オフのままです。
+
+The last strokes aren't saved yet. Make room on the SD card: it's tried again.
+最後の線がまだ保存されていません。SD カードの空きを作ってください: 再試行します。
+
+The last strokes aren't saved, and would be lost. Exit KaiCanvas?
+最後の線が保存されておらず、失われます。KaiCanvas を終了しますか？
+
+The left stick's cursor.
+左スティックのカーソルです。
+
+The line of buttons under it: without it the page has more room.
+下のボタン表示です。なしにするとページが広くなります。
+
+The network can't be used.
+ネットワークを使用できません。
+
+The new version couldn't be downloaded.
+新しいバージョンをダウンロードできませんでした。
+
+The new version couldn't be written to the card: nothing was changed.
+新しいバージョンをSDカードに書き込めませんでした：何も変更していません。
+
+The notebook isn't there any more, or it can't be opened.
+そのノートはもうないか、開けません。
+
+The notebook's title
+ノートのタイトル
+
+The pages of new notebooks.
+新しいノートのページです。
+
+The paper of new notebooks. Each page can have another.
+新しいノートの用紙です。ページごとに変えられます。
+
+The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
+ペンの太さは速さで決まります: 画面は押す強さを感じません。
+
+The picture couldn't be written to the SD card.
+画像を SD カードに書き込めませんでした。
+
+The SD card couldn't be read or written.
+SD カードを読み書きできませんでした。
+
+The SD card is full.
+SD カードがいっぱいです。
+
+The SD card is full: strokes aren't being saved. Make room and they will be.
+SD カードがいっぱいです: 線が保存されていません。空きを作れば保存されます。
+
+The settings couldn't be saved.
+設定を保存できませんでした。
+
+The side of the canvas it's on.
+キャンバスのどちら側に置くかです。
+
+The time at the top right.
+右上の時刻です。
+
+The trash is empty.
+ゴミ箱は空です。
+
+There isn't enough memory.
+メモリーが足りません。
+
+There isn't enough memory: the page is read again.
+メモリーが足りません: ページを読み込み直します。
+
+There's nothing to redo on this page.
+このページにやり直す操作はありません。
+
+There's nothing to undo on this page.
+このページに元に戻す操作はありません。
+
+Thinner when fast
+速いと細く
+
+This is %s: A looks now
+現在は %s：Aで今すぐ確認
+
+This is the last page, and it's empty.
+最後のページで、空です。
+
+This notebook has all the pages it can have.
+このノートのページ数は上限です。
+
+This notebook is damaged. Restore its last backup? The damaged file is kept.
+このノートは壊れています。最後のバックアップを復元しますか？壊れたファイルは残します。
+
+This page is full: go on in another.
+このページはいっぱいです: 別のページに続けてください。
+
+This page's paper
+このページの用紙
+
+Title
+タイトル
+
+Tool
+ツール
+
+Toolbar
+ツールバー
+
+Tools and page
+ツールとページ
+
+Trash
+ゴミ箱
+
+Undo
+元に戻す
+
+Up to date
+最新です
+
+Update it in Brewstore.
+Brewstoreでアップデートしてください。
+
+Where notebooks are, and how new ones begin.
+ノートの場所と、新しいノートの始まり方。
+
+Who made KaiCanvas, and its licenses.
+KaiCanvas の作者とライセンス。
+
+Width
+太さ
+
+Yellow
+イエロー

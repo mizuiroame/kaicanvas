@@ -10,7 +10,7 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -37,8 +37,9 @@ jobs:
       - name: Compare the GPU's ink with the CPU's
         run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src" -w /src/tests kaicanvas-host make gl
 
-      - name: Draw the screens and check every touch target
+      # In every language; without a CJK font the Japanese, Korean and Chinese screens can't be measured.
+      - name: Draw the screens and check every touch target, and that every text fits
         run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src" -w /src/tests/preview kaicanvas-host make
 
-      - name: Check the translation
-        run: python3 tools/lang_check.py data/lang_es.txt
+      - name: Check the translations
+        run: for f in data/lang_*.txt; do python3 tools/lang_check.py "$f" || exit 1; done

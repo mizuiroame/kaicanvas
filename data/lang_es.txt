@@ -14,8 +14,26 @@ language = Español (Latinoamérica)
 %d pages
 %d páginas
 
+%d pictures saved in exports, the first one: %s
+%d imágenes guardadas en exports, la primera: %s
+
 %s (copy)
 %s (copia)
+
+%s installed: open KaiCanvas again
+%s instalada: abre KaiCanvas de nuevo
+
+%s is out
+Salió la %s
+
+%s is out, in Brewstore
+Salió la %s, en Brewstore
+
+%s is out: A installs it
+Salió la %s: A la instala
+
+%s is out: A looks again
+Salió la %s: A vuelve a buscar
 
 12-hour
 12 horas
@@ -27,13 +45,13 @@ language = Español (Latinoamérica)
 3, uno por día
 
 [<>] Change  [A] Choose  [B] Back
-[<>] Cambiar  [A] Elegir  [B] Volver
+[<>] Cambiar  [A] Elegir  [B] Atrás
 
 [<>] Change  [A] Choose  [B] Close
 [<>] Cambiar  [A] Elegir  [B] Cerrar
 
 [A] Choose  [B] Back
-[A] Elegir  [B] Volver
+[A] Elegir  [B] Atrás
 
 [A] Choose  [B] Cancel
 [A] Elegir  [B] Cancelar
@@ -60,16 +78,19 @@ language = Español (Latinoamérica)
 [A] Opciones  [-] Ordenar  [ZL][ZR] Pestañas  [B] Cuadernos  [+] Menú
 
 [B] Back
-[B] Volver
+[B] Atrás
 
 [B] Back  [+] Menu
-[B] Volver  [+] Menú
+[B] Atrás  [+] Menú
 
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Trazar  [Y] Deshacer  [X] Rehacer  [L][R] Páginas  [^v] Grosor  [<>] Color  [-] Panel  [B] Volver  [+] Menú
+[ZR] Trazar  [Y] Deshacer  [X] Rehacer  [L][R] Páginas  [^v] Grosor  [<>] Color  [-] Panel  [B] Atrás  [+] Menú
 
 A copy of it, with its pages.
 Una copia, con sus páginas.
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+A busca ahora, o instala la encontrada (comprobada con el SHA-256 de GitHub).
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 Una imagen tuya detrás de la biblioteca: pon archivos JPEG o PNG en la carpeta Backgrounds de KaiCanvas.
@@ -86,14 +107,20 @@ Color de acento
 Add a page after this one
 Agregar una página después de esta
 
+Already on it.
+Ya está en eso.
+
 Amber
 Ámbar
 
 Any letters: the file's own name is a plain one.
 Con cualquier letra: el nombre del archivo es otro, simple.
 
+Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
+Pregunta a GitHub una vez al día si hay un KaiCanvas más nuevo, y te avisa.
+
 Back
-Volver
+Atrás
 
 Back among the notebooks.
 De vuelta con los cuadernos.
@@ -137,14 +164,23 @@ Clear this page? It can be undone.
 Clock
 Reloj
 
+Close KaiCanvas and open it again to use the new version.
+Cierra KaiCanvas y ábrelo de nuevo para usar la versión nueva.
+
 Color
 Color
 
 Copy this folder to your PC now and then.
 Copia esta carpeta a tu PC de vez en cuando.
 
+Couldn't look: A tries again
+No se pudo buscar: A lo intenta de nuevo
+
 Create
 Crear
+
+Credits and licenses
+Créditos y licencias
 
 Cursor speed
 Velocidad del cursor
@@ -169,6 +205,9 @@ Pantalla
 
 Dots
 Puntos
+
+Downloading %s... %d%%
+Descargando la %s... %d%%
 
 Drawing
 Dibujo
@@ -206,6 +245,12 @@ Carpeta
 From a newer KaiCanvas
 De un KaiCanvas más nuevo
 
+GitHub couldn't be reached.
+No se pudo conectar con GitHub.
+
+GitHub's answer about the latest version couldn't be used.
+No se pudo usar la respuesta de GitHub sobre la última versión.
+
 Gray
 Gris
 
@@ -230,6 +275,9 @@ Alto
 Highlighter
 Resaltador
 
+How far the pointer goes.
+Cuánto avanza el puntero.
+
 How soft the picture behind is.
 Qué tan suave se ve la imagen de atrás.
 
@@ -248,11 +296,29 @@ No se pudo hacer.
 Its title. The file's name doesn't change.
 Su título. El nombre del archivo no cambia.
 
+Joy-Con mouse
+Joy-Con como mouse
+
+KaiCanvas %s is installed: it runs from the next start.
+KaiCanvas %s está instalada: se usa desde el próximo inicio.
+
+KaiCanvas %s is out, on its GitHub page.
+Salió KaiCanvas %s, en su página de GitHub.
+
+KaiCanvas %s is out: Settings > About installs it.
+Salió KaiCanvas %s: Configuración > Acerca de lo instala.
+
+KaiCanvas %s is out: update it in Brewstore.
+Salió KaiCanvas %s: actualízalo en Brewstore.
+
+KaiCanvas is up to date.
+KaiCanvas está al día.
+
 KaiCanvas' language.
 El idioma de KaiCanvas.
 
-KaiCanvas' version, credits and licenses.
-La versión de KaiCanvas, créditos y licencias.
+KaiCanvas' version, updates, credits and licenses.
+La versión de KaiCanvas, actualizaciones, créditos y licencias.
 
 Language
 Idioma
@@ -272,6 +338,9 @@ Biblioteca
 Light blue
 Celeste
 
+Look for new versions
+Buscar versiones nuevas
+
 Looking...
 Buscando...
 
@@ -284,8 +353,17 @@ Hecho por
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 Se hacen al abrir un cuaderno, a su lado. Si alguna vez se daña, se puede restaurar uno.
 
+Making the picture...
+Haciendo la imagen...
+
+Making the pictures...
+Haciendo las imágenes...
+
 Medium
 Medio
+
+Mouse speed
+Velocidad del mouse
 
 Move "%s" to the trash?
 ¿Mover "%s" a la papelera?
@@ -308,6 +386,12 @@ Página de los nuevos
 New paper
 Papel de los nuevos
 
+New version
+Versión nueva
+
+New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
+Nuevo y poco probado: un Joy-Con 2 sobre la mesa dibuja con su botón L o R.
+
 Newest first
 Más nuevos primero
 
@@ -323,8 +407,11 @@ Ninguno
 Not a notebook
 No es un cuaderno
 
-Not affiliated with Nintendo. The screen can't tell a stylus from a finger nor feel pressure, so no hand rejection is perfect. Keep copies of your notebooks on a PC.
-No está afiliada a Nintendo. La pantalla no distingue un lápiz de un dedo ni siente la presión, así que ningún rechazo de la mano es perfecto. Guarda copias de tus cuadernos en una PC.
+Not affiliated with Nintendo. Your notebooks never leave the console: the only thing sent is one question to GitHub, at most once a day, about the latest version, which About can turn off. Keep copies of your notebooks on a PC.
+Sin relación con Nintendo. Tus cuadernos nunca salen de la consola: lo único que se envía es una pregunta a GitHub, como mucho una vez al día, sobre la última versión, que se puede apagar en Acerca de. Guarda copias de tus cuadernos en una PC.
+
+Not installed: A tries again
+No se instaló: A lo intenta de nuevo
 
 Not saved
 Sin guardar
@@ -342,13 +429,16 @@ Notes and drawing for Switch 2 homebrew, by Mizuiro. Free software under the GNU
 Notas y dibujo para homebrew de Switch 2, por Mizuiro. Software libre bajo la GNU AGPL 3.0, sin garantía. Su código: github.com/mizuiroame/kaicanvas
 
 Off
-Apagado
+No
 
 On
-Encendido
+Sí
 
 One finger
 Un dedo
+
+Only %d pictures could be saved in exports, the first one: %s
+Solo se pudieron guardar %d imágenes en exports, la primera: %s
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Código abierto (AGPL 3.0)  ·  por Mizuiro
@@ -365,11 +455,17 @@ Tamaño de página
 Pages
 Páginas
 
+Pages saved as pictures (PNG) with the + menu, on the canvas.
+Las páginas guardadas como imagen (PNG) con el menú +, en el lienzo.
+
 Paper
 Papel
 
 Pen
 Bolígrafo
+
+Pictures
+Imágenes
 
 Pink
 Rosa
@@ -404,8 +500,17 @@ Derecha
 Ruled
 Rayado
 
+Save every page as a picture
+Guardar cada página como imagen
+
+Save it as a picture
+Guardarla como imagen
+
 Saved
 Guardado
+
+Saved as a picture in exports: %s
+Guardada como imagen en exports: %s
 
 Saving...
 Guardando...
@@ -414,7 +519,7 @@ Screen (16:9)
 Pantalla (16:9)
 
 Settings
-Ajustes
+Configuración
 
 Smoothing
 Suavizado
@@ -428,8 +533,8 @@ Los trazos no se están guardando. Se intenta otra vez cada pocos segundos.
 Strokes follow the hand's tremble less.
 Los trazos siguen menos el temblor de la mano.
 
-Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Also libnx, libounce (ISC) and Mesa (MIT).
-Texto: Noto Sans (SIL OFL 1.1) y las fuentes de la consola. También libnx, libounce (ISC) y Mesa (MIT).
+Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT).
+Texto: Noto Sans (SIL OFL 1.1) y las fuentes de la consola. Imágenes guardadas con zlib. La búsqueda de versiones: curl y Jansson (MIT). Además libnx, libounce (ISC) y Mesa (MIT).
 
 That file isn't a KaiCanvas notebook.
 Ese archivo no es un cuaderno de KaiCanvas.
@@ -458,8 +563,14 @@ La parte de abajo no dibuja, para apoyar la mano.
 The color of the chosen row and the buttons.
 El color de la fila elegida y los botones.
 
+The download didn't match GitHub's checksum: nothing was changed.
+La descarga no coincidió con la suma de verificación de GitHub: no se cambió nada.
+
 The GPU refused what the ink needs: pages won't show their strokes.
 La GPU rechazó lo que necesita la tinta: las páginas no mostrarán sus trazos.
+
+The Joy-Con mouse couldn't start: it stays off.
+El Joy-Con como mouse no pudo iniciar: queda apagado.
 
 The last strokes aren't saved yet. Make room on the SD card: it's tried again.
 Los últimos trazos todavía no se guardan. Haz espacio en la microSD: se intenta otra vez.
@@ -472,6 +583,15 @@ El cursor del stick izquierdo.
 
 The line of buttons under it: without it the page has more room.
 La línea de botones de abajo: sin ella la página tiene más espacio.
+
+The network can't be used.
+No se puede usar la red.
+
+The new version couldn't be downloaded.
+No se pudo descargar la versión nueva.
+
+The new version couldn't be written to the card: nothing was changed.
+No se pudo escribir la versión nueva en la tarjeta: no se cambió nada.
 
 The notebook isn't there any more, or it can't be opened.
 El cuaderno ya no está, o no se puede abrir.
@@ -487,6 +607,9 @@ El papel de los cuadernos nuevos. Cada página puede tener otro.
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 El grosor sale de la velocidad: la pantalla no siente cuánto se aprieta.
+
+The picture couldn't be written to the SD card.
+No se pudo escribir la imagen en la microSD.
 
 The SD card couldn't be read or written.
 No se pudo leer o escribir la microSD.
@@ -524,6 +647,9 @@ No hay nada que deshacer en esta página.
 Thinner when fast
 Más fino si es rápido
 
+This is %s: A looks now
+Esta es la %s: A busca ahora
+
 This is the last page, and it's empty.
 Esta es la última página y está vacía.
 
@@ -557,26 +683,20 @@ Papelera
 Undo
 Deshacer
 
+Up to date
+Al día
+
+Update it in Brewstore.
+Actualízalo en Brewstore.
+
 Where notebooks are, and how new ones begin.
 Dónde están los cuadernos y cómo empiezan los nuevos.
+
+Who made KaiCanvas, and its licenses.
+Quién hizo KaiCanvas, y sus licencias.
 
 Width
 Grosor
 
 Yellow
 Amarillo
-
-Joy-Con mouse
-Joy-Con como mouse
-
-New, hardly tried: a Joy-Con 2 sliding on the table draws with its L or R button.
-Nuevo y poco probado: un Joy-Con 2 sobre la mesa dibuja con su botón L o R.
-
-Mouse speed
-Velocidad del mouse
-
-How far the pointer goes.
-Cuánto avanza el puntero.
-
-The Joy-Con mouse couldn't start: it stays off.
-El Joy-Con como mouse no pudo iniciar: queda apagado.

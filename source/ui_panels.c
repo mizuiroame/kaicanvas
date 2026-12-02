@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "fitcheck.h"
 #include "font.h"
 #include "gfx.h"
 #include "lang.h"
@@ -29,9 +30,11 @@ static int drawAboutText(int x, int y, int w, bool draw)
           "warranty. Its source: github.com/mizuiroame/kaicanvas"),
         T("Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). "
           "Pictures and letters: stb_image and stb_truetype (public domain)."),
-        T("Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Also libnx, libounce (ISC) and Mesa (MIT)."),
-        T("Not affiliated with Nintendo. The screen can't tell a stylus from a finger nor feel pressure, so no hand "
-          "rejection is perfect. Keep copies of your notebooks on a PC."),
+        T("Text: Noto Sans (SIL OFL 1.1) and the console's fonts. Pictures saved with zlib. The update check: curl "
+          "and Jansson (MIT). Also libnx, libounce (ISC) and Mesa (MIT)."),
+        T("Not affiliated with Nintendo. Your notebooks never leave the console: the only thing sent is one question "
+          "to GitHub, at most once a day, about the latest version, which About can turn off. Keep copies of your "
+          "notebooks on a PC."),
     };
     for (size_t p = 0; p < sizeof(paragraphs) / sizeof(paragraphs[0]); p++) {
         char lines[6][160];
@@ -76,6 +79,8 @@ static void drawRow(const PanelRow *r, int i, bool on, int x, int y, int w)
     int right = x + w - 34;
     const char *shown = r->value_is_name ? T(r->value) : r->value;
     int room = right - 60 - (x + 32 + label_w), vw = fontTextWidth(FONT_BOLD, 20, shown);
+    if (vw > room && r->kind == ROW_STEP)
+        fitNote(shown);  // Cut at its side, without an ellipsis.
     vw = vw > room ? room : vw;
     if (r->kind == ROW_STEP) {
         drawStep(i, shown, vw, x, ry, w);
@@ -123,7 +128,7 @@ void uiDrawRowsPanel(App *app)
     uiDim();
     PanelRow rows[PANEL_ROWS_MAX];
     int n = appPanelRows(app, rows), cursor = *appPanelCursor(app);
-    bool about = app->panel == PANEL_SETTINGS && app->settings_page == SET_ABOUT;
+    bool about = app->panel == PANEL_SETTINGS && app->settings_page == SET_CREDITS;
     bool main_page = app->panel == PANEL_SETTINGS && app->settings_page == SET_MAIN;
     bool has_help = app->panel == PANEL_SETTINGS || app->panel == PANEL_OPTIONS || app->panel == PANEL_NEW;
     int w = PANEL_W, h = ROWS_TOP + n * ROW_H + (has_help ? 76 : 24) + (main_page ? 30 : 0);

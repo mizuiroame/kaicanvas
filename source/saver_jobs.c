@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // What the saver's jobs do. The jobs are made on the app's thread; everything
 // that touches g_store or the folder runs on the saver's.
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "applog.h"
 #include "inkcpu.h"
@@ -213,6 +215,45 @@ static void loadPage(const Job *j)
     saverGive(r);
 }
 
+// --- Pictures ---
+
+// One page of the open notebook, as the picture of number (1 on): its file name into r.
+static StoreError exportOne(const NotebookInfo *info, int index, const char *folder, SaverResult *r)
+{
+    Page page;
+    char path[LIBRARY_PATH_MAX + EXPORT_NAME_MAX];
+    if (!storeLoadPage(g_store, info->pages[index].id, &page))
+        return storeLastError(g_store);
+    bool ok = exportName(folder, info->title, g_name, index + 1, path, sizeof(path)) && exportPage(&page, path);
+    pageFree(&page);
+    if (!ok)
+        return STORE_IO;
+    if (r->count++ == 0)
+        snprintf(r->file, sizeof(r->file), "%s", strrchr(path, '/') + 1);
+    return STORE_OK;
+}
+
+static void exportPages(const Job *j)
+{
+    ResultNode *r = newResult(SAVER_EXPORTED, STORE_MISSING, g_name);
+    if (!r)
+        return;
+    NotebookInfo info;
+    char folder[LIBRARY_PATH_MAX];
+    if (g_store && storeLoadInfo(g_store, &info)) {
+        r->result.error = STORE_OK;
+        if (!exportFolder(g_folder, folder, sizeof(folder)) || !(mkdir(folder, 0777) == 0 || errno == EEXIST))
+            r->result.error = STORE_IO;
+        for (int i = 0; i < info.page_count && r->result.error == STORE_OK; i++)
+            if (!j->page || info.pages[i].id == j->page)
+                r->result.error = exportOne(&info, i, folder, &r->result);
+        if (r->result.error == STORE_OK && r->result.count == 0)
+            r->result.error = STORE_MISSING;  // No such page.
+        notebookInfoFree(&info);
+    }
+    saverGive(r);
+}
+
 // --- The library ---
 
 static void scan(const Job *j)
@@ -285,6 +326,9 @@ void jobRun(const Job *j)
         break;
     case JOB_SCAN:
         scan(j);
+        break;
+    case JOB_EXPORT:
+        exportPages(j);
         break;
     case JOB_RESTORE:
         closeStore();
@@ -389,6 +433,11 @@ void saverOpen(const char *name, int64_t now)
 void saverLoadPage(int64_t page)
 {
     saverPush(newJob(JOB_LOAD_PAGE, page, 0, 0));
+}
+
+void saverExport(int64_t page)
+{
+    saverPush(newJob(JOB_EXPORT, page, 0, 0));
 }
 
 void saverClose(void)
