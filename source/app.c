@@ -195,6 +195,19 @@ void appUpdate(App *app, uint64_t now_ns)
 
 // --- Buttons ---
 
+// The right stick as the d-pad, off the canvas (there it moves the page).
+static uint64_t rightStickAsDpad(uint64_t pressed)
+{
+    static const uint64_t MAP[4][2] = {{HidNpadButton_StickRUp, HidNpadButton_Up},
+                                       {HidNpadButton_StickRDown, HidNpadButton_Down},
+                                       {HidNpadButton_StickRLeft, HidNpadButton_Left},
+                                       {HidNpadButton_StickRRight, HidNpadButton_Right}};
+    for (int i = 0; i < 4; i++)
+        if (pressed & MAP[i][0])
+            pressed = (pressed & ~MAP[i][0]) | MAP[i][1];
+    return pressed;
+}
+
 void appHandlePad(App *app, const PadInput *input, uint64_t now_ns)
 {
     const PadInput without_mouse = mousePad(*input, app->mouse.on ? mouseSides() : 0), *pad = &without_mouse;
@@ -202,6 +215,8 @@ void appHandlePad(App *app, const PadInput *input, uint64_t now_ns)
     uint64_t pressed = pad->pressed;
     if (pressed & ~BUTTONS_STICKS)
         kineticStop(&app->kinetic);
+    if (app->panel != PANEL_NONE || app->view != VIEW_CANVAS)
+        pressed = rightStickAsDpad(pressed);
     switch (app->panel) {
     case PANEL_MENU:
         appMenuButtons(app, pressed);

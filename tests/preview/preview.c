@@ -280,6 +280,10 @@ static void pagesScenes(void)
     g_app.rows_cursor = 3;
     press(HidNpadButton_Right);
     expect(g_app.canvas.page.paper == (paper + 1) % PAPER_COUNT, "Right changes the paper");
+    press(HidNpadButton_StickRLeft);
+    expect(g_app.canvas.page.paper == paper, "the right stick's left, as the d-pad's, in a panel");
+    press(HidNpadButton_StickRRight);
+    expect(g_app.canvas.page.paper == (paper + 1) % PAPER_COUNT, "and its right");
     press(HidNpadButton_Minus);
     shot("16-canvas-grid");
     tap(HIT_TOOLS, 0);

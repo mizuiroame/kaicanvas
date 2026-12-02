@@ -37,11 +37,13 @@ enum {
 #define BUTTONS_DOWN (HidNpadButton_Down | HidNpadButton_StickLDown)
 #define BUTTONS_LEFT (HidNpadButton_Left | HidNpadButton_StickLLeft)
 #define BUTTONS_RIGHT (HidNpadButton_Right | HidNpadButton_StickLRight)
-// Left and right, and the right stick up and down, move a list by a page.
-#define BUTTONS_PAGE_UP (HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRUp)
-#define BUTTONS_PAGE_DOWN (HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRDown)
+// Left and right move a list by a page.
+#define BUTTONS_PAGE_UP (HidNpadButton_Left | HidNpadButton_StickLLeft)
+#define BUTTONS_PAGE_DOWN (HidNpadButton_Right | HidNpadButton_StickLRight)
+// The right stick: it moves the page on the canvas; elsewhere it does as the d-pad (as in KaiPlayer and KaiRadio).
+#define BUTTONS_STICK_R (HidNpadButton_StickRLeft | HidNpadButton_StickRUp | HidNpadButton_StickRRight | HidNpadButton_StickRDown)
 // Stick directions, which drift and are never "let go" exactly.
 #define BUTTONS_STICKS (HidNpadButton_StickLLeft | HidNpadButton_StickLUp | HidNpadButton_StickLRight | \
                         HidNpadButton_StickLDown | HidNpadButton_StickRLeft | HidNpadButton_StickRUp | \
                         HidNpadButton_StickRRight | HidNpadButton_StickRDown)
-#define BUTTONS_REPEATING (BUTTONS_UP | BUTTONS_DOWN | BUTTONS_PAGE_UP | BUTTONS_PAGE_DOWN)
+#define BUTTONS_REPEATING (BUTTONS_UP | BUTTONS_DOWN | BUTTONS_PAGE_UP | BUTTONS_PAGE_DOWN | BUTTONS_STICK_R)
