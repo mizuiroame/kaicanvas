@@ -130,7 +130,7 @@ static int displayRows(const App *app, PanelRow *rows)
 {
     const Prefs *p = &app->prefs;
     int n = 0;
-    rows[n++] = plain(R_LANGUAGE, ROW_PICK, N_("Language"), languageName(languageIndex(p->language)),
+    rows[n++] = plain(R_LANGUAGE, ROW_STEP, N_("Language"), languageName(languageIndex(p->language)),
                       N_("KaiCanvas' language."));
     rows[n++] = named(R_ACCENT, ROW_STEP, N_("Accent color"), themeAccentName(p->accent),
                       N_("The color of the chosen row and the buttons."));
@@ -307,12 +307,21 @@ void appPickButtons(App *app, uint64_t pressed)
         app->pick_cursor = wrap(app->pick_cursor, pressed & BUTTONS_UP ? -1 : 1, app->pick_count);
 }
 
+// Left and right go through the languages, as in the other Kai apps: each shows at once.
+static void stepLanguage(App *app, int step)
+{
+    Prefs *p = &app->prefs;
+    snprintf(p->language, sizeof(p->language), "%s", languageId(wrap(languageIndex(p->language), step, languagesCount())));
+    if (!languageUse(p->language))
+        appNotice(app, NOTICE_ERROR, T("That language's file can't be read."));
+}
+
 static void setDisplay(App *app, int id, int step)
 {
     Prefs *p = &app->prefs;
     switch (id) {
     case R_LANGUAGE:
-        openPick(app, PICK_LANGUAGE);
+        stepLanguage(app, step);
         break;
     case R_BACKGROUND:
         openPick(app, PICK_BACKGROUND);

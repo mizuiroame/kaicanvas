@@ -478,11 +478,18 @@ static void settingsScenes(void)
     }
     aboutScenes();
     tap(HIT_ROW, 2);
-    tap(HIT_ROW, 0);
-    expect(g_app.panel == PANEL_PICK, "the language's list");
-    shot("35-pick-language");
     const char *chosen = g_lang ? g_lang : "es";  // Spanish, or the language this run is drawn in.
-    tap(HIT_PICK, languageIndex(chosen));
+    char before[sizeof(g_app.prefs.language)];
+    snprintf(before, sizeof(before), "%s", g_app.prefs.language);
+    g_app.settings_cursor = 0;
+    press(HidNpadButton_Right);
+    expect(strcmp(g_app.prefs.language, before) && g_app.panel == PANEL_SETTINGS,
+           "right goes to the next language, as in the other Kai apps");
+    shot("35-language-next");
+    press(HidNpadButton_Left);
+    expect(!strcmp(g_app.prefs.language, before), "left goes back to it");
+    for (int i = 0; i < languagesCount() && strcmp(g_app.prefs.language, chosen); i++)
+        press(HidNpadButton_Right);
     expect(!strcmp(g_app.prefs.language, chosen) && g_app.panel == PANEL_SETTINGS, "the language chosen");
     shot("36-settings-display-es");
     tap(HIT_ROW, 3);
