@@ -93,6 +93,56 @@ static bool finish(int fd, bool ok, const char *part, const char *path)
     return putInPlace(part, path);
 }
 
+struct FileOut {
+    int fd;
+    bool ok;
+    size_t size;
+    char path[PATH_LIMIT], part[PATH_LIMIT];
+};
+
+FileOut *fileOutBegin(const char *path)
+{
+    FileOut *f = calloc(1, sizeof(*f));
+    if (!f)
+        return NULL;
+    int n = snprintf(f->path, sizeof(f->path), "%s", path);
+    bool named = n > 0 && n < PATH_LIMIT && partPath(path, f->part);
+    if (!named || (f->fd = open(f->part, O_WRONLY | O_CREAT | O_TRUNC, 0644)) < 0) {
+        free(f);
+        return NULL;
+    }
+    f->ok = true;
+    return f;
+}
+
+bool fileOutWrite(FileOut *f, const void *data, size_t size)
+{
+    f->ok = f->ok && writeAll(f->fd, data, size);
+    f->size += f->ok ? size : 0;
+    return f->ok;
+}
+
+size_t fileOutSize(const FileOut *f)
+{
+    return f->size;
+}
+
+bool fileOutEnd(FileOut *f)
+{
+    bool ok = finish(f->fd, f->ok, f->part, f->path);
+    free(f);
+    return ok;
+}
+
+void fileOutAbort(FileOut *f)
+{
+    if (!f)
+        return;
+    close(f->fd);
+    remove(f->part);
+    free(f);
+}
+
 bool fileReplace(const char *path, const void *data, size_t size)
 {
     char part[PATH_LIMIT];

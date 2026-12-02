@@ -357,6 +357,16 @@ static void exportScenes(void)
     expect(noticeSays("%d pictures saved in exports, the first one: %s", 2, "Fisica_ ondas p1 (2).png"), "every page saved");
     expect(exists("home/exports/Fisica_ ondas p1 (2).png") && exists("home/exports/Fisica_ ondas p2.png"),
            "next to the first, none replaced");
+    menuPick(MENU_GROUP_PAGE, MENU_PDF_PAGE, true);
+    expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas p1.pdf"), "a page as a PDF, by touch");
+    expect(exists("home/exports/Fisica_ ondas p1.pdf"), "its file");
+    menuPick(MENU_GROUP_NOTEBOOK, MENU_PDF_NOTEBOOK, false);
+    expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas.pdf"), "the notebook as a PDF, by buttons");
+    shotWithNotices("24b-exported-pdf");
+    menuPick(MENU_GROUP_NOTEBOOK, MENU_PDF_NOTEBOOK, true);
+    expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas (2).pdf"), "again: next to it, by touch");
+    menuPick(MENU_GROUP_PAGE, MENU_PDF_PAGE, false);
+    expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas p1 (2).pdf"), "a page, by buttons");
 }
 
 static void menuScenes(void)

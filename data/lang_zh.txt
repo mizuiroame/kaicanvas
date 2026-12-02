@@ -363,6 +363,9 @@ Made by
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 打开笔记本时在其旁边生成。如果笔记本损坏，可以恢复其中一份。
 
+Making the PDF...
+正在生成 PDF...
+
 Making the picture...
 正在生成图片...
 
@@ -513,11 +516,20 @@ Ruled
 Save every page as a picture
 将每一页保存为图片
 
+Save it as a PDF
+保存为 PDF
+
 Save it as a picture
 保存为图片
 
+Save the notebook as a PDF
+将笔记本保存为 PDF
+
 Saved
 已保存
+
+Saved as a PDF in exports: %s
+已保存为 PDF，位于 exports：%s
 
 Saved as a picture in exports: %s
 已保存为图片，位于 exports：%s
@@ -623,6 +635,9 @@ The pages of new notebooks.
 
 The paper of new notebooks. Each page can have another.
 新笔记本的纸张。每一页可以不同。
+
+The PDF couldn't be written to the SD card.
+无法将 PDF 写入 SD 卡。
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 笔的粗细取决于速度：屏幕感觉不到按压的力度。

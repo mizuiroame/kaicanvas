@@ -30,6 +30,7 @@ typedef enum {
     JOB_RENAME,
     JOB_RESTORE,
     JOB_EXPORT,
+    JOB_EXPORT_PDF,
 } JobKind;
 
 typedef struct Job {

@@ -363,6 +363,9 @@ Made by
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 노트를 열 때 그 옆에 만들어요. 노트가 손상되면 하나를 복원할 수 있어요.
 
+Making the PDF...
+PDF 만드는 중...
+
 Making the picture...
 이미지를 만드는 중...
 
@@ -513,11 +516,20 @@ Ruled
 Save every page as a picture
 모든 페이지를 이미지로 저장
 
+Save it as a PDF
+PDF로 저장
+
 Save it as a picture
 이미지로 저장
 
+Save the notebook as a PDF
+노트를 PDF로 저장
+
 Saved
 저장됨
+
+Saved as a PDF in exports: %s
+PDF로 exports에 저장했습니다: %s
 
 Saved as a picture in exports: %s
 이미지로 exports에 저장했어요: %s
@@ -623,6 +635,9 @@ The pages of new notebooks.
 
 The paper of new notebooks. Each page can have another.
 새 노트의 용지예요. 페이지마다 다르게 할 수 있어요.
+
+The PDF couldn't be written to the SD card.
+PDF를 SD 카드에 쓸 수 없습니다.
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 펜 굵기는 속도로 정해져요: 화면은 누르는 힘을 느끼지 못해요.

@@ -265,6 +265,15 @@ void canvasExport(App *app, bool every_page)
     appNotice(app, NOTICE_INFO, every_page ? T("Making the pictures...") : T("Making the picture..."));
 }
 
+void canvasExportPdf(App *app, bool every_page)
+{
+    Canvas *c = &app->canvas;
+    if (!canvasReady(app) || c->page_index < 0 || c->page_index >= c->info.page_count)
+        return;
+    saverExportPdf(every_page ? 0 : c->info.pages[c->page_index].id);
+    appNotice(app, NOTICE_INFO, T("Making the PDF..."));
+}
+
 // --- Undo ---
 
 void canvasUndo(App *app)

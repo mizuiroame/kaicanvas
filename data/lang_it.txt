@@ -363,6 +363,9 @@ Creato da
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 Creati all'apertura di un quaderno, accanto a lui. Se mai si danneggia, se ne può ripristinare uno.
 
+Making the PDF...
+Creazione del PDF...
+
 Making the picture...
 Creazione dell'immagine...
 
@@ -513,11 +516,20 @@ A righe
 Save every page as a picture
 Salva ogni pagina come immagine
 
+Save it as a PDF
+Salvala come PDF
+
 Save it as a picture
 Salvala come immagine
 
+Save the notebook as a PDF
+Salva il quaderno come PDF
+
 Saved
 Salvato
+
+Saved as a PDF in exports: %s
+Salvato come PDF in exports: %s
 
 Saved as a picture in exports: %s
 Salvata come immagine in exports: %s
@@ -623,6 +635,9 @@ Le pagine dei quaderni nuovi.
 
 The paper of new notebooks. Each page can have another.
 La carta dei quaderni nuovi. Ogni pagina può averne un'altra.
+
+The PDF couldn't be written to the SD card.
+Impossibile scrivere il PDF sulla scheda SD.
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 Lo spessore viene dalla velocità: lo schermo non sente quanto si preme.

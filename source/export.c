@@ -24,22 +24,24 @@ bool exportFolder(const char *notebooks, char *out, size_t size)
     return n > 0 && (size_t)n < size;
 }
 
-bool exportName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
-                size_t size)
+// A file name in folder no file has: the plain title, " p<page>" (if page_number), the extension.
+static bool freeName(const char *folder, const char *title, const char *fallback, int page_number, const char *ext,
+                     char *out, size_t size)
 {
-    char plain[TITLE_PLAIN_MAX];
+    char plain[TITLE_PLAIN_MAX], page[16] = "";
     plainName(title ? title : "", fallback, plain, sizeof(plain));
     size_t n = strlen(plain);
     while (n > 0 && (plain[n - 1] == '_' || plain[n - 1] == ' '))  // "Física 波": "Fisica", not "Fisica _".
         plain[--n] = '\0';
     if (n == 0)
         snprintf(plain, sizeof(plain), "%s", fallback);
+    if (page_number > 0)
+        snprintf(page, sizeof(page), " p%d", page_number);
     for (int copy = 1; copy <= COPIES_MAX; copy++) {
-        char name[EXPORT_NAME_MAX];
-        if (copy == 1)
-            snprintf(name, sizeof(name), "%s p%d.png", plain, page_number);
-        else
-            snprintf(name, sizeof(name), "%s p%d (%d).png", plain, page_number, copy);
+        char name[EXPORT_NAME_MAX], number[16] = "";
+        if (copy > 1)
+            snprintf(number, sizeof(number), " (%d)", copy);
+        snprintf(name, sizeof(name), "%s%s%s.%s", plain, page, number, ext);
         int n = snprintf(out, size, "%s/%s", folder, name);
         if (n <= 0 || (size_t)n >= size)
             return false;
@@ -47,6 +49,18 @@ bool exportName(const char *folder, const char *title, const char *fallback, int
             return true;
     }
     return false;
+}
+
+bool exportName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
+                size_t size)
+{
+    return freeName(folder, title, fallback, page_number, "png", out, size);
+}
+
+bool exportPdfName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
+                   size_t size)
+{
+    return freeName(folder, title, fallback, page_number, "pdf", out, size);
 }
 
 void exportSize(const Page *page, int *w, int *h)

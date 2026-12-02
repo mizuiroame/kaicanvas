@@ -362,6 +362,9 @@ Hecho por
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 Se hacen al abrir un cuaderno, a su lado. Si alguna vez se daña, se puede restaurar uno.
 
+Making the PDF...
+Haciendo el PDF...
+
 Making the picture...
 Haciendo la imagen...
 
@@ -512,11 +515,20 @@ Rayado
 Save every page as a picture
 Guardar cada página como imagen
 
+Save it as a PDF
+Guardarla como PDF
+
 Save it as a picture
 Guardarla como imagen
 
+Save the notebook as a PDF
+Guardar el cuaderno como PDF
+
 Saved
 Guardado
+
+Saved as a PDF in exports: %s
+Guardado como PDF en exports: %s
 
 Saved as a picture in exports: %s
 Guardada como imagen en exports: %s
@@ -622,6 +634,9 @@ Las páginas de los cuadernos nuevos.
 
 The paper of new notebooks. Each page can have another.
 El papel de los cuadernos nuevos. Cada página puede tener otro.
+
+The PDF couldn't be written to the SD card.
+No se pudo escribir el PDF en la tarjeta SD.
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 El grosor sale de la velocidad: la pantalla no siente cuánto se aprieta.

@@ -10,6 +10,13 @@
 // A whole file of at most max bytes, with a 0 after it (free it), or NULL.
 char *fileRead(const char *path, size_t max, size_t *size);
 bool fileReplace(const char *path, const void *data, size_t size);
+// The same for a file written in pieces (a PDF): begin, write, end (or abort, which leaves the old file).
+typedef struct FileOut FileOut;
+FileOut *fileOutBegin(const char *path);  // NULL if the .part can't be made.
+bool fileOutWrite(FileOut *f, const void *data, size_t size);
+size_t fileOutSize(const FileOut *f);     // Bytes written so far.
+bool fileOutEnd(FileOut *f);              // False (and nothing in place) if any write failed.
+void fileOutAbort(FileOut *f);
 // At the start: if path isn't there but its .part is, whole (it ends with marker), the .part is put in place.
 // A .part that isn't needed is removed. False only if there's neither.
 bool fileRecover(const char *path, const char *marker);

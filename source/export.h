@@ -20,6 +20,9 @@ bool exportFolder(const char *notebooks, char *out, size_t size);
 // fallback ("nb-0A1B2C3D") when the title has nothing plain. False if there's none.
 bool exportName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
                 size_t size);
+// The same for a PDF: "Waves p3.pdf", or "Waves.pdf" for the whole notebook (page_number 0).
+bool exportPdfName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
+                   size_t size);
 // The page's size in pixels at EXPORT_SCALE, both sides at most EXPORT_SIDE_MAX.
 void exportSize(const Page *page, int *w, int *h);
 // The PNG's bytes (free them), or NULL if there's no memory.

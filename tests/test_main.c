@@ -25,6 +25,7 @@ static const struct {
     {"export", testExport},
     {"compat", testCompat},
     {"text", testText},
+    {"pdf", testPdf},
 };
 
 static bool wanted(int argc, char **argv, const char *name)

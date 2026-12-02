@@ -10,6 +10,7 @@
 #include "applog.h"
 #include "inkcpu.h"
 #include "measure.h"
+#include "pdf.h"
 #include "saver_private.h"
 
 #define THUMB_W 256
@@ -256,6 +257,59 @@ static void exportPages(const Job *j)
     saverGive(r);
 }
 
+// The page (or every page: j->page 0) as one PDF; r's count says how many pages went in.
+static StoreError pdfPages(const Job *j, const NotebookInfo *info, const char *folder, SaverResult *r)
+{
+    char path[LIBRARY_PATH_MAX + EXPORT_NAME_MAX];
+    int number = 0;
+    for (int i = 0; i < info->page_count && j->page; i++)
+        number = info->pages[i].id == j->page ? i + 1 : number;
+    if (j->page && !number)
+        return STORE_MISSING;
+    if (!exportPdfName(folder, info->title, g_name, number, path, sizeof(path)))
+        return STORE_IO;
+    PdfDoc *d = pdfBegin(path, info->title);
+    StoreError error = d ? STORE_OK : STORE_IO;
+    for (int i = 0; i < info->page_count && error == STORE_OK; i++) {
+        Page page;
+        if (j->page && info->pages[i].id != j->page)
+            continue;
+        if (!storeLoadPage(g_store, info->pages[i].id, &page)) {
+            error = storeLastError(g_store);
+            break;
+        }
+        error = pdfAddPage(d, &page) ? STORE_OK : STORE_IO;
+        pageFree(&page);
+        r->count += error == STORE_OK;
+    }
+    if (error != STORE_OK)
+        pdfAbort(d);
+    else if (!pdfEnd(d))
+        error = STORE_IO;
+    r->count = error == STORE_OK ? r->count : 0;
+    snprintf(r->file, sizeof(r->file), "%s", strrchr(path, '/') + 1);
+    return error;
+}
+
+static void exportPdf(const Job *j)
+{
+    ResultNode *r = newResult(SAVER_EXPORTED, STORE_MISSING, g_name);
+    if (!r)
+        return;
+    NotebookInfo info;
+    char folder[LIBRARY_PATH_MAX];
+    r->result.pdf = true;
+    if (g_store && storeLoadInfo(g_store, &info)) {
+        r->result.error = STORE_OK;
+        if (!exportFolder(g_folder, folder, sizeof(folder)) || !(mkdir(folder, 0777) == 0 || errno == EEXIST))
+            r->result.error = STORE_IO;
+        else
+            r->result.error = pdfPages(j, &info, folder, &r->result);
+        notebookInfoFree(&info);
+    }
+    saverGive(r);
+}
+
 // --- The library ---
 
 static void scan(const Job *j)
@@ -331,6 +385,9 @@ void jobRun(const Job *j)
         break;
     case JOB_EXPORT:
         exportPages(j);
+        break;
+    case JOB_EXPORT_PDF:
+        exportPdf(j);
         break;
     case JOB_RESTORE:
         closeStore();
@@ -440,6 +497,11 @@ void saverLoadPage(int64_t page)
 void saverExport(int64_t page)
 {
     saverPush(newJob(JOB_EXPORT, page, 0, 0));
+}
+
+void saverExportPdf(int64_t page)
+{
+    saverPush(newJob(JOB_EXPORT_PDF, page, 0, 0));
 }
 
 void saverClose(void)

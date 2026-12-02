@@ -27,8 +27,10 @@ static int notebookRows(App *app, MenuItem *out)
         return add(out, n, MENU_DELETE);
     }
     n = add(out, n, MENU_RENAME);
-    if (app->view == VIEW_CANVAS)
+    if (app->view == VIEW_CANVAS) {
+        n = add(out, n, MENU_PDF_NOTEBOOK);
         return add(out, n, MENU_EXPORT_NOTEBOOK);
+    }
     n = add(out, n, MENU_DUPLICATE);
     return add(out, n, MENU_TRASH);
 }
@@ -37,6 +39,7 @@ static int pageRows(const App *app, MenuItem *out)
 {
     int n = add(out, 0, MENU_ADD_PAGE);
     n = add(out, n, MENU_EXPORT_PAGE);
+    n = add(out, n, MENU_PDF_PAGE);
     n = add(out, n, MENU_CLEAR_PAGE);
     return app->canvas.info.page_count > 1 ? add(out, n, MENU_DELETE_PAGE) : n;
 }
@@ -139,6 +142,8 @@ static void canvasChosen(App *app, MenuItem item)
         canvasExport(app, false);
     else if (item == MENU_EXPORT_NOTEBOOK)
         canvasExport(app, true);
+    else if (item == MENU_PDF_PAGE || item == MENU_PDF_NOTEBOOK)
+        canvasExportPdf(app, item == MENU_PDF_NOTEBOOK);
     else if (item == MENU_RENAME)
         canvasRename(app);
     else if (item == MENU_LIBRARY)

@@ -363,6 +363,9 @@ Made by
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 ノートを開いたときに、その隣に作ります。壊れたときは、どれかを復元できます。
 
+Making the PDF...
+PDFを作成中...
+
 Making the picture...
 画像を作成中...
 
@@ -513,11 +516,20 @@ Ruled
 Save every page as a picture
 すべてのページを画像で保存
 
+Save it as a PDF
+PDFとして保存
+
 Save it as a picture
 画像として保存
 
+Save the notebook as a PDF
+ノートをPDFとして保存
+
 Saved
 保存済み
+
+Saved as a PDF in exports: %s
+PDFとしてexportsに保存しました: %s
 
 Saved as a picture in exports: %s
 画像として exports に保存しました: %s
@@ -623,6 +635,9 @@ The pages of new notebooks.
 
 The paper of new notebooks. Each page can have another.
 新しいノートの用紙です。ページごとに変えられます。
+
+The PDF couldn't be written to the SD card.
+PDFをSDカードに書き込めませんでした。
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 ペンの太さは速さで決まります: 画面は押す強さを感じません。

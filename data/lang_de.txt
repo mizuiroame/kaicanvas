@@ -363,6 +363,9 @@ Erstellt von
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 Beim Öffnen eines Notizbuchs angelegt, daneben. Wird es je beschädigt, lässt sich eine wiederherstellen.
 
+Making the PDF...
+PDF wird erstellt...
+
 Making the picture...
 Das Bild wird erstellt...
 
@@ -513,11 +516,20 @@ Liniert
 Save every page as a picture
 Jede Seite als Bild speichern
 
+Save it as a PDF
+Als PDF speichern
+
 Save it as a picture
 Als Bild speichern
 
+Save the notebook as a PDF
+Heft als PDF speichern
+
 Saved
 Gespeichert
+
+Saved as a PDF in exports: %s
+Als PDF in exports gespeichert: %s
 
 Saved as a picture in exports: %s
 Als Bild in exports gespeichert: %s
@@ -623,6 +635,9 @@ Die Seiten neuer Notizbücher.
 
 The paper of new notebooks. Each page can have another.
 Das Papier neuer Notizbücher. Jede Seite kann ein anderes haben.
+
+The PDF couldn't be written to the SD card.
+Das PDF konnte nicht auf die SD-Karte geschrieben werden.
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 Die Stiftbreite kommt vom Tempo: der Bildschirm spürt nicht, wie fest gedrückt wird.

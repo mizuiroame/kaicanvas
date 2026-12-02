@@ -34,7 +34,8 @@ typedef struct {
     LibraryList list;
     bool trash;
     bool has_backup;
-    int count;                    // SAVER_EXPORTED.
+    int count;                    // SAVER_EXPORTED: pages saved.
+    bool pdf;                     // SAVER_EXPORTED: as one PDF, not pictures.
     char file[EXPORT_NAME_MAX];   // SAVER_EXPORTED: the first picture's name, in exports/.
 } SaverResult;
 
@@ -67,6 +68,8 @@ void saverLoadPage(int64_t page);
 void saverClose(void);
 // The open notebook's page saved as a picture (exports/), after the changes before it; page 0: every page.
 void saverExport(int64_t page);
+// The same as one PDF (page 0: every page in it).
+void saverExportPdf(int64_t page);
 
 // Changes, as page.h's, to the open notebook. False only if there's no memory for them.
 bool saverAdd(int64_t page, const InkItem *item, int64_t op, int64_t now);

@@ -119,6 +119,13 @@ void appOpenPanel(App *app, Panel panel)
 static void exported(App *app, const SaverResult *r)
 {
     char text[NOTICE_TEXT_MAX];
+    if (r->pdf) {
+        if (r->error == STORE_OK)
+            snprintf(text, sizeof(text), T("Saved as a PDF in exports: %s"), r->file);
+        appNotice(app, r->error == STORE_OK ? NOTICE_DONE : NOTICE_ERROR,
+                  r->error == STORE_OK ? text : T("The PDF couldn't be written to the SD card."));
+        return;
+    }
     if (r->error != STORE_OK && r->count == 0) {
         appNotice(app, NOTICE_ERROR,
                   r->error == STORE_IO ? T("The picture couldn't be written to the SD card.") : T("It couldn't be done."));

@@ -21,6 +21,7 @@ extern int g_checks;
 
 void testInk(void);
 void testText(void);
+void testPdf(void);
 void testUpdate(void);
 void testExport(void);
 void testCompat(void);

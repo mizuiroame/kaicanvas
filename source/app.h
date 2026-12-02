@@ -62,6 +62,8 @@ typedef enum {
     MENU_DELETE_PAGE,
     MENU_EXPORT_PAGE,
     MENU_EXPORT_NOTEBOOK,
+    MENU_PDF_PAGE,
+    MENU_PDF_NOTEBOOK,
     MENU_LIBRARY,
     MENU_SETTINGS,
     MENU_EXIT,
@@ -252,6 +254,7 @@ void canvasSetPaper(App *app, Paper paper);
 void canvasRename(App *app);
 // The page shown, or every page, saved as pictures in exports/ (the saver says when).
 void canvasExport(App *app, bool every_page);
+void canvasExportPdf(App *app, bool every_page);
 void canvasUndo(App *app);
 void canvasRedo(App *app);
 void canvasPad(App *app, const PadInput *pad);

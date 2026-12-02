@@ -1,5 +1,6 @@
-# The host tests, the previews and the GPU check (Mesa's software OpenGL ES).
+# The host tests, the previews, the GPU check (Mesa's software OpenGL ES) and the PDFs' check
+# (qpdf, poppler's pdfinfo/pdftotext/pdftoppm and MuPDF's mutool read what pdf.c writes).
 #   docker build -t kaicanvas-host -f docker/Dockerfile.host docker
 FROM debian:12
-RUN apt-get update && apt-get install -y --no-install-recommends         gcc make libc6-dev python3         libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri libjansson-dev zlib1g-dev     && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends         gcc make libc6-dev python3         libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri libjansson-dev zlib1g-dev         qpdf poppler-utils mupdf-tools     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src

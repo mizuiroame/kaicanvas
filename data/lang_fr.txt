@@ -363,6 +363,9 @@ Créé par
 Made when a notebook is opened, beside it. If it's ever damaged, one can be restored.
 Faites à l'ouverture d'un carnet, à côté de lui. S'il est un jour endommagé, l'une d'elles peut être restaurée.
 
+Making the PDF...
+Création du PDF...
+
 Making the picture...
 Création de l'image...
 
@@ -513,11 +516,20 @@ Ligné
 Save every page as a picture
 Enregistrer chaque page en image
 
+Save it as a PDF
+L'enregistrer en PDF
+
 Save it as a picture
 L'enregistrer en image
 
+Save the notebook as a PDF
+Enregistrer le cahier en PDF
+
 Saved
 Enregistré
+
+Saved as a PDF in exports: %s
+Enregistré en PDF dans exports : %s
 
 Saved as a picture in exports: %s
 Enregistrée en image dans exports : %s
@@ -623,6 +635,9 @@ Les pages des nouveaux carnets.
 
 The paper of new notebooks. Each page can have another.
 Le papier des nouveaux carnets. Chaque page peut en avoir un autre.
+
+The PDF couldn't be written to the SD card.
+Impossible d'écrire le PDF sur la carte SD.
 
 The pen's width comes from its speed: the screen doesn't feel how hard it's pressed.
 L'épaisseur vient de la vitesse : l'écran ne sent pas la pression.
