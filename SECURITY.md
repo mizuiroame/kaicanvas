@@ -29,11 +29,23 @@ when there's a fix).
 
 ## How KaiCanvas handles your data
 
-- **No network.** KaiCanvas has no network code and opens no connection: there
-  are no statistics, and it doesn't check for new versions.
+- **Network: one question, at most once a day.** Unless you turn it off in
+  Settings > About, KaiCanvas asks GitHub's API (`api.github.com`) for its latest
+  release, once a day at most, when it starts or when you ask in Settings >
+  About. The request carries only what any web request does (the address, and
+  KaiCanvas' name and version as its user agent). Your notebooks, pictures and
+  settings never leave the console, and there are no statistics. The network is
+  started only for that request.
+- **Updates** install only when you ask (Settings > About > New version), from
+  this repository's releases, over `KaiCanvas.nro` in `sdmc:/switch/` (never
+  another file), after checking the size and the SHA-256 GitHub gives; then
+  GitHub's download hosts are reached too. Installed from Brewstore
+  (`sdmc:/brewstore/apps/kaicanvas/`), KaiCanvas only says a new version is out:
+  Brewstore updates it. The releases aren't signed.
 - **What it writes**, in the `config` folder next to its NRO: the notebooks
   (`notebooks/nb-XXXXXXXX.kcv`, SQLite files), their backups (`.bak1` to `.bak3`),
-  damaged ones that were replaced (`.bad1`...), the trash, the settings, and
+  damaged ones that were replaced (`.bad1`...), the trash, the pages you save as
+  pictures (`exports/`, PNG, never over an existing file), the settings, and
   `kaicanvas.log`, which lists failures (file names, error numbers; not your
   notes). `error.txt` says why it couldn't start. Nothing is encrypted: whoever
   has the card can see your notes.
@@ -51,10 +63,14 @@ when there's a fix).
 - **Pictures** for the background are read by stb_image, with limits on the file's and the
   picture's size. Only use pictures you trust: it isn't hardened.
 - **Language files** can't change what a text prints: one with other placeholders isn't used.
+- **GitHub's answer** is read by Jansson, at most 512 KB of it. The download address must be
+  exactly this repository's release file for that tag, and a release that isn't `x.y.z`, a
+  pre-release, or a file over 96 MB is ignored.
 - **Hardening.** The `.nro` is built with `-fstack-protector-strong` and `-fwrapv`. The
   host tests run under AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer, with
   damaged and hostile notebooks, and power cuts and full cards simulated.
 
 Under kaiHEN, homebrew runs with broad system access, so a bug in an app that
 reads untrusted files could affect the whole console. The main remaining risks are the
-libraries that parse files: SQLite and stb_image.
+libraries that parse files: SQLite and stb_image; and curl with the console's TLS for the
+update check.

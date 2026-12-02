@@ -31,15 +31,20 @@ The notes in these pictures are made up, and drawn by a program.
 - **A library** with covers, sorting, recents and a trash. Titles in any alphabet.
 - **Backups**: three per notebook, a day apart. A damaged notebook offers its last one,
   and the damaged file is kept.
-- English and Spanish; the Kai apps' + menu, Settings, accent colors and
-  backgrounds; touch and buttons everywhere. Drawn at 1080p on the console's
-  screen, sharper on a 4K TV.
+- **Pages as pictures**: the + menu saves the page, or every page, as a PNG (twice
+  the page's size in points: 1920 x 1080 for a 16:9 page), in the `exports` folder,
+  never over another picture.
+- **Nine languages**: English, Español, Deutsch, Français, Italiano, Português,
+  日本語, 한국어 and 中文 (Settings > Display > Language); the Kai apps' + menu, Settings,
+  accent colors and backgrounds; touch and buttons everywhere. Drawn at 1080p on the
+  console's screen, sharper on a 4K TV.
+- **Says when there's a new version**: once a day it asks GitHub (see below), and
+  from `sdmc:/switch/` it can install it for you, checked against GitHub's SHA-256.
 
 ## What it doesn't do (yet)
 
 - **No text**: titles are typed, pages only have ink.
-- **No PDF**: neither writing on one nor exporting to it. **No picture export** either:
-  for now, take a capture.
+- **No PDF**: neither writing on one nor exporting to it.
 - **No palm rejection**: the screen can't tell a stylus from a finger and feels no
   pressure. KaiCanvas leaves out touches that come after a stroke began, and
   Settings can keep the bottom of the canvas for your hand; that's all.
@@ -56,7 +61,18 @@ The notes in these pictures are made up, and drawn by a program.
 > `notebooks` folder to your PC now and then: a card can fail. FAT32 stands a power
 > cut better than exFAT.
 
-Notebooks (`.kcv` files) and settings are in a `config` folder next to the NRO.
+Notebooks (`.kcv` files), the pictures you save and the settings are in a `config`
+folder next to the NRO.
+
+## Network
+
+KaiCanvas sends one thing: once a day at most, a question to GitHub's API about
+its latest release. Settings > About > **Look for new versions** turns it off, and
+**New version** asks now. Installed from Brewstore, it only says that a new version
+is out (Brewstore updates it); copied to `sdmc:/switch/`, it can download the new
+`KaiCanvas.nro` when you ask, check it against GitHub's SHA-256, and put it in place
+of its own (never another file). Your notebooks never leave the console. See
+[SECURITY.md](SECURITY.md).
 
 ## Controls
 

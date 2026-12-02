@@ -19,7 +19,10 @@ Nintendo's trademarks.
 
 ## Your notebooks
 
-What you draw is yours. KaiCanvas has no network code: nothing leaves the console.
+What you draw is yours, and it never leaves the console. The only thing KaiCanvas
+sends is one question to GitHub's API, at most once a day, about its latest version
+(Settings > About can turn it off); and, only if you ask it to install that version,
+the download of `KaiCanvas.nro` from GitHub. See `SECURITY.md`.
 
 ## What KaiCanvas contains, and their licenses
 
@@ -33,6 +36,9 @@ The license texts are in `third_party/`.
 | Noto Sans | The app's text | SIL OFL 1.1 (`NotoSans-OFL.txt`) |
 | libnx, libounce | The console | ISC (`libnx-ISC.txt`, `libounce-ISC.txt`) |
 | Mesa | GPU drawing | MIT (`Mesa-MIT.txt`, `Mesa-license.rst`) |
+| zlib | Pages saved as pictures (PNG) | zlib (`zlib-LICENSE.txt`) |
+| curl | The update check | curl (`curl-LICENSE.txt`) |
+| Jansson | GitHub's answer about the latest version | MIT (`Jansson-MIT.txt`) |
 
 Japanese, Chinese and Korean titles use the console's own fonts, which are not part
 of KaiCanvas. Parts of the interface come from the Kai apps, by the same author.
