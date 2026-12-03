@@ -3,8 +3,9 @@
 // Spanish, the switch that turns the measurements on, and two made-up notebooks
 // (one with pages of 500, 1500 and 3000 strokes), through the app's own saver.
 // With "en": the settings in English and no measurements (the 1.0 copy). With "brushes": in English, measured,
-// and a notebook of brush strokes on four layers, for the GPU's speed (1500 and 3000 strokes a page).
-//   make_test_copy <the copy's config folder> [en|brushes]
+// and a notebook of brush strokes on four layers, for the GPU's speed (1500 and 3000 strokes a page). With "v11": in
+// English, and notebooks for the lasso (strokes on two of four layers) and for both kinds of pixel paper.
+//   make_test_copy <the copy's config folder> [en|brushes|v11]
 #include <math.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -16,6 +17,7 @@
 #include "brush.h"
 #include "layers.h"
 #include "measure.h"
+#include "pixel.h"
 #include "prefs.h"
 #include "saver.h"
 
@@ -164,6 +166,62 @@ static void brushes(void)
     closeNotebook();
 }
 
+// For the 1.1 copy: shapes to choose with the lasso, on two layers.
+static InkItem loop(int64_t id, float cx, float cy, float radius, InkKind kind, uint32_t color)
+{
+    InkItem item = {.id = id, .kind = kind, .count = POINTS, .color = color, .width = 160};
+    item.points = malloc(POINTS * sizeof(InkPoint));
+    for (int i = 0; i < POINTS; i++) {
+        float a = (float)i / (POINTS - 1) * 6.2832f;
+        item.points[i] = (InkPoint){(int32_t)(cx + cosf(a) * radius), (int32_t)(cy + sinf(a) * radius * 0.8f), 80};
+    }
+    item.box = inkBoxOf(item.points, POINTS);
+    return item;
+}
+
+static void lassoPractice(void)
+{
+    static const InkKind KINDS[4] = {INK_PEN, INK_PENCIL, INK_MARKER, INK_SOFT};
+    int64_t next = 1;
+    create("Lasso practice", PAPER_GRID);
+    fourLayers(1, &next);
+    for (int i = 0; i < 8; i++) {
+        InkItem item = loop(next, INK_PT(120 + 100 * (i % 4)), INK_PT(i < 4 ? 160 : 360), INK_PT(40), KINDS[i % 4],
+                            toolColor(TOOL_PEN, i % TOOL_COLORS));
+        item.layer = i < 4 ? 0 : 1;  // The top row on the bottom layer, the other on the next one.
+        CHECK(saverAdd(1, &item, next++, NOW));
+        inkItemFree(&item);
+    }
+    closeNotebook();
+}
+
+// A heart of cells on each kind of pixel paper: 16 across, and cells of 16 px (120 across).
+static void pixelHearts(void)
+{
+    static const char *HEART[6] = {".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."};
+    static const Paper PAPERS[2] = {PAPER_PIXEL16, PAPER_PX16};
+    int w, h;
+    int64_t next = 1;
+    pageDimensions(SIZE_SCREEN, &w, &h);
+    create("Pixel cells", PAPER_PIXEL16);
+    CHECK(saverAddPage(2, 1, w, h, PAPER_PX16, NOW));
+    for (int p = 0; p < 2; p++) {
+        Page page = {.id = p + 1, .w = w, .h = h, .paper = PAPERS[p]};
+        int side = pixelSide(&page);
+        InkItem item = {.id = next, .kind = INK_PIXELS, .color = 0xD02040, .width = 1};
+        item.points = malloc(6 * 7 * sizeof(InkPoint));
+        for (int y = 0; y < 6; y++)
+            for (int x = 0; x < 7; x++)
+                if (HEART[y][x] == 'X')
+                    CHECK(pixelCellAt(&page, (float)(side * (x + 2) + 1), (float)(side * (y + 2) + 1),
+                                      &item.points[item.count++]));
+        item.box = inkBoxOf(item.points, item.count);
+        CHECK(saverAdd(p + 1, &item, next++, NOW));
+        inkItemFree(&item);
+    }
+    closeNotebook();
+}
+
 static void settings(const char *folder, bool english, bool measured)
 {
     char path[512];
@@ -187,7 +245,8 @@ int main(int argc, char **argv)
     mkdir(argv[1], 0777);
     srand((unsigned)time(NULL));
     bool with_brushes = argc > 2 && !strcmp(argv[2], "brushes");
-    bool english = argc > 2 && (!strcmp(argv[2], "en") || with_brushes);
+    bool v11 = argc > 2 && !strcmp(argv[2], "v11");
+    bool english = argc > 2 && (!strcmp(argv[2], "en") || with_brushes || v11);
     settings(argv[1], english, !english || with_brushes);
     CHECK(saverStart(notebooks));
     smoothness();
@@ -195,9 +254,13 @@ int main(int argc, char **argv)
     closeNotebook();
     if (with_brushes)
         brushes();
+    if (v11) {
+        lassoPractice();
+        pixelHearts();
+    }
     SaverResult r;
     saverScan(false);
-    CHECK(waitFor(SAVER_LIST, &r) && r.list.count == (with_brushes ? 3 : 2));
+    CHECK(waitFor(SAVER_LIST, &r) && r.list.count == (with_brushes ? 3 : v11 ? 4 : 2));
     for (int i = 0; i < r.list.count; i++)
         printf("%s: \"%s\", %d pages, error %d\n", r.list.entries[i].name, r.list.entries[i].title,
                r.list.entries[i].page_count, (int)r.list.entries[i].error);
