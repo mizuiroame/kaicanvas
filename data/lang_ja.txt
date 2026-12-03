@@ -147,6 +147,9 @@ Backups
 Black
 ブラック
 
+Blank
+無地
+
 Blue
 ブルー
 
@@ -503,9 +506,6 @@ Pictures
 
 Pink
 ピンク
-
-Plain
-無地
 
 Purple
 パープル

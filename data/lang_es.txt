@@ -146,6 +146,9 @@ Respaldos
 Black
 Negro
 
+Blank
+En blanco
+
 Blue
 Azul
 
@@ -502,9 +505,6 @@ Imágenes
 
 Pink
 Rosa
-
-Plain
-Liso
 
 Purple
 Morado

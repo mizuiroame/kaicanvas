@@ -219,14 +219,25 @@ static void stepColor(App *app, int id, int step)
     canvasSetCustom(app, (int)(TOOL_CUSTOM | hsvToRgb(c)));
 }
 
-void appEditColor(App *app)
+// The tools panel, its cursor on the row with this id.
+static void openToolsOn(App *app, int id)
 {
     appOpenPanel(app, PANEL_TOOLS);
     PanelRow rows[PANEL_ROWS_MAX];
     int n = appPanelRows(app, rows);
     for (int i = 0; i < n; i++)
-        if (rows[i].id == R_HUE)
+        if (rows[i].id == id)
             *appPanelCursor(app) = i;
+}
+
+void appEditColor(App *app)
+{
+    openToolsOn(app, R_HUE);
+}
+
+void appEditPaper(App *app)
+{
+    openToolsOn(app, R_PAGE_PAPER);
 }
 
 static int toolRows(App *app, PanelRow *rows)

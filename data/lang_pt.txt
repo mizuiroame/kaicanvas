@@ -147,6 +147,9 @@ Backups
 Black
 Preto
 
+Blank
+Em branco
+
 Blue
 Azul
 
@@ -503,9 +506,6 @@ Imagens
 
 Pink
 Rosa
-
-Plain
-Liso
 
 Purple
 Roxo

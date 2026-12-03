@@ -229,7 +229,7 @@ static void mouseScenes(void)
 }
 
 // The row of item in the + menu's page shown, -1 if it isn't there.
-static int menuRowOf(MenuItem item)
+int menuRowOf(MenuItem item)
 {
     MenuItem rows[MENU_COUNT];
     int n = appMenuRows(&g_app, rows);
@@ -240,7 +240,7 @@ static int menuRowOf(MenuItem item)
 }
 
 // An item of a group of the + menu, chosen by touch or by buttons.
-static void menuPick(MenuItem group, MenuItem item, bool by_touch)
+void menuPick(MenuItem group, MenuItem item, bool by_touch)
 {
     press(HidNpadButton_Plus);
     MenuItem pages[2] = {group, item};

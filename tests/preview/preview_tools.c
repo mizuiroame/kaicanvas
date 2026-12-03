@@ -116,6 +116,28 @@ static void colorsByTouchAndButtons(void)
     g_app.prefs.pen_color = pen;
 }
 
+static void paperByMenu(void)
+{
+    for (int by_touch = 1; by_touch >= 0; by_touch--) {
+        menuPick(MENU_GROUP_PAGE, MENU_PAGE_PAPER, by_touch);
+        int row = panelRow("This page's paper");
+        expect(g_app.panel == PANEL_TOOLS && row >= 0 && g_app.rows_cursor == row, "the page menu's paper: the tools, on it");
+        Paper was = g_app.canvas.page.paper;
+        if (by_touch)
+            tap(HIT_ROW_STEP, row * 2 + 1);
+        else
+            press(HidNpadButton_Right);
+        expect(g_app.canvas.page.paper == (Paper)((was + 1) % PAPER_COUNT), "the next paper");
+        if (by_touch)
+            tap(HIT_ROW_STEP, row * 2);
+        else
+            press(HidNpadButton_Left);
+        expect(g_app.canvas.page.paper == was, "and back");
+        closePanel();
+    }
+}
+
+
 
 
 
@@ -124,4 +146,5 @@ void toolScenes(void)
     shapesByTouch();
     shapesByButtons();
     colorsByTouchAndButtons();
+    paperByMenu();
 }

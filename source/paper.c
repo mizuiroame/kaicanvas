@@ -68,6 +68,6 @@ int paperPoints(const Page *page, InkBox box, InkPoint *out, int max, uint32_t *
 
 const char *paperName(Paper paper)
 {
-    static const char *const NAMES[PAPER_COUNT] = {N_("Plain"), N_("Ruled"), N_("Grid"), N_("Dots")};
+    static const char *const NAMES[PAPER_COUNT] = {N_("Blank"), N_("Ruled"), N_("Grid"), N_("Dots")};
     return NAMES[paper >= 0 && paper < PAPER_COUNT ? (int)paper : 0];
 }

@@ -147,6 +147,9 @@ Backups
 Black
 검은색
 
+Blank
+무지
+
 Blue
 파란색
 
@@ -503,9 +506,6 @@ Pictures
 
 Pink
 분홍색
-
-Plain
-무지
 
 Purple
 보라색

@@ -64,6 +64,7 @@ typedef enum {
     MENU_EXPORT_NOTEBOOK,
     MENU_PDF_PAGE,
     MENU_PDF_NOTEBOOK,
+    MENU_PAGE_PAPER,
     MENU_LIBRARY,
     MENU_SETTINGS,
     MENU_EXIT,
@@ -281,6 +282,8 @@ int canvasShape(const App *app, InkPoint *out);
 void canvasSetCustom(App *app, int value);
 // The tools panel, on the hue of the chosen color (a tap on the chosen swatch).
 void appEditColor(App *app);
+// The tools panel, on this page's paper (the + menu's "This page's paper").
+void appEditPaper(App *app);
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.

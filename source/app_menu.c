@@ -38,6 +38,7 @@ static int notebookRows(App *app, MenuItem *out)
 static int pageRows(const App *app, MenuItem *out)
 {
     int n = add(out, 0, MENU_ADD_PAGE);
+    n = add(out, n, MENU_PAGE_PAPER);
     n = add(out, n, MENU_EXPORT_PAGE);
     n = add(out, n, MENU_PDF_PAGE);
     n = add(out, n, MENU_CLEAR_PAGE);
@@ -134,6 +135,8 @@ static void canvasChosen(App *app, MenuItem item)
         canvasRedo(app);
     else if (item == MENU_ADD_PAGE)
         canvasAddPage(app);
+    else if (item == MENU_PAGE_PAPER)
+        appEditPaper(app);
     else if (item == MENU_CLEAR_PAGE)
         appAsk(app, CONFIRM_CLEAR_PAGE, "", T("Clear this page? It can be undone."));
     else if (item == MENU_DELETE_PAGE)

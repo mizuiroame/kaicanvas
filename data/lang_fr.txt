@@ -147,6 +147,9 @@ Sauvegardes
 Black
 Noir
 
+Blank
+Vierge
+
 Blue
 Bleu
 
@@ -503,9 +506,6 @@ Images
 
 Pink
 Rose
-
-Plain
-Uni
 
 Purple
 Violet

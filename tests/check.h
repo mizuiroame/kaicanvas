@@ -24,6 +24,7 @@ void testText(void);
 void testPdf(void);
 void testShape(void);
 void testColor(void);
+void testPaper(void);
 void testUpdate(void);
 void testExport(void);
 void testCompat(void);

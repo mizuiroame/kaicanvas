@@ -147,6 +147,9 @@ Backup
 Black
 Nero
 
+Blank
+Bianca
+
 Blue
 Blu
 
@@ -503,9 +506,6 @@ Immagini
 
 Pink
 Rosa
-
-Plain
-Bianca
 
 Purple
 Viola

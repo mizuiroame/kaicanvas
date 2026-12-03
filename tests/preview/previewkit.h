@@ -30,7 +30,9 @@ void press(uint64_t buttons);
 void touchAt(int count, float x1, float y1, float x2, float y2);
 void liftFinger(void);
 const HitRegion *targetOf(HitKind kind, int arg);
-int panelRow(const char *label);  // The open panel's row with this label, or -1.
+int panelRow(const char *label);
+int menuRowOf(MenuItem item);  // preview.c: the open menu's row with it, or -1.
+void menuPick(MenuItem group, MenuItem item, bool by_touch);  // + , the group, the item.  // The open panel's row with this label, or -1.
 void tapAt(int line, HitKind kind, int arg);
 void fingerStroke(float x0, float y0, float x1, float y1, float bend);
 bool settledNow(void);

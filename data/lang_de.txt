@@ -147,6 +147,9 @@ Sicherungen
 Black
 Schwarz
 
+Blank
+Leer
+
 Blue
 Blau
 
@@ -503,9 +506,6 @@ Bilder
 
 Pink
 Rosa
-
-Plain
-Blanko
 
 Purple
 Lila

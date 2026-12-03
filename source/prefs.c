@@ -86,7 +86,7 @@ void prefsDefaults(Prefs *p)
 {
     memset(p, 0, sizeof(*p));
     p->new_size = SIZE_SCREEN;
-    p->new_paper = PAPER_RULED;
+    p->new_paper = PAPER_PLAIN;  // Blank: the owner didn't find it.
     p->smoothing = 2;
     p->speed_width = true;
     p->cursor_speed = 2;

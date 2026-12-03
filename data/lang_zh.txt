@@ -147,6 +147,9 @@ Backups
 Black
 黑色
 
+Blank
+空白
+
 Blue
 蓝色
 
@@ -503,9 +506,6 @@ Pictures
 
 Pink
 粉色
-
-Plain
-空白
 
 Purple
 紫色
