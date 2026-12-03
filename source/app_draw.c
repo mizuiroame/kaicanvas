@@ -400,7 +400,7 @@ void drawBegin(App *app, float x, float y, DrawBy by)
     } else if (app->prefs.tool == TOOL_TEXT) {
         c->stroke = STROKE_TEXT;
         textBegin(app, px, py);
-    } else if (app->prefs.tool == TOOL_PEN && pixelSide(&c->page)) {
+    } else if ((app->prefs.tool == TOOL_PEN || app->prefs.tool == TOOL_MARKER) && pixelSide(&c->page)) {
         if (pixelBegin(app, px, py))
             c->stroke = STROKE_PIXELS;
     } else if (beginInk(app, px, py)) {

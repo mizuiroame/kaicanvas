@@ -248,6 +248,12 @@ static void inApp(void)
     CHECK(px && px[0] == 255 && px[(2 * 16 + 1) * 3] == 255 && inked == 11);  // No grid, nothing else.
     stbi_image_free(px);
     free(png);
+    // The marker fills cells too, in its own color (it drew a normal stroke over the cells, seen on the console).
+    g_app.prefs.tool = TOOL_MARKER;
+    drag(5000, 3840 * 6 + 1920, 3840 * 2 + 5000, 3840 * 6 + 1920);  // Row 6: 3 cells.
+    item = last();
+    CHECK(item && item->kind == INK_PIXELS && item->count == 3 &&
+          item->color == toolColor(TOOL_MARKER, g_app.prefs.marker_color));
     CHECK(settled() && appFree(&g_app));
 }
 

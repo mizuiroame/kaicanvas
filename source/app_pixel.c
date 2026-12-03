@@ -35,7 +35,10 @@ bool canvasPixelStroke(const App *app, InkItem *out)
 {
     const Canvas *c = &app->canvas;
     int side = pixelSide(&c->page);
-    *out = (InkItem){.kind = INK_PIXELS, .color = toolColor(TOOL_PEN, app->prefs.pen_color),
+    // The pen and the marker fill cells, each in its own color.
+    Tool tool = app->prefs.tool == TOOL_MARKER ? TOOL_MARKER : TOOL_PEN;
+    int color = tool == TOOL_MARKER ? app->prefs.marker_color : app->prefs.pen_color;
+    *out = (InkItem){.kind = INK_PIXELS, .color = toolColor(tool, color),
                      .width = (uint16_t)(side / 2 > 0 ? side / 2 : 1), .points = c->pixels, .count = c->pixel_count};
     out->box = inkBoxOf(out->points, out->count);
     return c->stroke == STROKE_PIXELS && c->pixel_count > 0;
