@@ -8,7 +8,7 @@ OUT     := build
 SAN     := -fsanitize=address,undefined -fno-omit-frame-pointer
 SQLITE_FLAGS := -DSQLITE_OS_OTHER=1 -DSQLITE_THREADSAFE=0 -DSQLITE_TEMP_STORE=3 -DSQLITE_OMIT_LOAD_EXTENSION \
                 -DSQLITE_OMIT_WAL -DSQLITE_DEFAULT_MEMSTATUS=0
-CFLAGS  := -std=gnu11 -O1 -g -Wall -Wextra -fwrapv -pthread $(SAN) -DKAICANVAS_VERSION=\"0.2.0\" -I$(SRC) -I$(TP) -I$(TP)/sqlite -I$(OUT)
+CFLAGS  := -std=gnu11 -O1 -g -Wall -Wextra -fwrapv -pthread $(SAN) -DKAICANVAS_VERSION=\"1.0.0\" -I$(SRC) -I$(TP) -I$(TP)/sqlite -I$(OUT)
 SOURCES := $(filter-out %_switch.c %/font_system.c %/keyboard_system.c %/sysinfo.c %/main.c %/gfx_gl.c %/inkgl.c %/net.c %/updatefetch.c,$(wildcard $(SRC)/*.c))
 EMBED   := $(OUT)/font_regular_ttf.c $(OUT)/font_bold_ttf.c $(OUT)/about_icon_png.c $(OUT)/brand_seal_png.c \
            $(OUT)/brand_word_png.c $(foreach l,de es fr it ja ko pt zh,$(OUT)/lang_$(l)_txt.c)

@@ -18,11 +18,21 @@ The notes in these pictures are made up, and drawn by a program.
 
 ## What it does
 
-- **Pen, highlighter and eraser**, eight colors and eight widths of each. The
-  pen's lines are smoothed, and can be thinner when fast; the highlighter lets the
-  ink under it show through; the eraser takes whole strokes.
-- **Notebooks with pages**: screen size (16:9), A4 or Letter, on plain, ruled, grid
-  or dotted paper, page by page.
+- **Pen, highlighter and eraser**, eight colors and eight widths of each, and
+  **colors of your own** (hue, saturation, brightness). The pen's lines are smoothed,
+  and can be thinner when fast; the highlighter lets the ink under it show through.
+- **Brushes** for the pen: pen, pencil (with grain), marker, soft brush and
+  calligraphy nib. They are lines, not pictures: sharp at any zoom and in PDFs.
+- **The eraser** takes whole strokes, or cuts them only where it goes.
+- **Text** on the page with the system keyboard: several lines, any color and size;
+  move it and edit it later.
+- **Shapes**: lines, rectangles, ellipses and arrows.
+- **Layers**: up to 16 per page, each with a name, shown or hidden, and an opacity.
+- **Symmetry**: a vertical axis, a horizontal one or both, that you can move.
+- **Pixel art**: pixel paper 8, 16, 32 or 64 cells across, where the pen and the
+  highlighter fill whole cells; it's saved also as a PNG at one pixel per cell.
+- **Notebooks with pages**: screen size (16:9), A4 or Letter, on blank, ruled, grid,
+  dotted or pixel paper, page by page. The guides can be hidden.
 - **Saved as you draw**: each stroke when it ends, grouped within half a second, in a
   database that simulated power cuts couldn't break on the PC. If the card is full
   KaiCanvas says so, keeps what you draw and saves it when there's room.
@@ -31,9 +41,9 @@ The notes in these pictures are made up, and drawn by a program.
 - **A library** with covers, sorting, recents and a trash. Titles in any alphabet.
 - **Backups**: three per notebook, a day apart. A damaged notebook offers its last one,
   and the damaged file is kept.
-- **Pages as pictures**: the + menu saves the page, or every page, as a PNG (twice
-  the page's size in points: 1920 x 1080 for a 16:9 page), in the `exports` folder,
-  never over another picture.
+- **Pages as pictures and PDFs**: the + menu saves the page, or every page, as a PNG
+  (twice the page's size in points: 1920 x 1080 for a 16:9 page) or as a vector PDF
+  whose text can be searched, in the `exports` folder, never over another file.
 - **Nine languages**: English, Español, Deutsch, Français, Italiano, Português,
   日本語, 한국어 and 中文 (Settings > Display > Language); the Kai apps' + menu, Settings,
   accent colors and backgrounds; touch and buttons everywhere. Drawn at 1080p on the
@@ -43,12 +53,11 @@ The notes in these pictures are made up, and drawn by a program.
 
 ## What it doesn't do (yet)
 
-- **No text**: titles are typed, pages only have ink.
-- **No PDF**: neither writing on one nor exporting to it.
+- **No writing on a PDF**: KaiCanvas exports PDFs, but doesn't open them.
 - **No palm rejection**: the screen can't tell a stylus from a finger and feels no
   pressure. KaiCanvas leaves out touches that come after a stroke began, and
   Settings can keep the bottom of the canvas for your hand; that's all.
-- **No layers, shapes, pictures or infinite canvas**, and the eraser can't cut a stroke.
+- **No pictures on a page, lasso selection or infinite canvas** yet.
 - **The Joy-Con mouse is new** and hardly tried: it's off until you turn it on.
 
 ## Install
