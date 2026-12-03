@@ -48,6 +48,9 @@ void canvasFree(Canvas *c)
     free(c->erasing);
     c->erasing = NULL;
     c->erasing_capacity = 0;
+    free(c->cut_path);
+    c->cut_path = NULL;
+    c->cut_count = c->cut_capacity = 0;
 }
 
 bool canvasReady(const App *app)

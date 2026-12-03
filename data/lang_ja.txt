@@ -246,6 +246,9 @@ Ellipse
 Eraser
 消しゴム
 
+Erases
+消し方
+
 Everything is saved now.
 すべて保存しました。
 
@@ -479,6 +482,9 @@ One finger
 
 Only %d pictures could be saved in exports, the first one: %s
 exports に保存できた画像は %d 枚だけです。最初の画像: %s
+
+Only where it goes
+なぞった部分だけ
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 オープンソース (AGPL 3.0)  ·  作者 Mizuiro
@@ -773,6 +779,9 @@ Where notebooks are, and how new ones begin.
 
 Who made KaiCanvas, and its licenses.
 KaiCanvas の作者とライセンス。
+
+Whole strokes
+線ごと
 
 Width
 太さ

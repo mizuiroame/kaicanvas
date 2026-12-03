@@ -246,6 +246,9 @@ Ellipse
 Eraser
 橡皮擦
 
+Erases
+擦除方式
+
 Everything is saved now.
 现在已全部保存。
 
@@ -479,6 +482,9 @@ One finger
 
 Only %d pictures could be saved in exports, the first one: %s
 只有 %d 张图片能保存到 exports，第一张：%s
+
+Only where it goes
+仅擦过的部分
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 开源（AGPL 3.0）  ·  作者 Mizuiro
@@ -773,6 +779,9 @@ Where notebooks are, and how new ones begin.
 
 Who made KaiCanvas, and its licenses.
 KaiCanvas 的作者及其许可证。
+
+Whole strokes
+整条笔画
 
 Width
 粗细

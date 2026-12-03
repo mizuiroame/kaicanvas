@@ -6,12 +6,14 @@
 #include <string.h>
 
 #include "app.h"
+#include "inkcut.h"
 #include "inktext.h"
 #include "shape.h"
 #include "lang.h"
 
 #define TOUCHED_MAX 256
 #define SMOOTHING_STEP 25
+#define CUT_PIECES_MAX 256  // Of one stroke cut by one pass: more are left out (erased).
 
 static void reloadPage(App *app)
 {
@@ -195,6 +197,18 @@ static bool rememberErased(Canvas *c, int64_t id)
     return true;
 }
 
+static void rememberPath(Canvas *c, float x, float y)
+{
+    if (c->cut_count == c->cut_capacity) {
+        int capacity = c->cut_capacity ? c->cut_capacity * 2 : 256;
+        InkPoint *more = realloc(c->cut_path, (size_t)capacity * sizeof(*more));
+        if (!more)
+            return;  // The path so far is what cuts.
+        c->cut_path = more, c->cut_capacity = capacity;
+    }
+    c->cut_path[c->cut_count++] = (InkPoint){(int32_t)lroundf(x), (int32_t)lroundf(y), 0};
+}
+
 // Hides what the eraser goes over, until it's lifted.
 static void eraseTo(App *app, float x, float y)
 {
@@ -213,6 +227,8 @@ static void eraseTo(App *app, float x, float y)
     }
     c->erase_x = x;
     c->erase_y = y;
+    if (app->prefs.eraser_cuts)
+        rememberPath(c, x, y);
 }
 
 static int compareIds(const void *a, const void *b)
@@ -221,18 +237,104 @@ static int compareIds(const void *a, const void *b)
     return x < y ? -1 : x > y;
 }
 
+void canvasEraseItems(App *app, const int64_t *ids, int count)
+{
+    Canvas *c = &app->canvas;
+    int64_t *sorted = count > 0 ? malloc((size_t)count * sizeof(*sorted)) : NULL;
+    if (!sorted)
+        return;
+    memcpy(sorted, ids, (size_t)count * sizeof(*sorted));
+    qsort(sorted, (size_t)count, sizeof(*sorted), compareIds);
+    InkBox changed = inkBoxEmpty();
+    for (int i = 0; i < count; i++) {
+        InkItem *item = pageFind(&c->page, sorted[i]);
+        changed = item ? inkBoxJoin(changed, item->box) : changed;
+    }
+    if (pageErase(&c->page, sorted, count, c->info.next_op)) {
+        if (!saverErase(c->page.id, sorted, count, c->info.next_op, appNow()))
+            reloadPage(app);
+        c->info.next_op++;
+        tilesStale(&c->tiles, changed);
+    }
+    free(sorted);
+}
+
+static float eraserRadius(const App *app)
+{
+    return (float)toolWidth(TOOL_ERASER, app->prefs.eraser_width) / 2.0f;
+}
+
+void canvasCutPieces(App *app, void (*fn)(void *context, const InkItem *piece), void *context)
+{
+    Canvas *c = &app->canvas;
+    InkItem pieces[CUT_PIECES_MAX];
+    if (c->stroke != STROKE_ERASING || !app->prefs.eraser_cuts)
+        return;
+    for (int i = 0; i < c->erasing_count; i++) {
+        const InkItem *item = pageFind(&c->page, c->erasing[i]);
+        int n = item ? inkCut(item, c->cut_path, c->cut_count, eraserRadius(app), pieces, CUT_PIECES_MAX) : 0;
+        for (int k = 0; k < n; k++) {
+            fn(context, &pieces[k]);
+            inkItemFree(&pieces[k]);
+        }
+        if (n == INK_CUT_UNTOUCHED && item)
+            fn(context, item);
+    }
+}
+
+// What the eraser that cuts went over, replaced by what's left of it (texts go whole).
+static void endCutting(App *app)
+{
+    Canvas *c = &app->canvas;
+    InkItem *all = NULL;
+    int count = 0, kept = 0;
+    int64_t *gone = malloc((size_t)c->erasing_count * sizeof(*gone));
+    for (int i = 0; gone && i < c->erasing_count; i++) {
+        InkItem *item = pageFind(&c->page, c->erasing[i]), pieces[CUT_PIECES_MAX];
+        if (!item)
+            continue;
+        int n = inkCut(item, c->cut_path, c->cut_count, eraserRadius(app), pieces, CUT_PIECES_MAX);
+        InkItem *more = n > 0 ? realloc(all, (size_t)(count + n) * sizeof(*more)) : all;
+        if (n == INK_CUT_UNTOUCHED && item->kind != INK_TEXT) {
+            item->hidden = false;  // Near, but not under it.
+            continue;
+        }
+        if (n == INK_CUT_NO_MEMORY || (n > 0 && !more)) {
+            for (int k = 0; k < n; k++)
+                inkItemFree(&pieces[k]);
+            item->hidden = false;
+            continue;
+        }
+        all = more;
+        memcpy(all + count, pieces, (size_t)(n > 0 ? n : 0) * sizeof(*pieces));
+        count += n > 0 ? n : 0;
+        gone[kept++] = c->erasing[i];
+        item->hidden = false;
+        tilesStale(&c->tiles, item->box);
+    }
+    if (count == 0)
+        canvasEraseItems(app, gone, kept);  // Nothing left of them: as the other eraser (format 1 stays).
+    else if (!canvasReplace(app, gone, kept, all, count))
+        appNotice(app, NOTICE_ERROR, T("This page is full: go on in another."));
+    free(all);
+    free(gone);
+}
+
 static void endErasing(App *app)
 {
     Canvas *c = &app->canvas;
-    if (c->erasing_count == 0)
-        return;
-    qsort(c->erasing, (size_t)c->erasing_count, sizeof(*c->erasing), compareIds);
-    if (pageErase(&c->page, c->erasing, c->erasing_count, c->info.next_op)) {
-        if (!saverErase(c->page.id, c->erasing, c->erasing_count, c->info.next_op, appNow()))
-            reloadPage(app);
-        c->info.next_op++;
+    if (c->erasing_count > 0 && app->prefs.eraser_cuts) {
+        endCutting(app);
+    } else if (c->erasing_count > 0) {
+        for (int i = 0; i < c->erasing_count; i++) {
+            InkItem *item = pageFind(&c->page, c->erasing[i]);
+            if (item)
+                item->hidden = false;
+        }
+        canvasEraseItems(app, c->erasing, c->erasing_count);
     }
     c->erasing_count = 0;
+    c->cut_count = 0;
 }
 
 static void cancelErasing(Canvas *c)
@@ -265,6 +367,7 @@ void drawBegin(App *app, float x, float y, DrawBy by)
         c->erase_x = x, c->erase_y = y;  // Here, where the hand was: pixels.
     } else if (app->prefs.tool == TOOL_ERASER) {
         c->stroke = STROKE_ERASING;
+        c->cut_count = 0;
         eraseTo(app, px, py);
     } else if (app->prefs.tool == TOOL_TEXT) {
         c->stroke = STROKE_TEXT;

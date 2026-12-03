@@ -53,8 +53,14 @@ static bool pageRect(const App *app, int r[4])
     return r[2] > 0 && r[3] > 0;
 }
 
+static void showPiece(void *context, const InkItem *piece)
+{
+    inkStrokeShow(*(const InkView *)context, piece->kind, piece->color, piece->points, piece->count);
+}
+
 static void drawStroke(App *app, InkView view)
 {
+    canvasCutPieces(app, showPiece, &view);
     static InkPoint points[INK_POINTS_MAX + STROKE_TAIL_MAX];
     const Canvas *c = &app->canvas;
     if (c->stroke != STROKE_INK)

@@ -246,6 +246,9 @@ Ellipse
 Eraser
 Radierer
 
+Erases
+Radiert
+
 Everything is saved now.
 Jetzt ist alles gespeichert.
 
@@ -479,6 +482,9 @@ Ein Finger
 
 Only %d pictures could be saved in exports, the first one: %s
 Nur %d Bilder ließen sich in exports speichern, das erste: %s
+
+Only where it goes
+Nur wo er entlangfährt
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Open Source (AGPL 3.0)  ·  von Mizuiro
@@ -773,6 +779,9 @@ Wo die Notizbücher liegen und wie neue beginnen.
 
 Who made KaiCanvas, and its licenses.
 Wer KaiCanvas gemacht hat, und seine Lizenzen.
+
+Whole strokes
+Ganze Striche
 
 Width
 Breite

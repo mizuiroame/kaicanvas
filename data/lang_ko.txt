@@ -246,6 +246,9 @@ Ellipse
 Eraser
 지우개
 
+Erases
+지우기
+
 Everything is saved now.
 이제 모두 저장됐어요.
 
@@ -479,6 +482,9 @@ One finger
 
 Only %d pictures could be saved in exports, the first one: %s
 exports에 저장한 이미지는 %d장뿐이에요. 첫 이미지: %s
+
+Only where it goes
+지나간 곳만
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 오픈 소스 (AGPL 3.0)  ·  제작 Mizuiro
@@ -773,6 +779,9 @@ Where notebooks are, and how new ones begin.
 
 Who made KaiCanvas, and its licenses.
 KaiCanvas를 만든 사람과 라이선스.
+
+Whole strokes
+획 전체
 
 Width
 굵기

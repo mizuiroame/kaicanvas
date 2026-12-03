@@ -21,7 +21,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_ERASES,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -259,6 +259,9 @@ static int toolRows(App *app, PanelRow *rows)
     if (tool != TOOL_HAND)
         rows[n++] = number(R_WIDTH, tool == TOOL_TEXT ? N_("Size") : N_("Width"), "%g pt",
                            toolWidth(tool, *canvasWidth(app)) / 64.0, NULL);
+    if (tool == TOOL_ERASER)
+        rows[n++] = named(R_ERASES, ROW_STEP, N_("Erases"),
+                          app->prefs.eraser_cuts ? N_("Only where it goes") : N_("Whole strokes"), NULL);
     if (tool == TOOL_TEXT && textChosen(app)) {
         rows[n++] = row(R_TEXT_EDIT, ROW_ACTION, N_("Edit the chosen text"), NULL);
         rows[n++] = row(R_TEXT_DELETE, ROW_ACTION, N_("Delete the chosen text"), NULL);
@@ -493,6 +496,9 @@ static void doTool(App *app, int id, int step)
         break;
     case R_PAGE_PAPER:
         canvasSetPaper(app, (Paper)wrap((int)app->canvas.page.paper, step, PAPER_COUNT));
+        break;
+    case R_ERASES:
+        app->prefs.eraser_cuts = !app->prefs.eraser_cuts;
         break;
     case R_SHAPE:
         app->prefs.shape = wrap(app->prefs.shape, step, SHAPE_COUNT);

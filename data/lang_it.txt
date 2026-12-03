@@ -246,6 +246,9 @@ Ellisse
 Eraser
 Gomma
 
+Erases
+Cancella
+
 Everything is saved now.
 Ora è tutto salvato.
 
@@ -479,6 +482,9 @@ Un dito
 
 Only %d pictures could be saved in exports, the first one: %s
 Solo %d immagini si sono potute salvare in exports, la prima: %s
+
+Only where it goes
+Solo dove passa
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Open source (AGPL 3.0)  ·  di Mizuiro
@@ -773,6 +779,9 @@ Dove sono i quaderni, e come iniziano quelli nuovi.
 
 Who made KaiCanvas, and its licenses.
 Chi ha fatto KaiCanvas, e le sue licenze.
+
+Whole strokes
+Tratti interi
 
 Width
 Spessore

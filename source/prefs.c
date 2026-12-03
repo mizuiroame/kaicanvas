@@ -48,7 +48,7 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
     memcpy(out, list, sizeof(list));
 }
 
-#define EXTRAS 8
+#define EXTRAS 9
 
 static void extrasOf(Prefs *p, Number out[EXTRAS])
 {
@@ -60,6 +60,7 @@ static void extrasOf(Prefs *p, Number out[EXTRAS])
     out[5] = (Number){"shape", &p->shape, NULL, SHAPE_COUNT - 1};
     out[6] = (Number){"guides_hidden", NULL, &p->guides_hidden, 1};
     out[7] = (Number){"export_guides", NULL, &p->export_guides, 1};
+    out[8] = (Number){"eraser_cuts", NULL, &p->eraser_cuts, 1};
 }
 
 // The palette's colors changed by hand (inktools.h's TOOL_CUSTOM | 0xRRGGBB, or 0).

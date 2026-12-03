@@ -125,6 +125,8 @@ typedef struct {
     int64_t *erasing;       // What the eraser went over in this stroke,
     int erasing_count, erasing_capacity;
     float erase_x, erase_y; // and where it was, units.
+    InkPoint *cut_path;     // Where the eraser that cuts went in this stroke, units.
+    int cut_count, cut_capacity;
     StickCursor cursor;     // Layout pixels.
     bool cursor_shown;
     // The text tool (app_text.c).
@@ -287,6 +289,10 @@ void appEditColor(App *app);
 void appEditPaper(App *app);
 // Hides the paper's guides while drawing, or shows them again (kept in settings).
 void canvasToggleGuides(App *app);
+// Each piece left of what the eraser that cuts is going over (for drawing them until it's lifted).
+void canvasCutPieces(App *app, void (*fn)(void *context, const InkItem *piece), void *context);
+// Erases these items as the eraser does (one operation).
+void canvasEraseItems(App *app, const int64_t *ids, int count);
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.

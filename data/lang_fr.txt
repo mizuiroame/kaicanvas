@@ -246,6 +246,9 @@ Ellipse
 Eraser
 Gomme
 
+Erases
+Efface
+
 Everything is saved now.
 Tout est enregistré.
 
@@ -479,6 +482,9 @@ Un doigt
 
 Only %d pictures could be saved in exports, the first one: %s
 Seules %d images ont pu être enregistrées dans exports, la première : %s
+
+Only where it goes
+Seulement où elle passe
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Open source (AGPL 3.0)  ·  par Mizuiro
@@ -773,6 +779,9 @@ Où sont les carnets, et comment les nouveaux commencent.
 
 Who made KaiCanvas, and its licenses.
 Qui a fait KaiCanvas, et ses licences.
+
+Whole strokes
+Traits entiers
 
 Width
 Épaisseur

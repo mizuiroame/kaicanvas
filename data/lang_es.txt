@@ -245,6 +245,9 @@ Elipse
 Eraser
 Borrador
 
+Erases
+Borra
+
 Everything is saved now.
 Ya está todo guardado.
 
@@ -478,6 +481,9 @@ Un dedo
 
 Only %d pictures could be saved in exports, the first one: %s
 Solo se pudieron guardar %d imágenes en exports, la primera: %s
+
+Only where it goes
+Solo por donde pasa
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Código abierto (AGPL 3.0)  ·  por Mizuiro
@@ -772,6 +778,9 @@ Dónde están los cuadernos y cómo empiezan los nuevos.
 
 Who made KaiCanvas, and its licenses.
 Quién hizo KaiCanvas, y sus licencias.
+
+Whole strokes
+Trazos enteros
 
 Width
 Grosor

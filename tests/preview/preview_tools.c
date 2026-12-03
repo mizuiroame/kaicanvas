@@ -32,7 +32,15 @@ static void closePanel(void)
     expect(g_app.panel == PANEL_NONE && g_app.view == VIEW_CANVAS, "back on the page");
 }
 
+static float screenX(int32_t x)
+{
+    return g_app.canvas.view.x + (float)x * g_app.canvas.view.scale;
+}
 
+static float screenY(int32_t y)
+{
+    return g_app.canvas.view.y + (float)y * g_app.canvas.view.scale;
+}
 
 static void shapesByTouch(void)
 {
@@ -158,6 +166,45 @@ static void guidesByTouchAndButtons(void)
     closePanel();
 }
 
+static void cutByTouchAndButtons(void)
+{
+    tap(HIT_TOOL, TOOL_ERASER);
+    g_app.prefs.eraser_cuts = false;
+    tap(HIT_TOOLS, 0);
+    int row = panelRow("Erases");
+    expect(row >= 0, "the eraser's tools have Erases");
+    tap(HIT_ROW_STEP, row * 2 + 1);
+    expect(g_app.prefs.eraser_cuts, "a tap: only where it goes");
+    shot("19a-canvas-eraser-cuts");
+    closePanel();
+    tap(HIT_TOOL, TOOL_PEN);
+    tap(HIT_TOOL, TOOL_ERASER);
+    expect(g_app.prefs.eraser_cuts, "it stays so");
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = row;
+    press(HidNpadButton_Right);
+    expect(!g_app.prefs.eraser_cuts, "right on it: whole strokes again");
+    press(HidNpadButton_Right);
+    closePanel();
+    const InkItem *r = NULL;
+    const Page *p = &g_app.canvas.page;
+    for (int i = 0; i < p->item_count; i++)
+        r = !r && pageShows(&p->items[i]) && p->items[i].count == 5 ? &p->items[i] : r;  // The rectangle, first.
+    int before = shownNow();
+    int64_t rect = r->id;
+    float x = screenX((r->box.x0 + r->box.x1) / 2), y0 = screenY(r->box.y0) - 30, y1 = screenY(r->box.y1) + 30;
+    fingerStroke(x, y0, x, y1, 0);
+    // The rectangle and what else the line crosses (waves, the arrow): each in two, the rectangle replaced.
+    expect(shownNow() > before + 1 && !pageShows(pageFind(&g_app.canvas.page, rect)), "the rectangle cut in two");
+    settle();
+    shot("19b-canvas-cut");
+    press(HidNpadButton_Y);
+    expect(shownNow() == before, "Y puts it back whole");
+    g_app.prefs.eraser_cuts = false;
+    tap(HIT_TOOL, TOOL_PEN);
+}
+
+
 
 
 
@@ -168,4 +215,5 @@ void toolScenes(void)
     colorsByTouchAndButtons();
     paperByMenu();
     guidesByTouchAndButtons();
+    cutByTouchAndButtons();
 }
