@@ -150,6 +150,9 @@ Black
 Blue
 ブルー
 
+Brightness
+明るさ
+
 Brown
 ブラウン
 
@@ -191,6 +194,9 @@ Credits and licenses
 
 Cursor speed
 カーソルの速さ
+
+Custom
+カスタム
 
 Damaged
 破損
@@ -299,6 +305,9 @@ How soft the picture behind is.
 
 How strokes are made, and the hand and the sticks.
 線の描き方、手を置く場所、スティック。
+
+Hue
+色相
 
 It can be put back from the Trash tab.
 ゴミ箱タブから元に戻せます。
@@ -468,6 +477,9 @@ Open source (AGPL 3.0)  ·  by Mizuiro
 Orange
 オレンジ
 
+Original color
+元の色
+
 Page
 ページ
 
@@ -524,6 +536,9 @@ Right
 
 Ruled
 罫線
+
+Saturation
+彩度
 
 Save every page as a picture
 すべてのページを画像で保存

@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "app.h"
+#include "hsv.h"
 #include "shape.h"
 #include "buttons.h"
 #include "inkview.h"
@@ -21,7 +22,7 @@ enum {
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
     R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE,
-    R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW,
+    R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
 static const char *const COLOR_NAMES[2][TOOL_COLORS] = {
@@ -184,6 +185,50 @@ static int newRows(const App *app, PanelRow *rows)
     return 4;
 }
 
+static int wrap(int v, int step, int count);
+
+// The chosen color as hue, saturation and brightness, and its original back if it was changed.
+static int colorRows(App *app, PanelRow *rows)
+{
+    Tool tool = (Tool)app->prefs.tool;
+    Hsv c = hsvFromRgb(toolColor(tool, *canvasColor(app)));
+    int n = 0;
+    rows[n++] = number(R_HUE, N_("Hue"), "%g°", c.hue * 360.0 / HSV_HUE_STEPS, NULL);
+    rows[n++] = number(R_SATURATION, N_("Saturation"), "%g %%", c.saturation * 100.0 / HSV_LEVEL_STEPS, NULL);
+    rows[n++] = number(R_BRIGHTNESS, N_("Brightness"), "%g %%", c.value * 100.0 / HSV_LEVEL_STEPS, NULL);
+    if (toolIsCustom(tool, *canvasColor(app)))
+        rows[n++] = row(R_ORIGINAL, ROW_ACTION, N_("Original color"), NULL);
+    return n;
+}
+
+static int stepped(int v, int step, int most)
+{
+    v += step;
+    return v < 0 ? 0 : v > most ? most : v;
+}
+
+static void stepColor(App *app, int id, int step)
+{
+    Hsv c = hsvFromRgb(toolColor((Tool)app->prefs.tool, *canvasColor(app)));
+    if (id == R_HUE)
+        c.hue = wrap(c.hue, step, HSV_HUE_STEPS);
+    else if (id == R_SATURATION)
+        c.saturation = stepped(c.saturation, step, HSV_LEVEL_STEPS);
+    else
+        c.value = stepped(c.value, step, HSV_LEVEL_STEPS);
+    canvasSetCustom(app, (int)(TOOL_CUSTOM | hsvToRgb(c)));
+}
+
+void appEditColor(App *app)
+{
+    appOpenPanel(app, PANEL_TOOLS);
+    PanelRow rows[PANEL_ROWS_MAX];
+    int n = appPanelRows(app, rows);
+    for (int i = 0; i < n; i++)
+        if (rows[i].id == R_HUE)
+            *appPanelCursor(app) = i;
+}
+
 static int toolRows(App *app, PanelRow *rows)
 {
     Tool tool = (Tool)app->prefs.tool;
@@ -192,7 +237,12 @@ static int toolRows(App *app, PanelRow *rows)
     if (tool == TOOL_SHAPE)
         rows[n++] = named(R_SHAPE, ROW_STEP, N_("Shape"), shapeName((ShapeKind)app->prefs.shape), NULL);
     if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_TEXT || tool == TOOL_SHAPE)
-        rows[n++] = named(R_COLOR, ROW_STEP, N_("Color"), COLOR_NAMES[tool == TOOL_MARKER][*canvasColor(app)], NULL);
+    {
+        bool custom = toolIsCustom(tool, *canvasColor(app));
+        rows[n++] = named(R_COLOR, ROW_STEP, N_("Color"),
+                          custom ? N_("Custom") : COLOR_NAMES[tool == TOOL_MARKER][*canvasColor(app)], NULL);
+        n += colorRows(app, rows + n);
+    }
     if (tool != TOOL_HAND)
         rows[n++] = number(R_WIDTH, tool == TOOL_TEXT ? N_("Size") : N_("Width"), "%g pt",
                            toolWidth(tool, *canvasWidth(app)) / 64.0, NULL);
@@ -415,6 +465,15 @@ static void doTool(App *app, int id, int step)
         break;
     case R_COLOR:
         canvasStepColor(app, step);
+        break;
+    case R_HUE:
+    case R_SATURATION:
+    case R_BRIGHTNESS:
+        stepColor(app, id, step);
+        break;
+    case R_ORIGINAL:
+        canvasSetCustom(app, 0);
+        appSaveSettings(app);  // Kept as the steps are.
         break;
     case R_WIDTH:
         canvasStepWidth(app, step);

@@ -69,6 +69,10 @@ bool appInit(App *app, const char *folder)
     settingsPath(app, path, sizeof(path));
     if (!prefsLoad(&app->prefs, path))
         appLog("settings: can't be read");
+    for (int i = 0; i < TOOL_COLORS; i++) {
+        toolSetCustom(false, i, app->prefs.pen_custom[i]);
+        toolSetCustom(true, i, app->prefs.marker_custom[i]);
+    }
     themeApply(app->prefs.accent);
     snprintf(path, sizeof(path), "%s/lang", folder);
     languagesFind(path);

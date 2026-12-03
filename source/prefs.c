@@ -60,6 +60,28 @@ static void extrasOf(Prefs *p, Number out[EXTRAS])
     out[5] = (Number){"shape", &p->shape, NULL, SHAPE_COUNT - 1};
 }
 
+// The palette's colors changed by hand (inktools.h's TOOL_CUSTOM | 0xRRGGBB, or 0).
+#define CUSTOMS (2 * TOOL_COLORS)
+#define ALL (NUMBERS + EXTRAS + CUSTOMS)
+
+static void customsOf(Prefs *p, Number out[CUSTOMS])
+{
+    static const char *const KEYS[CUSTOMS] = {
+        "pen_custom_0",    "pen_custom_1",    "pen_custom_2",    "pen_custom_3",    "pen_custom_4",    "pen_custom_5",
+        "pen_custom_6",    "pen_custom_7",    "marker_custom_0", "marker_custom_1", "marker_custom_2", "marker_custom_3",
+        "marker_custom_4", "marker_custom_5", "marker_custom_6", "marker_custom_7"};
+    for (int i = 0; i < CUSTOMS; i++)
+        out[i] = (Number){KEYS[i], i < TOOL_COLORS ? &p->pen_custom[i] : &p->marker_custom[i - TOOL_COLORS], NULL,
+                          TOOL_CUSTOM | 0xFFFFFF};
+}
+
+static void allOf(Prefs *p, Number out[ALL])
+{
+    numbersOf(p, out);
+    extrasOf(p, out + NUMBERS);
+    customsOf(p, out + NUMBERS + EXTRAS);
+}
+
 void prefsDefaults(Prefs *p)
 {
     memset(p, 0, sizeof(*p));
@@ -119,9 +141,8 @@ static void setLine(Prefs *p, char *line)
         return;
     *eq = 0;
     const char *key = trim(line), *value = trim(eq + 1);
-    Number numbers[NUMBERS + EXTRAS];
-    numbersOf(p, numbers);
-    extrasOf(p, numbers + NUMBERS);
+    Number numbers[ALL];
+    allOf(p, numbers);
     if (!strcmp(key, "language"))
         text(value, p->language, sizeof(p->language));
     else if (!strcmp(key, "background"))
@@ -131,7 +152,7 @@ static void setLine(Prefs *p, char *line)
     else if (!strcmp(key, "update_tag"))
         text(value, p->update_tag, sizeof(p->update_tag));
     else
-        setNumber(numbers, NUMBERS + EXTRAS, key, value);
+        setNumber(numbers, ALL, key, value);
 }
 
 bool prefsLoad(Prefs *p, const char *file)
@@ -152,15 +173,14 @@ bool prefsLoad(Prefs *p, const char *file)
 bool prefsSave(const Prefs *p, const char *file)
 {
     Prefs copy = *p;
-    Number numbers[NUMBERS + EXTRAS];
-    numbersOf(&copy, numbers);
-    extrasOf(&copy, numbers + NUMBERS);
+    Number numbers[ALL];
+    allOf(&copy, numbers);
     char out[4096];
     int n = snprintf(out, sizeof(out), "# KaiCanvas' settings\nlanguage = %s\nbackground = %s\n", p->language,
                      p->background);
     n += snprintf(out + n, sizeof(out) - (size_t)n, "update_checked = %lld\nupdate_tag = %s\n", p->update_checked,
                   p->update_tag);
-    for (int i = 0; i < NUMBERS + EXTRAS; i++)
+    for (int i = 0; i < ALL; i++)
         n += snprintf(out + n, sizeof(out) - (size_t)n, "%s = %d\n", numbers[i].key,
                       numbers[i].flag ? *numbers[i].flag : *numbers[i].value);
     n += snprintf(out + n, sizeof(out) - (size_t)n, MARKER);

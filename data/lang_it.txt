@@ -150,6 +150,9 @@ Nero
 Blue
 Blu
 
+Brightness
+Luminosità
+
 Brown
 Marrone
 
@@ -191,6 +194,9 @@ Riconoscimenti e licenze
 
 Cursor speed
 Velocità del cursore
+
+Custom
+Personalizzato
 
 Damaged
 Danneggiato
@@ -299,6 +305,9 @@ Quanto è morbida l'immagine dietro.
 
 How strokes are made, and the hand and the sticks.
 Come si fanno i tratti, la mano e le levette.
+
+Hue
+Tonalità
 
 It can be put back from the Trash tab.
 Si può ripristinare dalla scheda Cestino.
@@ -468,6 +477,9 @@ Open source (AGPL 3.0)  ·  di Mizuiro
 Orange
 Arancione
 
+Original color
+Colore originale
+
 Page
 Pagina
 
@@ -524,6 +536,9 @@ Destra
 
 Ruled
 A righe
+
+Saturation
+Saturazione
 
 Save every page as a picture
 Salva ogni pagina come immagine

@@ -150,6 +150,9 @@ Preto
 Blue
 Azul
 
+Brightness
+Brilho
+
 Brown
 Marrom
 
@@ -191,6 +194,9 @@ Créditos e licenças
 
 Cursor speed
 Velocidade do cursor
+
+Custom
+Personalizada
 
 Damaged
 Danificado
@@ -299,6 +305,9 @@ O quanto a imagem de fundo fica suave.
 
 How strokes are made, and the hand and the sticks.
 Como os traços são feitos, a mão e os direcionais.
+
+Hue
+Matiz
 
 It can be put back from the Trash tab.
 Ele pode ser recuperado na aba Lixeira.
@@ -468,6 +477,9 @@ Código aberto (AGPL 3.0)  ·  por Mizuiro
 Orange
 Laranja
 
+Original color
+Cor original
+
 Page
 Página
 
@@ -524,6 +536,9 @@ Direita
 
 Ruled
 Pautado
+
+Saturation
+Saturação
 
 Save every page as a picture
 Salvar cada página como imagem

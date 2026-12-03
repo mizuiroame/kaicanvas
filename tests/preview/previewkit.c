@@ -289,3 +289,13 @@ void newNotebook(const char *title)
     expect(g_app.view == VIEW_CANVAS && canvasReady(&g_app), "Create opens the canvas");
     draw();
 }
+
+int panelRow(const char *label)
+{
+    PanelRow rows[PANEL_ROWS_MAX];
+    int n = appPanelRows(&g_app, rows);
+    for (int i = 0; i < n; i++)
+        if (!strcmp(rows[i].label, label))
+            return i;
+    return -1;
+}

@@ -27,6 +27,7 @@ static const struct {
     {"text", testText},
     {"pdf", testPdf},
     {"shape", testShape},
+    {"color", testColor},
 };
 
 static bool wanted(int argc, char **argv, const char *name)

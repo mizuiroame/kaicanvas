@@ -341,6 +341,16 @@ void canvasStepColor(App *app, int by)
     textRestyle(app);
 }
 
+void canvasSetCustom(App *app, int value)
+{
+    drawEnd(app);
+    bool marker = app->prefs.tool == TOOL_MARKER;
+    int index = *canvasColor(app);
+    (marker ? app->prefs.marker_custom : app->prefs.pen_custom)[index] = value;
+    toolSetCustom(marker, index, value);
+    textRestyle(app);
+}
+
 void canvasStepWidth(App *app, int by)
 {
     drawEnd(app);
@@ -489,6 +499,10 @@ void canvasTap(App *app, const HitRegion *r)
         canvasSetTool(app, (Tool)r->arg);
         break;
     case HIT_COLOR:
+        if (*canvasColor(app) == r->arg && app->prefs.tool != TOOL_ERASER && app->prefs.tool != TOOL_HAND) {
+            appEditColor(app);  // The chosen one again: change it.
+            break;
+        }
         drawEnd(app);
         *canvasColor(app) = r->arg;
         textRestyle(app);

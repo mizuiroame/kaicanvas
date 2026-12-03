@@ -149,6 +149,9 @@ Negro
 Blue
 Azul
 
+Brightness
+Brillo
+
 Brown
 Café
 
@@ -190,6 +193,9 @@ Créditos y licencias
 
 Cursor speed
 Velocidad del cursor
+
+Custom
+Personalizado
 
 Damaged
 Dañado
@@ -298,6 +304,9 @@ Qué tan suave se ve la imagen de atrás.
 
 How strokes are made, and the hand and the sticks.
 Cómo se hacen los trazos, la mano y los sticks.
+
+Hue
+Tono
 
 It can be put back from the Trash tab.
 Se puede recuperar en la pestaña Papelera.
@@ -467,6 +476,9 @@ Código abierto (AGPL 3.0)  ·  por Mizuiro
 Orange
 Naranja
 
+Original color
+Color original
+
 Page
 Página
 
@@ -523,6 +535,9 @@ Derecha
 
 Ruled
 Rayado
+
+Saturation
+Saturación
 
 Save every page as a picture
 Guardar cada página como imagen

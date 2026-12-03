@@ -277,7 +277,8 @@ static void pagesScenes(void)
     expect(g_app.panel == PANEL_TOOLS, "- opens the tools");
     shot("15-canvas-tools");
     Paper paper = g_app.canvas.page.paper;
-    g_app.rows_cursor = 3;
+    int paper_row = panelRow("This page's paper");
+    g_app.rows_cursor = paper_row;
     press(HidNpadButton_Right);
     expect(g_app.canvas.page.paper == (paper + 1) % PAPER_COUNT, "Right changes the paper");
     press(HidNpadButton_StickRLeft);
@@ -288,7 +289,7 @@ static void pagesScenes(void)
     shot("16-canvas-grid");
     tap(HIT_TOOLS, 0);
     expect(g_app.panel == PANEL_TOOLS, "the three dots open them too");
-    tap(HIT_ROW_STEP, 3 * 2);
+    tap(HIT_ROW_STEP, paper_row * 2);
     expect(g_app.canvas.page.paper == paper, "the left half changes it back");
     tap(HIT_ROW_STEP, 1);
     expect(g_app.prefs.tool == TOOL_MARKER, "the tool");

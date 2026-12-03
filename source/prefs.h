@@ -5,6 +5,7 @@
 #include <stdbool.h>
 
 #include "background.h"
+#include "inktools.h"
 #include "languages.h"
 #include "page.h"
 
@@ -41,6 +42,7 @@ typedef struct {
     int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
     int text_color, text_size;
     int shape;  // ShapeKind (shape.h).
+    int pen_custom[TOOL_COLORS], marker_custom[TOOL_COLORS];  // As toolSetCustom: 0, the original.
 } Prefs;
 
 void prefsDefaults(Prefs *p);

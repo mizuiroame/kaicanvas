@@ -150,6 +150,9 @@ Black
 Blue
 蓝色
 
+Brightness
+亮度
+
 Brown
 棕色
 
@@ -191,6 +194,9 @@ Credits and licenses
 
 Cursor speed
 光标速度
+
+Custom
+自定义
 
 Damaged
 已损坏
@@ -299,6 +305,9 @@ How soft the picture behind is.
 
 How strokes are made, and the hand and the sticks.
 笔迹的绘制方式、放手区域和摇杆。
+
+Hue
+色相
 
 It can be put back from the Trash tab.
 可在回收站标签页中恢复。
@@ -468,6 +477,9 @@ Open source (AGPL 3.0)  ·  by Mizuiro
 Orange
 橙色
 
+Original color
+原来的颜色
+
 Page
 页面
 
@@ -524,6 +536,9 @@ Right
 
 Ruled
 横线
+
+Saturation
+饱和度
 
 Save every page as a picture
 将每一页保存为图片

@@ -18,6 +18,8 @@ static const int ERASER_WIDTHS[TOOL_WIDTHS] = {INK_PT(4), INK_PT(8), INK_PT(12),
 static const int TEXT_SIZES[TOOL_WIDTHS] = {INK_PT(10), INK_PT(12), INK_PT(14), INK_PT(18),
                                             INK_PT(24), INK_PT(32), INK_PT(48), INK_PT(72)};
 
+static uint32_t g_custom[2][TOOL_COLORS];  // As toolSetCustom: the palette now.
+
 static int inRange(int i, int count)
 {
     return i < 0 ? 0 : i >= count ? count - 1 : i;
@@ -32,7 +34,20 @@ const char *toolName(Tool tool)
 
 uint32_t toolColor(Tool tool, int index)
 {
-    return (tool == TOOL_MARKER ? MARKER_COLORS : PEN_COLORS)[inRange(index, TOOL_COLORS)];
+    int i = inRange(index, TOOL_COLORS);
+    if (toolIsCustom(tool, i))
+        return g_custom[tool == TOOL_MARKER][i] & 0xFFFFFF;
+    return (tool == TOOL_MARKER ? MARKER_COLORS : PEN_COLORS)[i];
+}
+
+void toolSetCustom(bool marker, int index, int value)
+{
+    g_custom[marker][inRange(index, TOOL_COLORS)] = (uint32_t)value & TOOL_CUSTOM ? (uint32_t)value : 0;
+}
+
+bool toolIsCustom(Tool tool, int index)
+{
+    return g_custom[tool == TOOL_MARKER][inRange(index, TOOL_COLORS)] & TOOL_CUSTOM;
 }
 
 int toolWidth(Tool tool, int index)

@@ -150,6 +150,9 @@ Black
 Blue
 파란색
 
+Brightness
+밝기
+
 Brown
 갈색
 
@@ -191,6 +194,9 @@ Credits and licenses
 
 Cursor speed
 커서 속도
+
+Custom
+사용자 지정
 
 Damaged
 손상됨
@@ -299,6 +305,9 @@ How soft the picture behind is.
 
 How strokes are made, and the hand and the sticks.
 선을 그리는 방식, 손 놓는 자리와 스틱.
+
+Hue
+색상
 
 It can be put back from the Trash tab.
 휴지통 탭에서 되돌릴 수 있어요.
@@ -468,6 +477,9 @@ Open source (AGPL 3.0)  ·  by Mizuiro
 Orange
 주황색
 
+Original color
+원래 색
+
 Page
 페이지
 
@@ -524,6 +536,9 @@ Right
 
 Ruled
 줄
+
+Saturation
+채도
 
 Save every page as a picture
 모든 페이지를 이미지로 저장

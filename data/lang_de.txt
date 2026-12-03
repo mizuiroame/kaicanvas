@@ -150,6 +150,9 @@ Schwarz
 Blue
 Blau
 
+Brightness
+Helligkeit
+
 Brown
 Braun
 
@@ -191,6 +194,9 @@ Mitwirkende und Lizenzen
 
 Cursor speed
 Cursor-Tempo
+
+Custom
+Eigene
 
 Damaged
 Beschädigt
@@ -299,6 +305,9 @@ Wie weich das Bild dahinter ist.
 
 How strokes are made, and the hand and the sticks.
 Wie Striche entstehen, dazu Hand und Sticks.
+
+Hue
+Farbton
 
 It can be put back from the Trash tab.
 Es lässt sich im Tab Papierkorb zurückholen.
@@ -468,6 +477,9 @@ Open Source (AGPL 3.0)  ·  von Mizuiro
 Orange
 Orange
 
+Original color
+Ursprüngliche Farbe
+
 Page
 Seite
 
@@ -524,6 +536,9 @@ Rechts
 
 Ruled
 Liniert
+
+Saturation
+Sättigung
 
 Save every page as a picture
 Jede Seite als Bild speichern

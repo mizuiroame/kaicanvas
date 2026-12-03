@@ -24,15 +24,12 @@ static const InkItem *lastItem(void)
     return NULL;
 }
 
-// The row of the tools panel with this label, or -1.
-static int rowOf(const char *label)
+// B closes a panel; on the canvas it would leave it.
+static void closePanel(void)
 {
-    PanelRow rows[PANEL_ROWS_MAX];
-    int n = appPanelRows(&g_app, rows);
-    for (int i = 0; i < n; i++)
-        if (!strcmp(rows[i].label, label))
-            return i;
-    return -1;
+    if (g_app.panel != PANEL_NONE)
+        press(HidNpadButton_B);
+    expect(g_app.panel == PANEL_NONE && g_app.view == VIEW_CANVAS, "back on the page");
 }
 
 
@@ -42,14 +39,14 @@ static void shapesByTouch(void)
     tap(HIT_TOOL, TOOL_SHAPE);
     expect(g_app.prefs.tool == TOOL_SHAPE, "the shapes' button");
     tap(HIT_TOOLS, 0);
-    int row = rowOf("Shape");
+    int row = panelRow("Shape");
     expect(row >= 0, "the tools have a Shape row");
     int was = g_app.prefs.shape;
     tap(HIT_ROW_STEP, row * 2 + 1);
     expect(g_app.prefs.shape == (was + 1) % SHAPE_COUNT, "a tap on its right half changes the shape");
     g_app.prefs.shape = SHAPE_RECTANGLE;
     shot("18a-canvas-shape-tools");
-    press(HidNpadButton_B);
+    closePanel();
     int before = shownNow();
     fingerStroke(700, 390, 880, 500, 0);
     const InkItem *r = lastItem();
@@ -66,22 +63,57 @@ static void shapesByTouch(void)
 static void shapesByButtons(void)
 {
     press(HidNpadButton_Minus);
-    int row = rowOf("Shape");
+    int row = panelRow("Shape");
     g_app.rows_cursor = row;
     int was = g_app.prefs.shape;
     press(HidNpadButton_Right);
     expect(g_app.prefs.shape == (was + 1) % SHAPE_COUNT, "right on Shape changes it");
     g_app.prefs.shape = SHAPE_LINE;
-    press(HidNpadButton_B);
+    closePanel();
     int before = shownNow();
-    g_app.canvas.cursor.x = 1120, g_app.canvas.cursor.y = 600;
+    g_app.canvas.cursor.x = 1150, g_app.canvas.cursor.y = 620;
     padHold(0, 0, 0, 0, 2);
-    padHold(HidNpadButton_ZR, HidNpadButton_ZR, 0, -24000, 30);
+    padHold(HidNpadButton_ZR, HidNpadButton_ZR, -24000, 0, 30);
     expect(g_app.canvas.stroke == STROKE_INK, "ZR drags a shape");
     padHold(0, 0, 0, 0, 2);
     expect(shownNow() == before + 1 && lastItem()->count == 2, "a line, by the stick");
     settle();
     tap(HIT_TOOL, TOOL_PEN);
+}
+
+static void colorsByTouchAndButtons(void)
+{
+    tap(HIT_TOOL, TOOL_PEN);
+    int pen = g_app.prefs.pen_color;
+    if (pen == 2)
+        tap(HIT_COLOR, 3);
+    tap(HIT_COLOR, 2);
+    expect(g_app.prefs.pen_color == 2 && g_app.panel == PANEL_NONE, "a tap on a swatch chooses it");
+    tap(HIT_COLOR, 2);
+    int hue = panelRow("Hue");
+    expect(g_app.panel == PANEL_TOOLS && hue >= 0 && g_app.rows_cursor == hue, "again: its hue, in the tools");
+    uint32_t red = toolColor(TOOL_PEN, 2);
+    tap(HIT_ROW_STEP, hue * 2 + 1);
+    tap(HIT_ROW_STEP, hue * 2 + 1);
+    expect(toolColor(TOOL_PEN, 2) != red && toolIsCustom(TOOL_PEN, 2), "its right half turns the hue");
+    int bright = panelRow("Brightness");
+    g_app.rows_cursor = bright;
+    uint32_t was = toolColor(TOOL_PEN, 2);
+    press(HidNpadButton_Left);
+    expect(toolColor(TOOL_PEN, 2) != was, "left on Brightness darkens it");
+    shot("21a-canvas-color");
+    closePanel();
+    int before = shownNow();
+    fingerStroke(260, 600, 560, 620, 0);
+    expect(shownNow() == before + 1 && lastItem()->color == toolColor(TOOL_PEN, 2), "drawn in it");
+    tap(HIT_COLOR, 2);
+    int original = panelRow("Original color");
+    expect(original >= 0, "a changed color offers its original");
+    tap(HIT_ROW, original);
+    expect(toolColor(TOOL_PEN, 2) == 0xD92D2D && !toolIsCustom(TOOL_PEN, 2), "and gives it back");
+    expect(lastItem() && lastItem()->color != 0xD92D2D, "what was drawn keeps its color");
+    closePanel();
+    g_app.prefs.pen_color = pen;
 }
 
 
@@ -91,4 +123,5 @@ void toolScenes(void)
 {
     shapesByTouch();
     shapesByButtons();
+    colorsByTouchAndButtons();
 }
