@@ -28,6 +28,13 @@ static inline bool inkLayerHasItems(const Page *page, int index, InkBox box)
     return false;
 }
 
+// How a stroke's coverage is made (inkcpu.c's maskCapsule, inkgl.c's capsule shader): 0 a pen's, 1 with the
+// pencil's grain, 2 the soft brush's. And how much of its color goes over what's under it.
+static inline int inkShading(InkKind kind)
+{
+    return kind == INK_PENCIL ? 1 : kind == INK_SOFT ? 2 : 0;
+}
+
 // Pixel = (unit - origin) * scale.
 typedef struct {
     float ox, oy, scale;

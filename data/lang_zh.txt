@@ -174,8 +174,14 @@ Brightness
 Brown
 棕色
 
+Brush
+笔刷
+
 By name
 按名称
+
+Calligraphy
+书法
 
 Can't be opened
 无法打开
@@ -435,6 +441,9 @@ Making the picture...
 Making the pictures...
 正在生成图片...
 
+Marker
+马克笔
+
 Medium
 中
 
@@ -561,6 +570,9 @@ Paper
 Pen
 钢笔
 
+Pencil
+铅笔
+
 Pictures
 图片
 
@@ -659,6 +671,9 @@ Size
 
 Smoothing
 平滑
+
+Soft brush
+柔边笔刷
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 笔迹的平滑方式与 perfect-freehand 相同（Stephen Ruiz，MIT）。笔记本：SQLite（公有领域）。图片与文字：stb_image 和 stb_truetype（公有领域）。

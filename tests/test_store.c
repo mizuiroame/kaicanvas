@@ -242,8 +242,9 @@ static void hostileSql(void)
         {"CREATE TABLE other(a)", STORE_FOREIGN},
         {"DROP INDEX ops_page", STORE_FOREIGN},
         {"ALTER TABLE items ADD COLUMN extra", STORE_FOREIGN},
-        {"PRAGMA user_version=5", STORE_NEWER},
-        {"PRAGMA user_version=4", STORE_OK},  // Format 4 (layers): this version's own.
+        {"PRAGMA user_version=6", STORE_NEWER},
+        {"PRAGMA user_version=5", STORE_OK},  // Format 5 (brushes): this version's own.
+        {"PRAGMA user_version=4", STORE_OK},  // Format 4 (layers).
         {"PRAGMA user_version=3", STORE_OK},  // Format 3 (pixel art).
         {"INSERT INTO meta VALUES('layers 1', x'010200006400000100640003616263')", STORE_OK},
         {"INSERT INTO meta VALUES('layers 1', x'010200006400000000640000')", STORE_DAMAGED},  // Twice id 0.
@@ -251,6 +252,9 @@ static void hostileSql(void)
         {"INSERT INTO meta VALUES('layers 1', 'text')", STORE_DAMAGED},
         {"INSERT INTO meta VALUES('layers 1', x'01010000FF0000')", STORE_DAMAGED},  // 255 %.
         {"INSERT INTO meta VALUES('layers 99', x'0100')", STORE_OK},  // Another page's.
+        {"UPDATE items SET kind=5 WHERE id=2", STORE_OK},  // A pencil's (format 5).
+        {"UPDATE items SET kind=7 WHERE id=2", STORE_OK},  // A soft brush's.
+        {"UPDATE items SET kind=8 WHERE id=2", STORE_DAMAGED},
         {"UPDATE items SET layer=70000", STORE_DAMAGED},
         {"UPDATE items SET layer=-1", STORE_DAMAGED},
         {"UPDATE items SET layer=3", STORE_OK},  // A layer the page doesn't have: not drawn, kept.

@@ -211,10 +211,10 @@ static void pixelsByTouchAndButtons(void)
     Paper was = g_app.canvas.page.paper;
     tap(HIT_TOOL, TOOL_PEN);
     tap(HIT_TOOLS, 0);
-    int row = panelRow("This page's paper");
     for (int i = 0; i < PAPER_COUNT && g_app.canvas.page.paper != PAPER_PIXEL16; i++)
-        tap(HIT_ROW_STEP, row * 2 + 1);
+        tap(HIT_ROW_STEP, panelRow("This page's paper") * 2 + 1);  // The Brush row goes on pixels.
     expect(g_app.canvas.page.paper == PAPER_PIXEL16, "the page's paper: pixels, 16 across");
+    expect(panelRow("Brush") < 0, "no Brush row on pixels: the pen fills cells");
     closePanel();
     int before = shownNow();
     fingerStroke(700, 300, 1000, 330, 0);
@@ -234,6 +234,7 @@ static void pixelsByTouchAndButtons(void)
     for (int i = 0; i < PAPER_COUNT && g_app.canvas.page.paper != was; i++)
         press(HidNpadButton_Left);
     expect(g_app.canvas.page.paper == was, "left on it, back to the paper it had");
+    expect(g_app.rows_cursor == panelRow("This page's paper"), "the cursor stays on it as the Brush row comes back");
     closePanel();
 }
 

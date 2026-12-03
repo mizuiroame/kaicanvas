@@ -174,8 +174,14 @@ Brightness
 Brown
 ブラウン
 
+Brush
+ブラシ
+
 By name
 名前順
+
+Calligraphy
+カリグラフィー
 
 Can't be opened
 開けません
@@ -435,6 +441,9 @@ Making the picture...
 Making the pictures...
 画像を作成中...
 
+Marker
+マーカー
+
 Medium
 中
 
@@ -561,6 +570,9 @@ Paper
 Pen
 ペン
 
+Pencil
+鉛筆
+
 Pictures
 画像
 
@@ -659,6 +671,9 @@ Size
 
 Smoothing
 手ぶれ補正
+
+Soft brush
+ソフトブラシ
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 線は perfect-freehand (Stephen Ruiz、MIT) と同じ方法でなめらかにしています。ノート: SQLite (パブリックドメイン)。画像と文字: stb_image、stb_truetype (パブリックドメイン)。

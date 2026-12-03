@@ -174,8 +174,14 @@ Brilho
 Brown
 Marrom
 
+Brush
+Pincel
+
 By name
 Por nome
+
+Calligraphy
+Caligrafia
 
 Can't be opened
 Não abre
@@ -435,6 +441,9 @@ Criando a imagem...
 Making the pictures...
 Criando as imagens...
 
+Marker
+Marcador
+
 Medium
 Médio
 
@@ -561,6 +570,9 @@ Papel
 Pen
 Caneta
 
+Pencil
+Lápis
+
 Pictures
 Imagens
 
@@ -659,6 +671,9 @@ Tamanho
 
 Smoothing
 Suavização
+
+Soft brush
+Pincel suave
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 Os traços são suavizados como no perfect-freehand (Stephen Ruiz, MIT). Cadernos: SQLite (domínio público). Imagens e letras: stb_image e stb_truetype (domínio público).

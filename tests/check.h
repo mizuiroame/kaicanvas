@@ -30,6 +30,7 @@ void testCut(void);
 void testPixel(void);
 void testSymmetry(void);
 void testLayers(void);
+void testBrush(void);
 void testUpdate(void);
 void testExport(void);
 void testCompat(void);

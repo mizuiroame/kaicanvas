@@ -5,7 +5,9 @@
 #include <string.h>
 
 #include "app.h"
+#include "brush.h"
 #include "hsv.h"
+#include "pixel.h"
 #include "shape.h"
 #include "symmetry.h"
 #include "buttons.h"
@@ -22,7 +24,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_LAYERS,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_LAYERS, R_BRUSH,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -280,6 +282,8 @@ static int toolRows(App *app, PanelRow *rows)
     if (app->tools_layers)
         return appLayerRows(app, rows);
     rows[n++] = named(R_TOOL, ROW_STEP, N_("Tool"), toolName(tool), NULL);
+    if (tool == TOOL_PEN && !pixelSide(&app->canvas.page))  // On pixel paper the pen fills cells.
+        rows[n++] = named(R_BRUSH, ROW_STEP, N_("Brush"), brushName((Brush)app->prefs.brush), NULL);
     if (tool == TOOL_SHAPE)
         rows[n++] = named(R_SHAPE, ROW_STEP, N_("Shape"), shapeName((ShapeKind)app->prefs.shape), NULL);
     if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_TEXT || tool == TOOL_SHAPE)
@@ -538,6 +542,9 @@ static void doTool(App *app, int id, int step)
     case R_ERASES:
         app->prefs.eraser_cuts = !app->prefs.eraser_cuts;
         break;
+    case R_BRUSH:
+        app->prefs.brush = wrap(app->prefs.brush, step, BRUSH_COUNT);
+        break;
     case R_SYMMETRY:
         appEditSymmetry(app);
         break;
@@ -598,6 +605,16 @@ static void doSetting(App *app, int id, int step)
     }
 }
 
+// The cursor back on the row with this id, if rows came or went above it (the pen's Brush row on pixel paper).
+static void keepCursorOn(App *app, int id)
+{
+    PanelRow rows[PANEL_ROWS_MAX];
+    int n = appPanelRows(app, rows);
+    for (int i = 0; i < n; i++)
+        if (rows[i].id == id)
+            *appPanelCursor(app) = i;
+}
+
 void appPanelActivate(App *app, int index, int dir)
 {
     PanelRow rows[PANEL_ROWS_MAX];
@@ -617,6 +634,8 @@ void appPanelActivate(App *app, int index, int dir)
         appNewNotebook(app);
     else
         doSetting(app, id, step);
+    if (rows[index].kind == ROW_STEP && index == *appPanelCursor(app))
+        keepCursorOn(app, id);
     if (rows[index].kind == ROW_STEP)
         appSaveSettings(app);
 }

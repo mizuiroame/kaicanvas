@@ -11,6 +11,7 @@
 #include "ui.h"
 #include "ui_buttons.h"
 #include "ui_common.h"
+#include "brush.h"
 #include "shape.h"
 #include "symmetry.h"
 
@@ -89,7 +90,9 @@ static void drawStroke(App *app, InkView view)
     Tool tool = (Tool)app->prefs.tool;
     if (tool == TOOL_SHAPE)
         n = canvasShape(app, points);
-    InkKind kind = tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN;
+    InkKind kind = tool == TOOL_SHAPE ? INK_PEN : canvasInkKind(app);
+    if (tool == TOOL_PEN && app->prefs.brush == BRUSH_CALLIGRAPHY)
+        brushNib(points, n);
     inkStrokeShow(view, kind, toolColor(tool, *canvasColor(app)), points, n);
     for (int k = 0; canvasMirror(app, k, points, n, mirror); k++)
         inkStrokeShow(view, kind, toolColor(tool, *canvasColor(app)), mirror, n);

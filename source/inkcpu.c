@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "inkcpu.h"
 
+#include "brush.h"
 #include "inktext.h"
 #include "pixel.h"
 
@@ -25,8 +26,17 @@ static void pixelSpan(float a, float b, int limit, int *from, int *to)
     *to = t < 0 ? 0 : t > (float)limit ? limit : (int)t;
 }
 
+// A pixel's coverage by shading (inkShading), k its distance inside the edge, d from the middle.
+static float shaded(int shading, float k, float d, float reach, InkView v, int x, int y)
+{
+    if (shading == 2)
+        return brushSoft(d, reach);
+    float c = k > 1 ? 1 : k;
+    return shading == 1 ? c * brushGrain(((float)x + 0.5f) / v.scale + v.ox, ((float)y + 0.5f) / v.scale + v.oy) : c;
+}
+
 // The capsule from a to b, its coverage kept where it's larger than the mask's.
-static void maskCapsule(uint8_t *mask, int w, int h, Spot a, Spot b, InkBox *box)
+static void maskCapsule(uint8_t *mask, int w, int h, Spot a, Spot b, InkBox *box, int shading, InkView v)
 {
     int x0, x1, y0, y1;
     pixelSpan(fminf(a.x - a.r, b.x - b.r) - 1, fmaxf(a.x + a.r, b.x + b.r) + 1, w, &x0, &x1);
@@ -46,21 +56,28 @@ static void maskCapsule(uint8_t *mask, int w, int h, Spot a, Spot b, InkBox *box
             float d2 = px * px + py * py;
             if (d2 >= reach * reach)
                 continue;
-            float k = reach - sqrtf(d2);
-            uint8_t m = (uint8_t)((k > 1 ? 1 : k) * 255.0f + 0.5f);
+            float d = sqrtf(d2);
+            uint8_t m = (uint8_t)(shaded(shading, reach - d, d, reach, v, x, y) * 255.0f + 0.5f);
             if (m > row[x])
                 row[x] = m;
         }
     }
 }
 
-void inkCpuMask(uint8_t *mask, int w, int h, InkView view, const InkPoint *points, int count, InkBox *box)
+void inkCpuMaskOf(uint8_t *mask, int w, int h, InkView view, InkKind kind, const InkPoint *points, int count,
+                  InkBox *box)
 {
+    int s = inkShading(kind);
     *box = inkBoxEmpty();
     if (count == 1)
-        maskCapsule(mask, w, h, toPixels(view, points), toPixels(view, points), box);
+        maskCapsule(mask, w, h, toPixels(view, points), toPixels(view, points), box, s, view);
     for (int i = 0; i + 1 < count; i++)
-        maskCapsule(mask, w, h, toPixels(view, &points[i]), toPixels(view, &points[i + 1]), box);
+        maskCapsule(mask, w, h, toPixels(view, &points[i]), toPixels(view, &points[i + 1]), box, s, view);
+}
+
+void inkCpuMask(uint8_t *mask, int w, int h, InkView view, const InkPoint *points, int count, InkBox *box)
+{
+    inkCpuMaskOf(mask, w, h, view, INK_PEN, points, count, box);
 }
 
 static unsigned over(unsigned under, unsigned color, unsigned m)
@@ -84,6 +101,8 @@ static void compose(const InkTarget *t, InkBox box, InkKind kind, uint32_t color
             unsigned m = mask[x];
             if (!m)
                 continue;
+            if (kind == INK_MARKER)
+                m = (m * 3 + 2) / 4;  // BRUSH_MARKER_ALPHA.
             uint32_t out = 0xFF000000u;
             for (int i = 0; i < 3; i++) {
                 unsigned under = row[x] >> (8 * i) & 0xFF;
@@ -98,7 +117,7 @@ static void compose(const InkTarget *t, InkBox box, InkKind kind, uint32_t color
 void inkCpuStroke(const InkTarget *t, InkView view, InkKind kind, uint32_t color, const InkPoint *points, int count)
 {
     InkBox box;
-    inkCpuMask(t->mask, t->w, t->h, view, points, count, &box);
+    inkCpuMaskOf(t->mask, t->w, t->h, view, kind, points, count, &box);
     if (box.x1 >= box.x0)
         compose(t, box, kind, color);
 }

@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "brush.h"
 #include "gfx.h"
 #include "gfx_gl.h"
 #include "inkdraw.h"
@@ -17,7 +18,7 @@
 #include "pixel.h"
 
 #define ATLAS 2048
-#define CAPSULE_FLOATS 10               // Place in the mask 2, in the picture 2, ends 4, radii 2.
+#define CAPSULE_FLOATS 13               // Place in the mask 2, in the picture 2, ends 4, radii 2, units 2, shading 1.
 #define CELL_FLOATS 8                   // Place in the picture 2, in the mask 2, color 3, kind 1.
 #define CAPSULE_VERTICES_FLUSH 120000   // A batch this long is drawn: about 5 MB.
 #define CELLS_MAX 2048
@@ -48,24 +49,42 @@ static const char *const CAPSULE_VERTEX =
     "layout(location = 1) in vec2 pixel;\n"
     "layout(location = 2) in vec4 ends;\n"
     "layout(location = 3) in vec2 radii;\n"
+    "layout(location = 4) in vec2 unit;\n"
+    "layout(location = 5) in float shading;\n"
     "uniform vec2 size;\n"
-    "out vec2 v_pixel; flat out vec4 v_ends; flat out vec2 v_radii;\n"
+    "out vec2 v_pixel; out vec2 v_unit; flat out vec4 v_ends; flat out vec2 v_radii; flat out float v_shading;\n"
     "void main() {\n"
-    "    v_pixel = pixel; v_ends = ends; v_radii = radii;\n"
+    "    v_pixel = pixel; v_ends = ends; v_radii = radii; v_unit = unit; v_shading = shading;\n"
     "    gl_Position = vec4(place / size * 2.0 - 1.0, 0.0, 1.0);\n"
     "}\n";
 
-// inkcpu.c's maskCapsule.
+// inkcpu.c's maskCapsule, with brush.c's brushGrain and brushSoft.
 static const char *const CAPSULE_FRAGMENT =
     "#version 300 es\n"
     "precision highp float;\n"
-    "in vec2 v_pixel; flat in vec4 v_ends; flat in vec2 v_radii;\n"
+    "precision highp int;\n"
+    "in vec2 v_pixel; in vec2 v_unit; flat in vec4 v_ends; flat in vec2 v_radii; flat in float v_shading;\n"
     "out vec4 out_color;\n"
+    "uint hash(ivec2 i) {\n"
+    "    uint h = uint(i.x) * 0x8DA6B343u ^ uint(i.y) * 0xD8163841u;\n"
+    "    h ^= h >> 13; h *= 0x5BD1E995u; h ^= h >> 15; return h;\n"
+    "}\n"
+    "float lattice(ivec2 i) { return float(hash(i) & 0xFFFFu) / 65535.0; }\n"
+    "float grain(vec2 u) {\n"
+    "    vec2 g = u / 48.0, f0 = floor(g), f = g - f0; ivec2 i = ivec2(f0);\n"
+    "    f = f * f * (3.0 - 2.0 * f);\n"
+    "    float a = mix(lattice(i), lattice(i + ivec2(1, 0)), f.x);\n"
+    "    float b = mix(lattice(i + ivec2(0, 1)), lattice(i + ivec2(1, 1)), f.x);\n"
+    "    return 0.45 + 0.55 * mix(a, b, f.y);\n"
+    "}\n"
     "void main() {\n"
     "    vec2 d = v_pixel - v_ends.xy, e = v_ends.zw - v_ends.xy;\n"
     "    float t = clamp(dot(d, e) / max(dot(e, e), 1e-6), 0.0, 1.0);\n"
-    "    float reach = v_radii.x + (v_radii.y - v_radii.x) * t + 0.5;\n"
-    "    out_color = vec4(clamp(reach - length(d - t * e), 0.0, 1.0));\n"
+    "    float reach = v_radii.x + (v_radii.y - v_radii.x) * t + 0.5, dist = length(d - t * e);\n"
+    "    float c = clamp(reach - dist, 0.0, 1.0);\n"
+    "    if (v_shading > 1.5) { float k = clamp((reach - dist) / max(reach, 1e-6), 0.0, 1.0); c = k * k * (3.0 - 2.0 * k); }\n"
+    "    else if (v_shading > 0.5) c *= grain(v_unit);\n"
+    "    out_color = vec4(c);\n"
     "}\n";
 
 static const char *const CELL_VERTEX =
@@ -92,7 +111,7 @@ static const char *const CELL_FRAGMENT =
     "void main() {\n"
     "    float m = texelFetch(mask, ivec2(v_texel), 0).r;\n"
     "    if (v_color.a > 1.5) out_color = vec4(1.0 - m * (1.0 - v_color.rgb), 1.0);\n"  // To multiply with.
-    "    else out_color = vec4(v_color.rgb, m);\n"
+    "    else out_color = vec4(v_color.rgb, m * v_color.a);\n"
     "}\n";
 
 // A layer under opacity: what was under it (a copy of the tile) back over it, at 1 - alpha (inkview.h).
@@ -230,8 +249,8 @@ static bool setup(void)
     glUseProgram(g_cells);
     glUniform1i(glGetUniformLocation(g_cells, "mask"), 0);
     glGenBuffers(1, &g_vbo);
-    static const int CAPSULE_SIZES[4] = {2, 2, 4, 2}, CELL_SIZES[3] = {2, 2, 4};
-    g_vao_capsules = makeVao(CAPSULE_SIZES, 4);
+    static const int CAPSULE_SIZES[6] = {2, 2, 4, 2, 2, 1}, CELL_SIZES[3] = {2, 2, 4};
+    g_vao_capsules = makeVao(CAPSULE_SIZES, 6);
     g_vao_cells = makeVao(CELL_SIZES, 3);
     glGenFramebuffers(1, &g_tile_framebuffer);
     return makeMask(&g_atlas, ATLAS, ATLAS);
@@ -291,7 +310,12 @@ static float *roomFor(Vertices *v, int floats)
 static const float CORNERS[6][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 0}, {1, 1}, {0, 1}};
 
 // The capsule a-b (pixels: x, y, r) where it's inside cell; dx, dy from the picture to the mask.
-static bool addCapsule(const float a[3], const float b[3], const Cell *cell, int dx, int dy)
+typedef struct {
+    InkView view;  // The picture's: its pixels' place on the page, for the pencil's grain.
+    float shading;  // inkview.h's inkShading.
+} Shading;
+
+static bool addCapsule(const float a[3], const float b[3], const Cell *cell, int dx, int dy, const Shading *s)
 {
     float x0 = fmaxf(floorf(fminf(a[0] - a[2], b[0] - b[2])) - 1, (float)cell->x0);
     float y0 = fmaxf(floorf(fminf(a[1] - a[2], b[1] - b[2])) - 1, (float)cell->y0);
@@ -302,7 +326,8 @@ static bool addCapsule(const float a[3], const float b[3], const Cell *cell, int
     float *out = roomFor(&g_capsule_data, 6 * CAPSULE_FLOATS);
     for (int i = 0; out && i < 6; i++, out += CAPSULE_FLOATS) {
         float x = x0 + (x1 - x0) * CORNERS[i][0], y = y0 + (y1 - y0) * CORNERS[i][1];
-        const float v[CAPSULE_FLOATS] = {x + (float)dx, y + (float)dy, x, y, a[0], a[1], b[0], b[1], a[2], b[2]};
+        const float v[CAPSULE_FLOATS] = {x + (float)dx, y + (float)dy, x, y, a[0], a[1], b[0], b[1], a[2], b[2],
+                                         x / s->view.scale + s->view.ox, y / s->view.scale + s->view.oy, s->shading};
         memcpy(out, v, sizeof(v));
     }
     return out != NULL;
@@ -316,18 +341,20 @@ static void toPixels(InkView v, const InkPoint *p, float out[3])
 }
 
 // A stroke's capsules; by pairs: each two points are a piece on their own (the paper).
-static bool addCapsules(InkView view, const InkPoint *points, int count, bool pairs, const Cell *cell, int dx, int dy)
+static bool addCapsules(InkView view, InkKind kind, const InkPoint *points, int count, bool pairs, const Cell *cell,
+                        int dx, int dy)
 {
     float a[3], b[3];
     bool ok = true;
+    const Shading s = {view, (float)inkShading(kind)};
     if (count == 1) {
         toPixels(view, points, a);
-        return addCapsule(a, a, cell, dx, dy);
+        return addCapsule(a, a, cell, dx, dy, &s);
     }
     for (int i = 0; ok && i + 1 < count; i += pairs ? 2 : 1) {
         toPixels(view, &points[i], a);
         toPixels(view, &points[i + 1], b);
-        ok = addCapsule(a, b, cell, dx, dy);
+        ok = addCapsule(a, b, cell, dx, dy, &s);
     }
     return ok;
 }
@@ -340,7 +367,7 @@ static bool addCell(const Cell *cell, int dx, int dy, InkKind kind, uint32_t col
         float y = (float)(cell->y0 + (cell->y1 - cell->y0) * (int)CORNERS[i][1]);
         const float v[CELL_FLOATS] = {x, y, x + (float)dx, y + (float)dy, (float)(color >> 16 & 0xFF) / 255.0f,
                                       (float)(color >> 8 & 0xFF) / 255.0f, (float)(color & 0xFF) / 255.0f,
-                                      kind == INK_HIGHLIGHTER ? 2.0f : 1.0f};
+                                      kind == INK_HIGHLIGHTER ? 2.0f : kind == INK_MARKER ? BRUSH_MARKER_ALPHA : 1.0f};
         memcpy(out, v, sizeof(v));
     }
     if (out)
@@ -475,7 +502,7 @@ static bool addStroke(const InkTile *t, InkView view, InkKind kind, uint32_t col
         flushTile(t);
         placeCell(w, h, &x, &y);  // A cell is never larger than the empty mask.
     }
-    return addCapsules(view, points, count, pairs, &cell, x - cell.x0, y - cell.y0) &&
+    return addCapsules(view, kind, points, count, pairs, &cell, x - cell.x0, y - cell.y0) &&
            addCell(&cell, x - cell.x0, y - cell.y0, kind, color);
 }
 
@@ -708,7 +735,7 @@ void inkStrokeShow(InkView view, InkKind kind, uint32_t color, const InkPoint *p
     Cell cell = cellOf(inkBoxOf(points, count), screen, w, h);
     bool ok = cell.x1 > cell.x0 && cell.y1 > cell.y0 && screenMask(w, h);
     emptyBatch();
-    if (ok && addCapsules(screen, points, count, false, &cell, 0, 0) && addCell(&cell, 0, 0, kind, color))
+    if (ok && addCapsules(screen, kind, points, count, false, &cell, 0, 0) && addCell(&cell, 0, 0, kind, color))
         drawOnScreen(&cell, w, h, px, clip);
     emptyBatch();
     gfxGlRestore();

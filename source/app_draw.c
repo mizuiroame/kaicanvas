@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "app.h"
+#include "brush.h"
 #include "inkcut.h"
 #include "inktext.h"
 #include "pixel.h"
@@ -31,9 +32,15 @@ static bool beginInk(App *app, float x, float y)
     Canvas *c = &app->canvas;
     Tool tool = (Tool)app->prefs.tool;
     StrokeStyle style = {toolWidth(tool, *canvasWidth(app)), app->prefs.smoothing * SMOOTHING_STEP,
-                         tool == TOOL_PEN && app->prefs.speed_width};
+                         tool == TOOL_PEN && brushSpeedWidth((Brush)app->prefs.brush, app->prefs.speed_width)};
     c->straight = false;
     return strokeBegin(&c->builder, &style, x, y);
+}
+
+InkKind canvasInkKind(const App *app)
+{
+    Tool tool = (Tool)app->prefs.tool;
+    return tool == TOOL_MARKER ? INK_HIGHLIGHTER : tool == TOOL_PEN ? brushKind((Brush)app->prefs.brush) : INK_PEN;
 }
 
 // The stroke built, as an item of the page. False if it's all off the page (and nothing is kept).
@@ -42,7 +49,7 @@ static bool keepInk(App *app)
     Canvas *c = &app->canvas;
     Tool tool = (Tool)app->prefs.tool;
     const StrokeBuilder *s = &c->builder;
-    InkItem item = {.id = c->info.next_item, .kind = tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN,
+    InkItem item = {.id = c->info.next_item, .kind = canvasInkKind(app),
                     .color = toolColor(tool, *canvasColor(app)), .width = (uint16_t)s->style.width,
                     .box = inkBoxOf(s->points, s->count), .points = s->points, .count = s->count,
                     .layer = c->page.active_layer};
@@ -52,6 +59,11 @@ static bool keepInk(App *app)
     if (!inkItemCopy(&kept, &item)) {
         canvasReload(app);
         return false;
+    }
+    if (tool == TOOL_PEN && app->prefs.brush == BRUSH_CALLIGRAPHY) {  // The nib's radii, kept as a pen's.
+        brushNib(kept.points, kept.count);
+        item.box = kept.box = inkBoxOf(kept.points, kept.count);
+        item.points = kept.points;
     }
     if (symmetryKeep(app, &kept))
         return true;

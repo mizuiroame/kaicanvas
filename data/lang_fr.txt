@@ -174,8 +174,14 @@ Luminosité
 Brown
 Marron
 
+Brush
+Pinceau
+
 By name
 Par nom
+
+Calligraphy
+Calligraphie
 
 Can't be opened
 Impossible à ouvrir
@@ -435,6 +441,9 @@ Création de l'image...
 Making the pictures...
 Création des images...
 
+Marker
+Feutre
+
 Medium
 Moyen
 
@@ -561,6 +570,9 @@ Papier
 Pen
 Stylo
 
+Pencil
+Crayon
+
 Pictures
 Images
 
@@ -659,6 +671,9 @@ Taille
 
 Smoothing
 Lissage
+
+Soft brush
+Pinceau doux
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 Les traits sont lissés comme le fait perfect-freehand (Stephen Ruiz, MIT). Carnets : SQLite (domaine public). Images et lettres : stb_image et stb_truetype (domaine public).

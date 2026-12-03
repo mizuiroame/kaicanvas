@@ -101,27 +101,51 @@ static void cells(Buf *b, const InkItem *item)
     bufAdd(b, "f Q\n", 4);
 }
 
-static void stroke(Buf *b, const InkItem *item)
+// The stroke's shape, its radii times scale, painted; no newline: the caller's " Q" follows.
+static void strokeShape(Buf *b, const InkItem *item, float scale)
 {
     const InkPoint *pt = item->points;
-    bool marker = item->kind == INK_HIGHLIGHTER;
-    bufAdd(b, marker ? "q /M gs\n" : "q\n", marker ? 8 : 2);
     if (item->count > 1 && sameRadius(pt, item->count)) {
         color(b, item->color, "RG");
-        bufPrintf(b, "%d w 1 J 1 j\n", pt[0].r * 2);
+        bufPrintf(b, "%ld w 1 J 1 j\n", lroundf((float)pt[0].r * 2 * scale));
         for (int i = 0; i < item->count; i++)
             bufPrintf(b, "%d %d %s\n", (int)pt[i].x, (int)pt[i].y, i ? "l" : "m");
-        bufAdd(b, "S Q\n", 4);
+        bufAdd(b, "S", 1);
         return;
     }
     color(b, item->color, "rg");
+    InkPoint prev = {0};
     for (int i = 0; i < item->count; i++) {
-        if (pt[i].r > 0)
-            circle(b, (float)pt[i].x, (float)pt[i].y, pt[i].r);
+        InkPoint p = pt[i];
+        p.r = (uint16_t)lroundf((float)p.r * scale);
+        if (p.r > 0)
+            circle(b, (float)p.x, (float)p.y, p.r);
         if (i > 0)
-            segmentHull(b, &pt[i - 1], &pt[i]);
+            segmentHull(b, &prev, &p);
+        prev = p;
     }
-    bufAdd(b, "f Q\n", 4);
+    bufAdd(b, "f", 1);
+}
+
+// The highlighter multiplies; a marker's and a pencil's ink let what's under them through (pdf_private.h's
+// PDF_BRUSH_STATES); a soft brush is four rings, each narrower and stronger, as its edge fades.
+static void stroke(Buf *b, const InkItem *item)
+{
+    if (item->kind == INK_SOFT) {
+        for (int ring = 1; ring <= 4; ring++) {
+            bufPrintf(b, "q /S%d gs\n", ring);
+            strokeShape(b, item, (float)(5 - ring) / 4.0f);
+            bufAdd(b, " Q\n", 3);
+        }
+        return;
+    }
+    const char *state = item->kind == INK_HIGHLIGHTER ? "q /M gs\n"
+                        : item->kind == INK_MARKER    ? "q /B1 gs\n"
+                        : item->kind == INK_PENCIL    ? "q /B2 gs\n"
+                                                      : "q\n";
+    bufAdd(b, state, strlen(state));
+    strokeShape(b, item, 1.0f);
+    bufAdd(b, " Q\n", 3);
 }
 
 // A glyph of another font than the embedded one: its outline, filled.

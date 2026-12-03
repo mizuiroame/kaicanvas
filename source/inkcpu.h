@@ -20,5 +20,8 @@ void inkCpuStroke(const InkTarget *t, InkView view, InkKind kind, uint32_t color
 void inkCpuItem(const InkTarget *t, InkView view, const InkItem *item);
 // Paper and every item shown.
 void inkCpuPage(const InkTarget *t, InkView view, const Page *page);
-// Only the coverage, added to the mask: the rectangle touched, in pixels, into box (empty if x1 < x0).
+// Only the coverage, added to the mask: the rectangle touched, in pixels, into box (empty if x1 < x0). A pen's,
+// or (inkCpuMaskOf) the kind's: a pencil's grain, a soft brush's edge.
+void inkCpuMaskOf(uint8_t *mask, int w, int h, InkView view, InkKind kind, const InkPoint *points, int count,
+                  InkBox *box);
 void inkCpuMask(uint8_t *mask, int w, int h, InkView view, const InkPoint *points, int count, InkBox *box);

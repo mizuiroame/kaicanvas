@@ -17,13 +17,13 @@ OBJDIR  := build
 
 CORE    := ink.c stroke.c page.c idlist.c paper.c inkcpu.c viewport.c gesture.c stickcursor.c touchring.c ktrace.c pacing.c \
            fileio.c store.c store_data.c library.c saver.c saver_jobs.c kvfs.c applog.c lang.c measure.c \
-           export.c plainname.c util.c inktext.c image_impl.c pdf.c pdf_content.c pdffont.c shape.c hsv.c inkcut.c pixel.c symmetry.c layers.c
+           export.c plainname.c util.c inktext.c image_impl.c pdf.c pdf_content.c pdffont.c shape.c hsv.c inkcut.c pixel.c symmetry.c layers.c brush.c
 DRAW    := tiles.c inkdraw_cpu.c gfx.c
 APP     := app.c app_canvas.c app_draw.c app_text.c app_library.c app_panels.c app_menu.c app_measure.c prefs.c inktools.c app_mouse.c mousecore.c touch.c kinetic.c input.c notice.c theme.c app_pixel.c app_symmetry.c app_layers.c \
            languages.c background.c ui_hit.c approot.c app_update.c update.c updaterelease.c
 TESTS   := test_main.c test_ink.c test_page.c test_render.c test_files.c test_store.c test_library.c test_saver.c \
            test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c test_pacing.c mouse_sim.c preview/host_stubs.c \
-           test_update.c test_export.c test_compat.c preview/update_host.c test_text.c test_pdf.c test_shape.c test_color.c test_paper.c test_guides.c test_cut.c test_pixel.c test_symmetry.c test_layers.c
+           test_update.c test_export.c test_compat.c preview/update_host.c test_text.c test_pdf.c test_shape.c test_color.c test_paper.c test_guides.c test_cut.c test_pixel.c test_symmetry.c test_layers.c test_brush.c
 EMBED   := $(foreach l,de es fr it ja ko pt zh,preview/build/lang_$(l)_txt.c) preview/build/font_regular_ttf.c
 # Every file operation goes through cutdisk.c: it records them, fails them, and refuses to open a file twice.
 WRAP    := -Wl,--wrap=open,--wrap=write,--wrap=close,--wrap=fsync,--wrap=ftruncate,--wrap=remove,--wrap=rename,--wrap=fopen,--wrap=fclose
@@ -40,7 +40,7 @@ run: $(OBJDIR)/test_main
 # The PDFs test_pdf.c leaves, read by qpdf, poppler and MuPDF, and drawn against the CPU's picture.
 pdfcheck: $(OBJDIR)/test_main
 	rm -rf /tmp/kaicanvas_test && mkdir -p /tmp/kaicanvas_test
-	$(LIMIT) $(NOASLR) $(OBJDIR)/test_main pdf
+	$(LIMIT) $(NOASLR) $(OBJDIR)/test_main pdf brush
 	sh pdfcheck.sh /tmp/kaicanvas_test/pdfcheck
 
 coverage: run

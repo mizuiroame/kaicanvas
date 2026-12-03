@@ -71,7 +71,9 @@ static void object(PdfDoc *d, int number, const char *dict, const unsigned char 
     unsigned char *body = packed ? malloc(length) : NULL;
     if (packed && (!body || compress2(body, &length, data, (uLong)size, 6) != Z_OK))
         d->ok = false;
-    bufPrintf(&b, "<< %s /Length %lu%s >>\nstream\n", dict, (unsigned long)length, packed ? " /Filter /FlateDecode" : "");
+    bufAdd(&b, "<< ", 3);
+    bufAdd(&b, dict, strlen(dict));  // Apart: a dict can be longer than one bufPrintf line.
+    bufPrintf(&b, " /Length %lu%s >>\nstream\n", (unsigned long)length, packed ? " /Filter /FlateDecode" : "");
     d->ok = d->ok && b.ok;
     put(d, b.data, b.size);
     put(d, packed ? body : data, length);
@@ -104,7 +106,7 @@ PdfDoc *pdfBegin(const char *path, const char *title)
 // Each layer under opacity as a transparency group (a form): its object's number in forms, 0 for the others.
 static void layerForms(PdfDoc *d, const Page *page, int forms[LAYERS_MAX])
 {
-    char dict[320];
+    char dict[512];
     for (int k = 0; k < page->layers.count; k++) {
         forms[k] = 0;
         if (!pdfLayerFaded(page, k))
@@ -114,7 +116,7 @@ static void layerForms(PdfDoc *d, const Page *page, int forms[LAYERS_MAX])
         forms[k] = newObject(d);
         snprintf(dict, sizeof(dict),
                  "/Type /XObject /Subtype /Form /BBox [0 0 %d %d] /Group << /S /Transparency >> "
-                 "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R >> >>",
+                 "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R " PDF_BRUSH_STATES " >> >>",
                  page->w, page->h, OBJ_FONT, OBJ_MULTIPLY);
         d->ok = d->ok && content.ok && content.data;
         if (content.data)
@@ -126,7 +128,8 @@ static void layerForms(PdfDoc *d, const Page *page, int forms[LAYERS_MAX])
 // The page's resources: the font, the highlighter's multiply, and the layers' groups with their opacity.
 static void resources(Buf *dict, const Page *page, const int forms[LAYERS_MAX])
 {
-    bufPrintf(dict, "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R", OBJ_FONT, OBJ_MULTIPLY);
+    bufPrintf(dict, "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R ", OBJ_FONT, OBJ_MULTIPLY);
+    bufAdd(dict, PDF_BRUSH_STATES, strlen(PDF_BRUSH_STATES));
     for (int k = 0; k < page->layers.count; k++)
         if (forms[k])
             bufPrintf(dict, " /L%d << /ca %.2f /CA %.2f >>", k, page->layers.at[k].opacity / 100.0,

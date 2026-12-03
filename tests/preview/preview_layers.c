@@ -2,6 +2,7 @@
 // The preview's scenes of layers and brushes, each control by touch and by button.
 #include <string.h>
 
+#include "brush.h"
 #include "buttons.h"
 #include "previewkit.h"
 
@@ -94,8 +95,57 @@ static void layersByButtons(void)
     settle();
 }
 
+// The pen's Brush row: opened and stepped by touch, then by buttons; each brush draws its kind, the nib a pen's.
+static void brushes(void)
+{
+    tap(HIT_TOOL, TOOL_PEN);
+    tap(HIT_TOOLS, 0);
+    int row = panelRow("Brush");
+    expect(row >= 0 && g_app.prefs.brush == BRUSH_PEN, "the pen's tools: a Brush row");
+    tap(HIT_ROW_STEP, row * 2 + 1);
+    expect(g_app.prefs.brush == BRUSH_PENCIL, "a tap on the right of Brush: Pencil");
+    closePanel();
+    fingerStroke(820, 150, 1080, 170, 20);
+    settle();
+    expect(lastShown() && lastShown()->kind == INK_PENCIL, "a pencil stroke");
+    static const struct {
+        Brush brush;
+        InkKind kind;
+        float y;
+    } NEXT[] = {{BRUSH_MARKER, INK_MARKER, 200}, {BRUSH_SOFT, INK_SOFT, 250}, {BRUSH_CALLIGRAPHY, INK_PEN, 300}};
+    for (size_t i = 0; i < sizeof(NEXT) / sizeof(NEXT[0]); i++) {
+        press(HidNpadButton_Minus);
+        g_app.rows_cursor = panelRow("Brush");
+        press(HidNpadButton_Right);
+        expect(g_app.prefs.brush == (int)NEXT[i].brush, "right on Brush: the next one");
+        closePanel();
+        fingerStroke(820, NEXT[i].y, 1080, NEXT[i].y + 20, 20);
+        settle();
+        expect(lastShown() && lastShown()->kind == NEXT[i].kind, "its stroke's kind");
+    }
+    const InkItem *nib = lastShown();
+    int thin = 0xFFFF, wide = 0;
+    for (int i = 0; nib && i < nib->count; i++) {
+        thin = nib->points[i].r < thin ? nib->points[i].r : thin;
+        wide = nib->points[i].r > wide ? nib->points[i].r : wide;
+    }
+    expect(nib && wide > thin, "the nib: wider across its edge");
+    settle();
+    shot("26a-canvas-brushes");
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = panelRow("Brush");
+    press(HidNpadButton_Right);
+    expect(g_app.prefs.brush == BRUSH_PEN, "and round to the pen");
+    tap(HIT_ROW_STEP, panelRow("Brush") * 2);
+    expect(g_app.prefs.brush == BRUSH_CALLIGRAPHY, "a tap on the left: back to the last");
+    shot("26b-tools-brush");
+    press(HidNpadButton_Right);
+    closePanel();
+}
+
 void layerScenes(void)
 {
     layersByTouch();
     layersByButtons();
+    brushes();
 }

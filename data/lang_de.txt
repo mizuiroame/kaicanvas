@@ -174,8 +174,14 @@ Helligkeit
 Brown
 Braun
 
+Brush
+Pinsel
+
 By name
 Nach Name
+
+Calligraphy
+Kalligrafie
 
 Can't be opened
 Lässt sich nicht öffnen
@@ -435,6 +441,9 @@ Das Bild wird erstellt...
 Making the pictures...
 Die Bilder werden erstellt...
 
+Marker
+Filzstift
+
 Medium
 Mittel
 
@@ -561,6 +570,9 @@ Papier
 Pen
 Stift
 
+Pencil
+Bleistift
+
 Pictures
 Bilder
 
@@ -659,6 +671,9 @@ Größe
 
 Smoothing
 Glättung
+
+Soft brush
+Weicher Pinsel
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 Striche werden wie bei perfect-freehand geglättet (Stephen Ruiz, MIT). Notizbücher: SQLite (gemeinfrei). Bilder und Schrift: stb_image und stb_truetype (gemeinfrei).

@@ -173,8 +173,14 @@ Brillo
 Brown
 Café
 
+Brush
+Pincel
+
 By name
 Por nombre
+
+Calligraphy
+Caligrafía
 
 Can't be opened
 No se puede abrir
@@ -434,6 +440,9 @@ Haciendo la imagen...
 Making the pictures...
 Haciendo las imágenes...
 
+Marker
+Plumón
+
 Medium
 Medio
 
@@ -560,6 +569,9 @@ Papel
 Pen
 Bolígrafo
 
+Pencil
+Lápiz
+
 Pictures
 Imágenes
 
@@ -658,6 +670,9 @@ Tamaño
 
 Smoothing
 Suavizado
+
+Soft brush
+Pincel suave
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 Los trazos se suavizan como en perfect-freehand (Stephen Ruiz, MIT). Cuadernos: SQLite (dominio público). Imágenes y letras: stb_image y stb_truetype (dominio público).

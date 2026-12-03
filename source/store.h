@@ -16,8 +16,8 @@
 // Formats (PRAGMA user_version): 1, strokes (KaiCanvas 0.1 and 0.2); 2, also texts and OP_REPLACE (1.0). A
 // notebook stays at 1 until it gets one of those, so older versions keep opening it; then it becomes 2 in the
 // same transaction, and they say it's from a newer version (STORE_NEWER) instead of misreading it.
-// 3: pixel art; 4: layers (meta 'layers <page>', items.layer, OP_LAYERS).
-#define STORE_SCHEMA_VERSION 4
+// 3: pixel art; 4: layers (meta 'layers <page>', items.layer, OP_LAYERS); 5: the brushes' kinds (brush.h).
+#define STORE_SCHEMA_VERSION 5
 #define STORE_FORMAT_FIRST 1
 #define THUMB_MAX 256  // A thumbnail's longest side.
 

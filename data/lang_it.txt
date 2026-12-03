@@ -174,8 +174,14 @@ Luminosità
 Brown
 Marrone
 
+Brush
+Pennello
+
 By name
 Per nome
+
+Calligraphy
+Calligrafia
 
 Can't be opened
 Non si può aprire
@@ -435,6 +441,9 @@ Creazione dell'immagine...
 Making the pictures...
 Creazione delle immagini...
 
+Marker
+Pennarello
+
 Medium
 Media
 
@@ -561,6 +570,9 @@ Carta
 Pen
 Penna
 
+Pencil
+Matita
+
 Pictures
 Immagini
 
@@ -659,6 +671,9 @@ Dimensione
 
 Smoothing
 Levigatura
+
+Soft brush
+Pennello morbido
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 I tratti si levigano come fa perfect-freehand (Stephen Ruiz, MIT). Quaderni: SQLite (pubblico dominio). Immagini e lettere: stb_image e stb_truetype (pubblico dominio).

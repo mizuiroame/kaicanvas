@@ -42,8 +42,9 @@ typedef struct {
     int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
     int text_color, text_size;
     int shape;  // ShapeKind (shape.h).
-    bool eraser_cuts;
-    int symmetry;  // Symmetry (symmetry.h).  // Erases only where it passes, not whole strokes.
+    bool eraser_cuts;  // Erases only where it passes, not whole strokes.
+    int brush;     // The pen's (brush.h).
+    int symmetry;  // Symmetry (symmetry.h).
     bool guides_hidden;  // The paper's lines, grid or dots, while drawing.
     bool export_guides;  // In pictures and PDFs.
     int pen_custom[TOOL_COLORS], marker_custom[TOOL_COLORS];  // As toolSetCustom: 0, the original.

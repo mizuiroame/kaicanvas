@@ -298,6 +298,20 @@ static void layers(void)
     pageFree(&page);
 }
 
+// The pen's brushes: a pencil's grain and a soft brush's edge fixed to the page, a marker letting through.
+static void brushes(void)
+{
+    static const InkKind KINDS[4] = {INK_PENCIL, INK_MARKER, INK_SOFT, INK_PEN};
+    Page page = busyPage(PAPER_RULED, 400, 60);
+    for (int i = 0; i < page.item_count; i++)
+        page.items[i].kind = KINDS[i % 4];
+    tileAt("brushes, whole page", (InkView){0, 0, 512.0f / (float)page.w}, &page);
+    tileAt("brushes, 1080p", (InkView){12000, 5000, 1920.0f / (float)page.w}, &page);
+    tileAt("brushes, 8x", (InkView){20000.5f, 14000.25f, 8 * 1920.0f / (float)page.w}, &page);
+    tileAt("brushes, 32x", (InkView){21000.75f, 15000.5f, 32 * 1920.0f / (float)page.w}, &page);
+    pageFree(&page);
+}
+
 int main(void)
 {
     if (!setup()) {
@@ -310,6 +324,7 @@ int main(void)
     texts();
     pixels();
     layers();
+    brushes();
     addedToTile();
     screen();
     inkDrawExit();

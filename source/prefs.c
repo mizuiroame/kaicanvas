@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "prefs.h"
+#include "brush.h"
 #include "shape.h"
 #include "symmetry.h"
 
@@ -49,7 +50,7 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
     memcpy(out, list, sizeof(list));
 }
 
-#define EXTRAS 10
+#define EXTRAS 11
 
 static void extrasOf(Prefs *p, Number out[EXTRAS])
 {
@@ -63,6 +64,7 @@ static void extrasOf(Prefs *p, Number out[EXTRAS])
     out[7] = (Number){"export_guides", NULL, &p->export_guides, 1};
     out[8] = (Number){"eraser_cuts", NULL, &p->eraser_cuts, 1};
     out[9] = (Number){"symmetry", &p->symmetry, NULL, SYMMETRY_COUNT - 1};
+    out[10] = (Number){"brush", &p->brush, NULL, BRUSH_COUNT - 1};
 }
 
 // The palette's colors changed by hand (inktools.h's TOOL_CUSTOM | 0xRRGGBB, or 0).

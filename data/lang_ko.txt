@@ -174,8 +174,14 @@ Brightness
 Brown
 갈색
 
+Brush
+브러시
+
 By name
 이름순
+
+Calligraphy
+캘리그래피
 
 Can't be opened
 열 수 없음
@@ -435,6 +441,9 @@ Making the picture...
 Making the pictures...
 이미지를 만드는 중...
 
+Marker
+마커
+
 Medium
 보통
 
@@ -561,6 +570,9 @@ Paper
 Pen
 펜
 
+Pencil
+연필
+
 Pictures
 이미지
 
@@ -659,6 +671,9 @@ Size
 
 Smoothing
 손떨림 보정
+
+Soft brush
+부드러운 브러시
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 선은 perfect-freehand(Stephen Ruiz, MIT)와 같은 방식으로 다듬어요. 노트: SQLite(퍼블릭 도메인). 이미지와 글자: stb_image, stb_truetype(퍼블릭 도메인).

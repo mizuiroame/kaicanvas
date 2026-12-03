@@ -289,7 +289,7 @@ static void pagesScenes(void)
     shot("16-canvas-grid");
     tap(HIT_TOOLS, 0);
     expect(g_app.panel == PANEL_TOOLS, "the three dots open them too");
-    tap(HIT_ROW_STEP, paper_row * 2);
+    tap(HIT_ROW_STEP, panelRow("This page's paper") * 2);  // Up one on pixels: no Brush row.
     expect(g_app.canvas.page.paper == paper, "the left half changes it back");
     tap(HIT_ROW_STEP, 1);
     expect(g_app.prefs.tool == TOOL_MARKER, "the tool");

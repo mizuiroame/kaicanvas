@@ -17,4 +17,7 @@ mutool draw -q -r 144 -o "$dir/mupdf.png" "$pdf" 2>&1 | grep -v "ICC support is 
 test ! -s "$dir/mupdf.log" && test -s "$dir/mupdf.png"
 pdftoppm -r 144 -singlefile "$pdf" "$dir/poppler"
 python3 "$(dirname "$0")/pdfcompare.py" "$dir/poppler.ppm" "$dir/sample.png"
+# The brushes (test_brush.c): the pencil's grain and the soft brush's edge are approximated there (pdf_private.h).
+pdftoppm -r 144 -singlefile "$dir/brushes.pdf" "$dir/brushes"
+python3 "$(dirname "$0")/pdfcompare.py" "$dir/brushes.ppm" "$dir/brushes.png"
 echo "pdfcheck: all good"

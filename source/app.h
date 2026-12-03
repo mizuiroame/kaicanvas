@@ -289,6 +289,7 @@ void drawCancel(App *app);
 // A new item on the page (its id, and a text's box, are set here; the page takes its points), as one operation.
 // The shape being dragged (shape.h's points, SHAPE_POINTS_MAX long); how many.
 int canvasShape(const App *app, InkPoint *out);
+InkKind canvasInkKind(const App *app);  // What the pen or highlighter draws now (its brush's kind).
 // The chosen color of the tool changed by hand (TOOL_CUSTOM | 0xRRGGBB, or 0: the original); kept in settings.
 void canvasSetCustom(App *app, int value);
 // The tools panel, on the hue of the chosen color (a tap on the chosen swatch).

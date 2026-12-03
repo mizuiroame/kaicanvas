@@ -160,7 +160,8 @@ static bool readItem(sqlite3_stmt *st, InkItem *item)
         return readText(st, item);
     if (kind == INK_PIXELS)
         return readPixels(st, item);
-    if ((kind != INK_PEN && kind != INK_HIGHLIGHTER) || width > INK_WIDTH_MAX)
+    bool brushed = kind == INK_PENCIL || kind == INK_MARKER || kind == INK_SOFT;
+    if ((kind != INK_PEN && kind != INK_HIGHLIGHTER && !brushed) || width > INK_WIDTH_MAX)
         return false;
     const void *data = sqlite3_column_blob(st, 4);
     item->points = inkDecode(data, sqlite3_column_bytes(st, 4), &item->count);
@@ -439,7 +440,8 @@ static uint8_t *encodeItem(Store *s, const InkItem *item, int *size)
     bool text = item->kind == INK_TEXT;
     uint8_t *data = malloc(text ? INK_TEXT_ENCODED_MAX : (size_t)INK_ENCODED_MAX(item->count));
     *size = !data ? 0 : text ? inkTextEncode(item, data) : inkEncode(item->points, item->count, data);
-    int format = text ? 2 : item->kind == INK_PIXELS ? 3 : 1;
+    bool brushed = item->kind == INK_PENCIL || item->kind == INK_MARKER || item->kind == INK_SOFT;
+    int format = text ? 2 : item->kind == INK_PIXELS ? 3 : brushed ? 5 : 1;
     if (*size > 0 && (format == 1 || storeNeedFormat(s, format)))
         return data;
     free(data);
