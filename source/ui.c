@@ -16,8 +16,10 @@
 #define MENU_W 520
 #define MENU_ROW_H 54
 
-static const char *menuLabel(MenuItem item)
+static const char *menuLabel(const App *app, MenuItem item)
 {
+    if (item == MENU_GUIDES)
+        return app->prefs.guides_hidden ? T("Show the guides") : T("Hide the guides");
     static const char *const LABELS[MENU_COUNT] = {
         [MENU_TOP] = "",
         [MENU_GROUP_NOTEBOOK] = N_("Notebook"),
@@ -62,7 +64,7 @@ static void drawMenuHead(const App *app, int x, int y, int w)
     }
     int tx = x + 28 + uiDrawPanelBack(x, y);
     gfxSetClip(tx, y, x + w - 28 - tx, 80);
-    fontDrawMiddle(FONT_BOLD, 22, tx, y + 40.0f, menuLabel(app->menu_page), COLOR_TEXT);
+    fontDrawMiddle(FONT_BOLD, 22, tx, y + 40.0f, menuLabel(app, app->menu_page), COLOR_TEXT);
     gfxResetClip();
 }
 
@@ -83,7 +85,7 @@ static void drawMenu(App *app)
             uiRowHighlight(x + 12, ry, w - 24, MENU_ROW_H - 6);
         if (rows[i] == MENU_SETTINGS && i > 0)  // A thin line before the app's own rows.
             gfxFillRect(x + 28, ry - 4, w - 56, 1, COLOR_SURFACE_HI);
-        fontDrawMiddle(on ? FONT_BOLD : FONT_REGULAR, 21, x + 28, ry + (MENU_ROW_H - 6) / 2.0f, menuLabel(rows[i]),
+        fontDrawMiddle(on ? FONT_BOLD : FONT_REGULAR, 21, x + 28, ry + (MENU_ROW_H - 6) / 2.0f, menuLabel(app, rows[i]),
                        COLOR_TEXT);
         if (appMenuIsGroup(rows[i]))
             gfxFillTriangleRight(x + w - 38, ry + MENU_ROW_H / 2 - 11, 10, 16, on ? COLOR_TEXT : COLOR_DIM);

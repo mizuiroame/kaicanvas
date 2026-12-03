@@ -32,6 +32,7 @@ typedef struct {
     int64_t id;
     int w, h;  // Units.
     Paper paper;
+    bool guides_hidden;  // Not kept: drawn without the paper's lines, grid or dots.
     InkItem *items;  // By id: oldest (at the bottom) first.
     int item_count, item_capacity;
     size_t point_count;

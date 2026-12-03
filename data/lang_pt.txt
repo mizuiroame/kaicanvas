@@ -285,6 +285,9 @@ Verde
 Grid
 Quadriculado
 
+Guides in pictures and PDFs
+Guias em imagens e PDFs
+
 Hand
 Mão
 
@@ -293,6 +296,9 @@ Zona da mão
 
 Help on the canvas
 Ajuda sob a página
+
+Hide the guides
+Ocultar as guias
 
 High
 Alto
@@ -576,6 +582,9 @@ Forma
 Shapes
 Formas
 
+Show the guides
+Mostrar as guias
+
 Size
 Tamanho
 
@@ -668,6 +677,9 @@ As páginas dos cadernos novos.
 
 The paper of new notebooks. Each page can have another.
 O papel dos cadernos novos. Cada página pode ter outro.
+
+The paper's lines, grid or dots in what's saved with the + menu.
+As linhas, a grade ou os pontos do papel no que se salva com o menu +.
 
 The PDF couldn't be written to the SD card.
 Não foi possível gravar o PDF no cartão SD.

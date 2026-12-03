@@ -46,6 +46,7 @@ typedef struct Job {
     Paper paper;
     PageSize size;
     bool trash;
+    bool guides;  // Exports: the paper's guides drawn.
     char name[LIBRARY_NAME_MAX];
     char title[STORE_TITLE_MAX];
 } Job;

@@ -65,6 +65,7 @@ typedef enum {
     MENU_PDF_PAGE,
     MENU_PDF_NOTEBOOK,
     MENU_PAGE_PAPER,
+    MENU_GUIDES,
     MENU_LIBRARY,
     MENU_SETTINGS,
     MENU_EXIT,
@@ -284,6 +285,8 @@ void canvasSetCustom(App *app, int value);
 void appEditColor(App *app);
 // The tools panel, on this page's paper (the + menu's "This page's paper").
 void appEditPaper(App *app);
+// Hides the paper's guides while drawing, or shows them again (kept in settings).
+void canvasToggleGuides(App *app);
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.

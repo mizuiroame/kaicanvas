@@ -70,6 +70,8 @@ void saverClose(void);
 void saverExport(int64_t page);
 // The same as one PDF (page 0: every page in it).
 void saverExportPdf(int64_t page);
+// Whether the exports asked for from now on have the paper's guides (main thread; on at first).
+void saverSetExportGuides(bool shown);
 
 // Changes, as page.h's, to the open notebook. False only if there's no memory for them.
 bool saverAdd(int64_t page, const InkItem *item, int64_t op, int64_t now);

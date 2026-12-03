@@ -137,6 +137,26 @@ static void paperByMenu(void)
     }
 }
 
+static void guidesByTouchAndButtons(void)
+{
+    bool was = g_app.prefs.guides_hidden;
+    tap(HIT_GUIDES, 0);
+    expect(g_app.prefs.guides_hidden != was && g_app.canvas.page.guides_hidden != was, "the guides button");
+    settle();
+    shot("22a-canvas-no-guides");
+    tap(HIT_GUIDES, 0);
+    expect(g_app.prefs.guides_hidden == was, "and again");
+    press(HidNpadButton_Plus);
+    int row = menuRowOf(MENU_GUIDES);
+    expect(row >= 0, "the menu has the guides");
+    g_app.menu_cursor = row;
+    press(HidNpadButton_A);
+    expect(g_app.prefs.guides_hidden != was, "A on it");
+    press(HidNpadButton_Plus);
+    tap(HIT_MENU_ITEM, menuRowOf(MENU_GUIDES));
+    expect(g_app.prefs.guides_hidden == was && g_app.panel == PANEL_NONE, "a tap on it");
+    closePanel();
+}
 
 
 
@@ -147,4 +167,5 @@ void toolScenes(void)
     shapesByButtons();
     colorsByTouchAndButtons();
     paperByMenu();
+    guidesByTouchAndButtons();
 }

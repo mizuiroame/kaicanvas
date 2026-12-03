@@ -352,6 +352,23 @@ static void drawUndo(App *app, int x, int *y)
     *y += 48;
 }
 
+// A small grid: the paper's guides; crossed out while they're hidden.
+static void drawGuidesButton(App *app, int x, int *y)
+{
+    float cx = x + UI_TOOLBAR_W / 2.0f, cy = *y + 18.0f;
+    bool hidden = app->prefs.guides_hidden;
+    Color color = hidden ? COLOR_DIM : COLOR_TEXT;
+    gfxFillRoundRect((int)cx - 22, *y, 44, 36, 10, COLOR_SURFACE);
+    for (int i = -1; i <= 1; i++) {
+        gfxLine(cx - 12, cy + (float)i * 7, cx + 12, cy + (float)i * 7, 1.5f, color);
+        gfxLine(cx + (float)i * 7, cy - 12, cx + (float)i * 7, cy + 12, 1.5f, color);
+    }
+    if (hidden)
+        gfxLine(cx - 14, cy + 14, cx + 14, cy - 14, 2.5f, COLOR_ACCENT);
+    uiHitAdd(x, *y - 2, UI_TOOLBAR_W, 40, HIT_GUIDES, 0);
+    *y += 44;
+}
+
 static void drawToolbar(App *app)
 {
     int x = app->prefs.toolbar_right ? GFX_WIDTH - UI_TOOLBAR_W : 0, y = UI_STRIP_H + 4;
@@ -360,6 +377,7 @@ static void drawToolbar(App *app)
     drawUndo(app, x, &y);
     drawColors(app, x, &y);
     drawWidth(app, x, &y);
+    drawGuidesButton(app, x, &y);
     for (int i = -1; i <= 1; i++)
         gfxFillCircle(x + UI_TOOLBAR_W / 2 + i * 10, y + 14, 3, COLOR_TEXT);
     uiHitAdd(x, y, UI_TOOLBAR_W, 32, HIT_TOOLS, 0);

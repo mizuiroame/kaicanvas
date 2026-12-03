@@ -285,6 +285,9 @@ Verde
 Grid
 A quadretti
 
+Guides in pictures and PDFs
+Guide in immagini e PDF
+
 Hand
 Mano
 
@@ -293,6 +296,9 @@ Zona della mano
 
 Help on the canvas
 Aiuto sotto la pagina
+
+Hide the guides
+Nascondi le guide
 
 High
 Alta
@@ -576,6 +582,9 @@ Forma
 Shapes
 Forme
 
+Show the guides
+Mostra le guide
+
 Size
 Dimensione
 
@@ -668,6 +677,9 @@ Le pagine dei quaderni nuovi.
 
 The paper of new notebooks. Each page can have another.
 La carta dei quaderni nuovi. Ogni pagina può averne un'altra.
+
+The paper's lines, grid or dots in what's saved with the + menu.
+Le righe, la griglia o i punti della carta in ciò che si salva con il menu +.
 
 The PDF couldn't be written to the SD card.
 Impossibile scrivere il PDF sulla scheda SD.

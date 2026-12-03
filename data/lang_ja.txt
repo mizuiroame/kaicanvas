@@ -285,6 +285,9 @@ Green
 Grid
 方眼
 
+Guides in pictures and PDFs
+画像とPDFにガイド
+
 Hand
 ハンド
 
@@ -293,6 +296,9 @@ Hand zone
 
 Help on the canvas
 キャンバスの操作ガイド
+
+Hide the guides
+ガイドを隠す
 
 High
 高
@@ -576,6 +582,9 @@ Shape
 Shapes
 図形
 
+Show the guides
+ガイドを表示
+
 Size
 サイズ
 
@@ -668,6 +677,9 @@ The pages of new notebooks.
 
 The paper of new notebooks. Each page can have another.
 新しいノートの用紙です。ページごとに変えられます。
+
+The paper's lines, grid or dots in what's saved with the + menu.
++メニューで保存するものに用紙の罫線・方眼・ドットを入れます。
 
 The PDF couldn't be written to the SD card.
 PDFをSDカードに書き込めませんでした。

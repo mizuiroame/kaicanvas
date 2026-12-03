@@ -285,6 +285,9 @@ Vert
 Grid
 Quadrillé
 
+Guides in pictures and PDFs
+Repères dans les images et PDF
+
 Hand
 Main
 
@@ -293,6 +296,9 @@ Zone de la main
 
 Help on the canvas
 Aide sous la page
+
+Hide the guides
+Masquer les repères
 
 High
 Fort
@@ -576,6 +582,9 @@ Forme
 Shapes
 Formes
 
+Show the guides
+Afficher les repères
+
 Size
 Taille
 
@@ -668,6 +677,9 @@ Les pages des nouveaux carnets.
 
 The paper of new notebooks. Each page can have another.
 Le papier des nouveaux carnets. Chaque page peut en avoir un autre.
+
+The paper's lines, grid or dots in what's saved with the + menu.
+Les lignes, la grille ou les points du papier dans ce qui est enregistré avec le menu +.
 
 The PDF couldn't be written to the SD card.
 Impossible d'écrire le PDF sur la carte SD.

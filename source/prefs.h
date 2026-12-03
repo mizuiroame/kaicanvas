@@ -42,6 +42,8 @@ typedef struct {
     int tool, pen_color, marker_color, pen_width, marker_width, eraser_width;
     int text_color, text_size;
     int shape;  // ShapeKind (shape.h).
+    bool guides_hidden;  // The paper's lines, grid or dots, while drawing.
+    bool export_guides;  // In pictures and PDFs.
     int pen_custom[TOOL_COLORS], marker_custom[TOOL_COLORS];  // As toolSetCustom: 0, the original.
 } Prefs;
 

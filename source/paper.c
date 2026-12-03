@@ -54,6 +54,8 @@ int paperPoints(const Page *page, InkBox box, InkPoint *out, int max, uint32_t *
 {
     Pieces p = {out, max, 0};
     *color = page->paper == PAPER_DOTS ? DOT_COLOR : LINE_COLOR;
+    if (page->guides_hidden)
+        return 0;
     InkBox b = {box.x0 - DOT_RADIUS, box.y0 - DOT_RADIUS, box.x1 + DOT_RADIUS, box.y1 + DOT_RADIUS};
     b.x1 = b.x1 < page->w ? b.x1 : page->w;
     b.y1 = b.y1 < page->h ? b.y1 : page->h;

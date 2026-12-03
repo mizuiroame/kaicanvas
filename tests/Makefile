@@ -23,7 +23,7 @@ APP     := app.c app_canvas.c app_draw.c app_text.c app_library.c app_panels.c a
            languages.c background.c ui_hit.c approot.c app_update.c update.c updaterelease.c
 TESTS   := test_main.c test_ink.c test_page.c test_render.c test_files.c test_store.c test_library.c test_saver.c \
            test_cuts.c cutdisk.c test_app.c test_measure.c test_mouse.c test_pacing.c mouse_sim.c preview/host_stubs.c \
-           test_update.c test_export.c test_compat.c preview/update_host.c test_text.c test_pdf.c test_shape.c test_color.c test_paper.c
+           test_update.c test_export.c test_compat.c preview/update_host.c test_text.c test_pdf.c test_shape.c test_color.c test_paper.c test_guides.c
 EMBED   := $(foreach l,de es fr it ja ko pt zh,preview/build/lang_$(l)_txt.c) preview/build/font_regular_ttf.c
 # Every file operation goes through cutdisk.c: it records them, fails them, and refuses to open a file twice.
 WRAP    := -Wl,--wrap=open,--wrap=write,--wrap=close,--wrap=fsync,--wrap=ftruncate,--wrap=remove,--wrap=rename,--wrap=fopen,--wrap=fclose

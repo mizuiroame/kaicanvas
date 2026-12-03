@@ -285,6 +285,9 @@ Green
 Grid
 方格
 
+Guides in pictures and PDFs
+图片和 PDF 中的参考线
+
 Hand
 抓手
 
@@ -293,6 +296,9 @@ Hand zone
 
 Help on the canvas
 画布下方的按键说明
+
+Hide the guides
+隐藏参考线
 
 High
 高
@@ -576,6 +582,9 @@ Shape
 Shapes
 形状
 
+Show the guides
+显示参考线
+
 Size
 大小
 
@@ -668,6 +677,9 @@ The pages of new notebooks.
 
 The paper of new notebooks. Each page can have another.
 新笔记本的纸张。每一页可以不同。
+
+The paper's lines, grid or dots in what's saved with the + menu.
+用 + 菜单保存的内容中包含纸张的横线、方格或圆点。
 
 The PDF couldn't be written to the SD card.
 无法将 PDF 写入 SD 卡。

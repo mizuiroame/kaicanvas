@@ -285,6 +285,9 @@ Grün
 Grid
 Kariert
 
+Guides in pictures and PDFs
+Hilfslinien in Bildern und PDFs
+
 Hand
 Hand
 
@@ -293,6 +296,9 @@ Handbereich
 
 Help on the canvas
 Hilfe unter der Seite
+
+Hide the guides
+Hilfslinien ausblenden
 
 High
 Hoch
@@ -576,6 +582,9 @@ Form
 Shapes
 Formen
 
+Show the guides
+Hilfslinien einblenden
+
 Size
 Größe
 
@@ -668,6 +677,9 @@ Die Seiten neuer Notizbücher.
 
 The paper of new notebooks. Each page can have another.
 Das Papier neuer Notizbücher. Jede Seite kann ein anderes haben.
+
+The paper's lines, grid or dots in what's saved with the + menu.
+Die Linien, Kästchen oder Punkte des Papiers in dem, was mit dem +-Menü gespeichert wird.
 
 The PDF couldn't be written to the SD card.
 Das PDF konnte nicht auf die SD-Karte geschrieben werden.

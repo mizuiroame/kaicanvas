@@ -73,6 +73,7 @@ bool appInit(App *app, const char *folder)
         toolSetCustom(false, i, app->prefs.pen_custom[i]);
         toolSetCustom(true, i, app->prefs.marker_custom[i]);
     }
+    saverSetExportGuides(app->prefs.export_guides);
     themeApply(app->prefs.accent);
     snprintf(path, sizeof(path), "%s/lang", folder);
     languagesFind(path);

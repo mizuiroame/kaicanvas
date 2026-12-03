@@ -285,6 +285,9 @@ Green
 Grid
 모눈
 
+Guides in pictures and PDFs
+그림과 PDF에 안내선
+
 Hand
 손
 
@@ -293,6 +296,9 @@ Hand zone
 
 Help on the canvas
 캔버스 아래 도움말
+
+Hide the guides
+안내선 숨기기
 
 High
 높음
@@ -576,6 +582,9 @@ Shape
 Shapes
 도형
 
+Show the guides
+안내선 보이기
+
 Size
 크기
 
@@ -668,6 +677,9 @@ The pages of new notebooks.
 
 The paper of new notebooks. Each page can have another.
 새 노트의 용지예요. 페이지마다 다르게 할 수 있어요.
+
+The paper's lines, grid or dots in what's saved with the + menu.
++ 메뉴로 저장하는 것에 종이의 줄, 격자, 점을 넣습니다.
 
 The PDF couldn't be written to the SD card.
 PDF를 SD 카드에 쓸 수 없습니다.

@@ -221,12 +221,13 @@ static void loadPage(const Job *j)
 // --- Pictures ---
 
 // One page of the open notebook, as the picture of number (1 on): its file name into r.
-static StoreError exportOne(const NotebookInfo *info, int index, const char *folder, SaverResult *r)
+static StoreError exportOne(const NotebookInfo *info, int index, const char *folder, bool guides, SaverResult *r)
 {
     Page page;
     char path[LIBRARY_PATH_MAX + EXPORT_NAME_MAX];
     if (!storeLoadPage(g_store, info->pages[index].id, &page))
         return storeLastError(g_store);
+    page.guides_hidden = !guides;
     bool ok = exportName(folder, info->title, g_name, index + 1, path, sizeof(path)) && exportPage(&page, path);
     pageFree(&page);
     if (!ok)
@@ -249,7 +250,7 @@ static void exportPages(const Job *j)
             r->result.error = STORE_IO;
         for (int i = 0; i < info.page_count && r->result.error == STORE_OK; i++)
             if (!j->page || info.pages[i].id == j->page)
-                r->result.error = exportOne(&info, i, folder, &r->result);
+                r->result.error = exportOne(&info, i, folder, j->guides, &r->result);
         if (r->result.error == STORE_OK && r->result.count == 0)
             r->result.error = STORE_MISSING;  // No such page.
         notebookInfoFree(&info);
@@ -278,6 +279,7 @@ static StoreError pdfPages(const Job *j, const NotebookInfo *info, const char *f
             error = storeLastError(g_store);
             break;
         }
+        page.guides_hidden = !j->guides;
         error = pdfAddPage(d, &page) ? STORE_OK : STORE_IO;
         pageFree(&page);
         r->count += error == STORE_OK;
@@ -494,14 +496,29 @@ void saverLoadPage(int64_t page)
     saverPush(newJob(JOB_LOAD_PAGE, page, 0, 0));
 }
 
+static bool g_export_guides = true;  // The main thread's, as the jobs are made there.
+
+void saverSetExportGuides(bool shown)
+{
+    g_export_guides = shown;
+}
+
+static Job *exportJob(JobKind kind, int64_t page)
+{
+    Job *j = newJob(kind, page, 0, 0);
+    if (j)
+        j->guides = g_export_guides;
+    return j;
+}
+
 void saverExport(int64_t page)
 {
-    saverPush(newJob(JOB_EXPORT, page, 0, 0));
+    saverPush(exportJob(JOB_EXPORT, page));
 }
 
 void saverExportPdf(int64_t page)
 {
-    saverPush(newJob(JOB_EXPORT_PDF, page, 0, 0));
+    saverPush(exportJob(JOB_EXPORT_PDF, page));
 }
 
 void saverClose(void)

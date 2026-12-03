@@ -33,6 +33,7 @@ typedef enum {
     HIT_ROW_STEP,      // arg: row * 2, + 1 from the middle of the value to the right: steps it back or forward.
     HIT_PANEL_BACK,    // A panel page's Back.
     HIT_PICK,          // arg: a row of a list to choose from.
+    HIT_GUIDES,        // The toolbar's guides button: hides or shows them.
 } HitKind;
 
 typedef struct {

@@ -21,7 +21,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -44,7 +44,7 @@ static PanelRow row(int id, RowKind kind, const char *label, const char *help)
 static PanelRow named(int id, RowKind kind, const char *label, const char *value, const char *help)
 {
     PanelRow r = row(id, kind, label, help);
-    snprintf(r.value, sizeof(r.value), "%s", value);
+    snprintf(r.value, sizeof(r.value), "%.*s", (int)sizeof(r.value) - 1, value);  // Cut where it must be.
     r.value_is_name = true;
     return r;
 }
@@ -105,7 +105,9 @@ static int libraryRows(const App *app, PanelRow *rows)
                     N_("Pages saved as pictures (PNG) with the + menu, on the canvas."));
     rows[4] = named(R_BACKUPS, ROW_INFO, N_("Backups"), N_("3, a day apart"),
                     N_("Made when a notebook is opened, beside it. If it's ever damaged, one can be restored."));
-    return 5;
+    rows[5] = named(R_EXPORT_GUIDES, ROW_STEP, N_("Guides in pictures and PDFs"), yesNo(app->prefs.export_guides),
+                    N_("The paper's lines, grid or dots in what's saved with the + menu."));
+    return 6;
 }
 
 static int drawingRows(const App *app, PanelRow *rows)
@@ -518,6 +520,9 @@ static void doSetting(App *app, int id, int step)
     } else if (id == R_CREDITS) {
         app->settings_page = SET_CREDITS;
         app->settings_cursor = 0;
+    } else if (id == R_EXPORT_GUIDES) {
+        app->prefs.export_guides = !app->prefs.export_guides;
+        saverSetExportGuides(app->prefs.export_guides);
     } else if (id == R_UPDATE_AUTO) {
         app->prefs.update_check = !app->prefs.update_check;
     } else if (id == R_UPDATE_NOW) {
