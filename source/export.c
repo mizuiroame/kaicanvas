@@ -10,6 +10,7 @@
 
 #include "fileio.h"
 #include "inkcpu.h"
+#include "pixel.h"
 #include "plainname.h"
 
 #define TITLE_PLAIN_MAX 48  // Of a picture's name, the title's part.
@@ -25,8 +26,8 @@ bool exportFolder(const char *notebooks, char *out, size_t size)
 }
 
 // A file name in folder no file has: the plain title, " p<page>" (if page_number), the extension.
-static bool freeName(const char *folder, const char *title, const char *fallback, int page_number, const char *ext,
-                     char *out, size_t size)
+static bool freeName(const char *folder, const char *title, const char *fallback, int page_number, const char *tag,
+                     const char *ext, char *out, size_t size)
 {
     char plain[TITLE_PLAIN_MAX], page[16] = "";
     plainName(title ? title : "", fallback, plain, sizeof(plain));
@@ -41,7 +42,7 @@ static bool freeName(const char *folder, const char *title, const char *fallback
         char name[EXPORT_NAME_MAX], number[16] = "";
         if (copy > 1)
             snprintf(number, sizeof(number), " (%d)", copy);
-        snprintf(name, sizeof(name), "%s%s%s.%s", plain, page, number, ext);
+        snprintf(name, sizeof(name), "%s%s%s%s.%s", plain, page, tag, number, ext);
         int n = snprintf(out, size, "%s/%s", folder, name);
         if (n <= 0 || (size_t)n >= size)
             return false;
@@ -54,13 +55,19 @@ static bool freeName(const char *folder, const char *title, const char *fallback
 bool exportName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
                 size_t size)
 {
-    return freeName(folder, title, fallback, page_number, "png", out, size);
+    return freeName(folder, title, fallback, page_number, "", "png", out, size);
 }
 
 bool exportPdfName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
                    size_t size)
 {
-    return freeName(folder, title, fallback, page_number, "pdf", out, size);
+    return freeName(folder, title, fallback, page_number, "", "pdf", out, size);
+}
+
+bool exportPixelName(const char *folder, const char *title, const char *fallback, int page_number, char *out,
+                     size_t size)
+{
+    return freeName(folder, title, fallback, page_number, " pixels", "png", out, size);
 }
 
 void exportSize(const Page *page, int *w, int *h)
@@ -95,7 +102,7 @@ static size_t chunk(unsigned char *out, const char *type, const unsigned char *d
 }
 
 // The page's rows as PNG wants them before compressing: a filter byte (0, none) and RGB.
-static unsigned char *drawRows(const Page *page, int w, int h, size_t *size)
+static unsigned char *drawRows(const Page *page, int w, int h, float scale, size_t *size)
 {
     size_t count = (size_t)w * (size_t)h, row = 1 + (size_t)w * 3;
     uint32_t *pixels = malloc(count * sizeof(*pixels));
@@ -103,7 +110,7 @@ static unsigned char *drawRows(const Page *page, int w, int h, size_t *size)
     unsigned char *rows = pixels && mask ? malloc(row * (size_t)h) : NULL;
     if (rows) {
         InkTarget target = {pixels, w, h, w, mask};
-        inkCpuPage(&target, (InkView){0, 0, (float)w / (float)page->w}, page);
+        inkCpuPage(&target, (InkView){0, 0, scale}, page);
         for (int y = 0; y < h; y++) {
             unsigned char *r = rows + row * (size_t)y;
             r[0] = 0;
@@ -121,13 +128,11 @@ static unsigned char *drawRows(const Page *page, int w, int h, size_t *size)
     return rows;
 }
 
-unsigned char *exportPng(const Page *page, size_t *size)
+static unsigned char *pngOf(const Page *page, int w, int h, float scale, size_t *size)
 {
     static const unsigned char SIGNATURE[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
-    int w, h;
-    exportSize(page, &w, &h);
     size_t raw_size = 0;
-    unsigned char *raw = drawRows(page, w, h, &raw_size);
+    unsigned char *raw = drawRows(page, w, h, scale, &raw_size);
     uLongf packed = raw ? compressBound((uLong)raw_size) : 0;
     unsigned char *png = raw ? malloc(sizeof(SIGNATURE) + 25 + 12 + packed + 12) : NULL;
     if (!png) {
@@ -153,6 +158,32 @@ unsigned char *exportPng(const Page *page, size_t *size)
     n += chunk(png + n, "IEND", NULL, 0);
     *size = n;
     return png;
+}
+
+unsigned char *exportPng(const Page *page, size_t *size)
+{
+    int w, h;
+    exportSize(page, &w, &h);
+    return pngOf(page, w, h, (float)w / (float)page->w, size);
+}
+
+unsigned char *exportPixelsPng(const Page *page, size_t *size)
+{
+    int side = pixelSide(page);
+    if (!side || pixelRows(page) < 1)
+        return NULL;
+    Page bare = *page;
+    bare.guides_hidden = true;
+    return pngOf(&bare, pixelAcross(page->paper), pixelRows(page), 1.0f / (float)side, size);
+}
+
+bool exportPixels(const Page *page, const char *path)
+{
+    size_t size = 0;
+    unsigned char *png = exportPixelsPng(page, &size);
+    bool ok = png && fileReplace(path, png, size);
+    free(png);
+    return ok;
 }
 
 bool exportPage(const Page *page, const char *path)

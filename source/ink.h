@@ -21,6 +21,7 @@ typedef enum {
     INK_PEN = 1,          // Over what's under it.
     INK_HIGHLIGHTER = 2,  // Multiplied with what's under it.
     INK_TEXT = 3,         // Words, over what's under them (notebooks of format 2 on: store.h).
+    INK_PIXELS = 4,       // Whole cells of a pixel paper, over what's under them (format 3 on: pixel.h).
 } InkKind;
 
 #define INK_TEXT_BYTES_MAX 2000          // Of one text's words, UTF-8.

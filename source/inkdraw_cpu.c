@@ -10,6 +10,7 @@
 #include "inkcpu.h"
 #include "inkdraw.h"
 #include "inktext.h"
+#include "pixel.h"
 
 struct InkTile {
     uint32_t pixels[TILE_PIXELS * TILE_PIXELS];
@@ -99,14 +100,17 @@ void inkStrokeShow(InkView view, InkKind kind, uint32_t color, const InkPoint *p
 
 void inkItemShow(InkView view, const InkItem *item)
 {
-    if (item->kind != INK_TEXT) {
+    if (item->kind != INK_TEXT && item->kind != INK_PIXELS) {
         inkStrokeShow(view, item->kind, item->color, item->points, item->count);
         return;
     }
     if (!inkDrawInit())
         return;
     InkBox box;
-    inkTextMask(g_mask, gfxFbWidth(), gfxFbHeight(), view, item, &box);
+    if (item->kind == INK_PIXELS)
+        inkPixelsMask(g_mask, gfxFbWidth(), gfxFbHeight(), view, item, &box);
+    else
+        inkTextMask(g_mask, gfxFbWidth(), gfxFbHeight(), view, item, &box);
     showMasked(view, box, item);
 }
 

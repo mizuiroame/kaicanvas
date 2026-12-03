@@ -50,6 +50,9 @@ void canvasFree(Canvas *c)
     c->erasing_capacity = 0;
     free(c->cut_path);
     c->cut_path = NULL;
+    free(c->pixels);
+    c->pixels = NULL;
+    c->pixel_count = 0;
     c->cut_count = c->cut_capacity = 0;
 }
 

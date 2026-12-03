@@ -519,6 +519,18 @@ Pictures
 Pink
 ピンク
 
+Pixels, 16 across
+ドット絵・横16
+
+Pixels, 32 across
+ドット絵・横32
+
+Pixels, 64 across
+ドット絵・横64
+
+Pixels, 8 across
+ドット絵・横8
+
 Purple
 パープル
 

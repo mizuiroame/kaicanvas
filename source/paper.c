@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "inkview.h"
 #include "lang.h"
+#include "pixel.h"
 
 #define LINE_COLOR 0xD3DBE6u
 #define DOT_COLOR 0xB4BFCEu
@@ -50,6 +51,16 @@ static void dots(Pieces *p, InkBox b)
             piece(p, x, y, x, y, DOT_RADIUS);
 }
 
+// The cells' edges.
+static void pixelGrid(Pieces *p, const Page *page, InkBox b)
+{
+    int side = pixelSide(page), w = side * pixelAcross(page->paper), h = side * pixelRows(page);
+    for (int y = firstStep(b.y0, 0, side); y < b.y1 && y <= h; y += side)
+        piece(p, 0, y, w, y, LINE_RADIUS);
+    for (int x = firstStep(b.x0, 0, side); x < b.x1 && x <= w; x += side)
+        piece(p, x, 0, x, h, LINE_RADIUS);
+}
+
 int paperPoints(const Page *page, InkBox box, InkPoint *out, int max, uint32_t *color)
 {
     Pieces p = {out, max, 0};
@@ -65,11 +76,15 @@ int paperPoints(const Page *page, InkBox box, InkPoint *out, int max, uint32_t *
         grid(&p, page, b);
     else if (page->paper == PAPER_DOTS)
         dots(&p, b);
+    else if (pixelSide(page))
+        pixelGrid(&p, page, b);
     return p.count;
 }
 
 const char *paperName(Paper paper)
 {
-    static const char *const NAMES[PAPER_COUNT] = {N_("Blank"), N_("Ruled"), N_("Grid"), N_("Dots")};
+    static const char *const NAMES[PAPER_COUNT] = {N_("Blank"), N_("Ruled"), N_("Grid"), N_("Dots"),
+                                                            N_("Pixels, 8 across"), N_("Pixels, 16 across"),
+                                                            N_("Pixels, 32 across"), N_("Pixels, 64 across")};
     return NAMES[paper >= 0 && paper < PAPER_COUNT ? (int)paper : 0];
 }

@@ -519,6 +519,18 @@ Pictures
 Pink
 분홍색
 
+Pixels, 16 across
+픽셀, 가로 16
+
+Pixels, 32 across
+픽셀, 가로 32
+
+Pixels, 64 across
+픽셀, 가로 64
+
+Pixels, 8 across
+픽셀, 가로 8
+
 Purple
 보라색
 

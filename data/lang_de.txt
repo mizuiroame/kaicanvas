@@ -519,6 +519,18 @@ Bilder
 Pink
 Rosa
 
+Pixels, 16 across
+Pixel, 16 breit
+
+Pixels, 32 across
+Pixel, 32 breit
+
+Pixels, 64 across
+Pixel, 64 breit
+
+Pixels, 8 across
+Pixel, 8 breit
+
 Purple
 Lila
 

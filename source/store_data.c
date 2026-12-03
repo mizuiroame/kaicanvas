@@ -5,6 +5,7 @@
 
 #include "idlist.h"
 #include "inktext.h"
+#include "pixel.h"
 #include "store_private.h"
 
 #define OPS_LOAD_MAX (4 * PAGE_HISTORY)
@@ -126,6 +127,20 @@ static bool readText(sqlite3_stmt *st, InkItem *item)
     return true;
 }
 
+// A pixel item: its cells, each with a radius (half its side).
+static bool readPixels(sqlite3_stmt *st, InkItem *item)
+{
+    const void *data = sqlite3_column_blob(st, 4);
+    item->points = inkDecode(data, sqlite3_column_bytes(st, 4), &item->count);
+    if (!item->points || item->count > PIXEL_CELLS_MAX)
+        return false;
+    for (int i = 0; i < item->count; i++)
+        if (item->points[i].r < 1)
+            return false;
+    item->box = inkBoxOf(item->points, item->count);
+    return true;
+}
+
 static bool readItem(sqlite3_stmt *st, InkItem *item)
 {
     *item = (InkItem){.id = sqlite3_column_int64(st, 0)};
@@ -139,6 +154,8 @@ static bool readItem(sqlite3_stmt *st, InkItem *item)
     item->width = (uint16_t)(width > 0xFFFF ? 0 : width);
     if (kind == INK_TEXT)
         return readText(st, item);
+    if (kind == INK_PIXELS)
+        return readPixels(st, item);
     if ((kind != INK_PEN && kind != INK_HIGHLIGHTER) || width > INK_WIDTH_MAX)
         return false;
     const void *data = sqlite3_column_blob(st, 4);
@@ -340,7 +357,8 @@ static uint8_t *encodeItem(Store *s, const InkItem *item, int *size)
     bool text = item->kind == INK_TEXT;
     uint8_t *data = malloc(text ? INK_TEXT_ENCODED_MAX : (size_t)INK_ENCODED_MAX(item->count));
     *size = !data ? 0 : text ? inkTextEncode(item, data) : inkEncode(item->points, item->count, data);
-    if (*size > 0 && (!text || storeNeedFormat(s, 2)))
+    int format = text ? 2 : item->kind == INK_PIXELS ? 3 : 1;
+    if (*size > 0 && (format == 1 || storeNeedFormat(s, format)))
         return data;
     free(data);
     if (*size <= 0)

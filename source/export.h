@@ -29,3 +29,9 @@ void exportSize(const Page *page, int *w, int *h);
 unsigned char *exportPng(const Page *page, size_t *size);
 // The page, written as a PNG at path (safely: see fileio.h). False if it couldn't be.
 bool exportPage(const Page *page, const char *path);
+// Pixel art: the page's cells at 1 pixel each, without the grid (false if it isn't a pixel paper).
+unsigned char *exportPixelsPng(const Page *page, size_t *size);
+bool exportPixels(const Page *page, const char *path);
+// As exportName, "Title p2 pixels.png".
+bool exportPixelName(const char *folder, const char *title, const char *fallback, int page_number,
+                     char *out, size_t size);

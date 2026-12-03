@@ -519,6 +519,18 @@ Pictures
 Pink
 粉色
 
+Pixels, 16 across
+像素，横 16 格
+
+Pixels, 32 across
+像素，横 32 格
+
+Pixels, 64 across
+像素，横 64 格
+
+Pixels, 8 across
+像素，横 8 格
+
 Purple
 紫色
 

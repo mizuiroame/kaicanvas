@@ -519,6 +519,18 @@ Immagini
 Pink
 Rosa
 
+Pixels, 16 across
+Pixel, 16 in larghezza
+
+Pixels, 32 across
+Pixel, 32 in larghezza
+
+Pixels, 64 across
+Pixel, 64 in larghezza
+
+Pixels, 8 across
+Pixel, 8 in larghezza
+
 Purple
 Viola
 

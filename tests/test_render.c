@@ -84,7 +84,8 @@ static void papers(void)
         int inked = 0;
         for (int k = 0; k < W * H; k++)
             inked += (g_pixels[k] & 0xFFFFFF) != PAPER_COLOR;
-        CHECK(i == PAPER_PLAIN ? inked == 0 : inked > 100 && inked < W * H / 2);
+        int most = i >= PAPER_PIXEL8 ? W * H * 9 / 10 : W * H / 2;  // 64 cells across: a line every 5 pixels here.
+        CHECK(i == PAPER_PLAIN ? inked == 0 : inked > 100 && inked < most);
         CHECK(paperName((Paper)i) && paperName((Paper)i)[0]);
     }
     // Where a part begins doesn't change the lines: the same pixels from another origin.

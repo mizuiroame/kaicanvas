@@ -9,6 +9,7 @@
 
 #include "applog.h"
 #include "inkcpu.h"
+#include "pixel.h"
 #include "measure.h"
 #include "pdf.h"
 #include "saver_private.h"
@@ -229,6 +230,9 @@ static StoreError exportOne(const NotebookInfo *info, int index, const char *fol
         return storeLastError(g_store);
     page.guides_hidden = !guides;
     bool ok = exportName(folder, info->title, g_name, index + 1, path, sizeof(path)) && exportPage(&page, path);
+    char small[LIBRARY_PATH_MAX + EXPORT_NAME_MAX];  // Pixel art: at 1 pixel per cell too.
+    ok = ok && (!pixelSide(&page) || (exportPixelName(folder, info->title, g_name, index + 1, small, sizeof(small)) &&
+                                      exportPixels(&page, small)));
     pageFree(&page);
     if (!ok)
         return STORE_IO;

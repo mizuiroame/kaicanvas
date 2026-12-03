@@ -14,7 +14,17 @@
 #define PAGE_SIZE_MIN INK_PT(72)
 #define PAGE_SIZE_MAX INK_PT(2000)
 
-typedef enum { PAPER_PLAIN, PAPER_RULED, PAPER_GRID, PAPER_DOTS, PAPER_COUNT } Paper;
+typedef enum {
+    PAPER_PLAIN,
+    PAPER_RULED,
+    PAPER_GRID,
+    PAPER_DOTS,
+    PAPER_PIXEL8,  // Pixel art: cells, 8 across the page (pixel.h).
+    PAPER_PIXEL16,
+    PAPER_PIXEL32,
+    PAPER_PIXEL64,
+    PAPER_COUNT
+} Paper;
 typedef enum { SIZE_SCREEN, SIZE_A4, SIZE_LETTER, SIZE_COUNT } PageSize;  // SIZE_SCREEN: 16:9, the default.
 // OP_REPLACE (format 2 on): some items erased and others in their place, as one step (moved, cut, edited).
 typedef enum { OP_ADD = 1, OP_ERASE = 2, OP_REPLACE = 3 } OpKind;

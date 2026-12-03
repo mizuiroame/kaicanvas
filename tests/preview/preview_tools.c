@@ -204,6 +204,37 @@ static void cutByTouchAndButtons(void)
     tap(HIT_TOOL, TOOL_PEN);
 }
 
+// The page's paper to pixels (by touch), the pen filling cells by touch and by the stick, then all as it was.
+static void pixelsByTouchAndButtons(void)
+{
+    Paper was = g_app.canvas.page.paper;
+    tap(HIT_TOOL, TOOL_PEN);
+    tap(HIT_TOOLS, 0);
+    int row = panelRow("This page's paper");
+    for (int i = 0; i < PAPER_COUNT && g_app.canvas.page.paper != PAPER_PIXEL16; i++)
+        tap(HIT_ROW_STEP, row * 2 + 1);
+    expect(g_app.canvas.page.paper == PAPER_PIXEL16, "the page's paper: pixels, 16 across");
+    closePanel();
+    int before = shownNow();
+    fingerStroke(700, 300, 1000, 330, 0);
+    expect(shownNow() == before + 1 && lastItem()->kind == INK_PIXELS && lastItem()->count >= 3, "a finger fills cells");
+    g_app.canvas.cursor.x = 900, g_app.canvas.cursor.y = 600;
+    padHold(0, 0, 0, 0, 2);
+    padHold(HidNpadButton_ZR, HidNpadButton_ZR, 24000, 0, 30);
+    padHold(0, 0, 0, 0, 2);
+    expect(shownNow() == before + 2 && lastItem()->kind == INK_PIXELS, "and so does the stick");
+    settle();
+    shot("23a-canvas-pixels");
+    press(HidNpadButton_Y);
+    press(HidNpadButton_Y);
+    expect(shownNow() == before, "Y takes them back");
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = panelRow("This page's paper");
+    for (int i = 0; i < PAPER_COUNT && g_app.canvas.page.paper != was; i++)
+        press(HidNpadButton_Left);
+    expect(g_app.canvas.page.paper == was, "left on it, back to the paper it had");
+    closePanel();
+}
 
 
 
@@ -216,4 +247,5 @@ void toolScenes(void)
     paperByMenu();
     guidesByTouchAndButtons();
     cutByTouchAndButtons();
+    pixelsByTouchAndButtons();
 }

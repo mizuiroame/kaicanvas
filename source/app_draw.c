@@ -8,6 +8,7 @@
 #include "app.h"
 #include "inkcut.h"
 #include "inktext.h"
+#include "pixel.h"
 #include "shape.h"
 #include "lang.h"
 
@@ -86,6 +87,8 @@ static void keepShape(App *app)
     Canvas *c = &app->canvas;
     InkPoint points[SHAPE_POINTS_MAX];
     int n = canvasShape(app, points);
+    if (pixelShape(app, points, n))
+        return;
     InkItem item = {.kind = INK_PEN, .color = toolColor(TOOL_PEN, app->prefs.pen_color),
                     .width = (uint16_t)c->builder.style.width, .count = n};
     item.box = inkBoxOf(points, n);
@@ -227,7 +230,7 @@ static void eraseTo(App *app, float x, float y)
     }
     c->erase_x = x;
     c->erase_y = y;
-    if (app->prefs.eraser_cuts)
+    if (app->prefs.eraser_cuts || pixelSide(&c->page))
         rememberPath(c, x, y);
 }
 
@@ -268,7 +271,7 @@ void canvasCutPieces(App *app, void (*fn)(void *context, const InkItem *piece), 
 {
     Canvas *c = &app->canvas;
     InkItem pieces[CUT_PIECES_MAX];
-    if (c->stroke != STROKE_ERASING || !app->prefs.eraser_cuts)
+    if (c->stroke != STROKE_ERASING || !(app->prefs.eraser_cuts || pixelSide(&c->page)))
         return;
     for (int i = 0; i < c->erasing_count; i++) {
         const InkItem *item = pageFind(&c->page, c->erasing[i]);
@@ -323,7 +326,7 @@ static void endCutting(App *app)
 static void endErasing(App *app)
 {
     Canvas *c = &app->canvas;
-    if (c->erasing_count > 0 && app->prefs.eraser_cuts) {
+    if (c->erasing_count > 0 && (app->prefs.eraser_cuts || pixelSide(&c->page))) {  // Pixels go cell by cell.
         endCutting(app);
     } else if (c->erasing_count > 0) {
         for (int i = 0; i < c->erasing_count; i++) {
@@ -372,6 +375,9 @@ void drawBegin(App *app, float x, float y, DrawBy by)
     } else if (app->prefs.tool == TOOL_TEXT) {
         c->stroke = STROKE_TEXT;
         textBegin(app, px, py);
+    } else if (app->prefs.tool == TOOL_PEN && pixelSide(&c->page)) {
+        if (pixelBegin(app, px, py))
+            c->stroke = STROKE_PIXELS;
     } else if (beginInk(app, px, py)) {
         c->stroke = STROKE_INK;
     }
@@ -388,6 +394,8 @@ void drawMove(App *app, float x, float y)
         eraseTo(app, px, py);
     } else if (c->stroke == STROKE_TEXT) {
         textMove(app, px, py);
+    } else if (c->stroke == STROKE_PIXELS) {
+        pixelMove(app, px, py);
     } else if (c->stroke == STROKE_PANNING) {
         viewportPan(&c->view, x - c->erase_x, y - c->erase_y);
         c->erase_x = x, c->erase_y = y;
@@ -405,6 +413,8 @@ void drawEnd(App *app)
         endErasing(app);
     else if (was == STROKE_TEXT)
         textEnd(app);
+    else if (was == STROKE_PIXELS)
+        pixelEnd(app);
 }
 
 void drawCancel(App *app)
@@ -416,5 +426,7 @@ void drawCancel(App *app)
         cancelErasing(c);
     else if (c->stroke == STROKE_TEXT)
         textCancel(app);
+    else if (c->stroke == STROKE_PIXELS)
+        pixelCancel(app);
     c->stroke = STROKE_NONE;
 }

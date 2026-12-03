@@ -519,6 +519,18 @@ Imagens
 Pink
 Rosa
 
+Pixels, 16 across
+Pixels, 16 de largura
+
+Pixels, 32 across
+Pixels, 32 de largura
+
+Pixels, 64 across
+Pixels, 64 de largura
+
+Pixels, 8 across
+Pixels, 8 de largura
+
 Purple
 Roxo
 

@@ -63,6 +63,9 @@ static void drawStroke(App *app, InkView view)
     canvasCutPieces(app, showPiece, &view);
     static InkPoint points[INK_POINTS_MAX + STROKE_TAIL_MAX];
     const Canvas *c = &app->canvas;
+    InkItem cells;
+    if (canvasPixelStroke(app, &cells))
+        inkItemShow(view, &cells);
     if (c->stroke != STROKE_INK)
         return;
     int n = c->builder.count;

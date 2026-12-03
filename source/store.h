@@ -16,7 +16,7 @@
 // Formats (PRAGMA user_version): 1, strokes (KaiCanvas 0.1 and 0.2); 2, also texts and OP_REPLACE (1.0). A
 // notebook stays at 1 until it gets one of those, so older versions keep opening it; then it becomes 2 in the
 // same transaction, and they say it's from a newer version (STORE_NEWER) instead of misreading it.
-#define STORE_SCHEMA_VERSION 2
+#define STORE_SCHEMA_VERSION 3
 #define STORE_FORMAT_FIRST 1
 #define THUMB_MAX 256  // A thumbnail's longest side.
 
@@ -78,7 +78,7 @@ bool storeAdd(Store *s, int64_t page, const InkItem *item, int64_t op);
 bool storeErase(Store *s, int64_t page, const int64_t *ids, int count, int64_t op);
 bool storeReplace(Store *s, int64_t page, const int64_t *erase, int erase_count, const InkItem *add, int add_count,
                   int64_t op);
-// The notebook's format (1 or 2).
+// The notebook's format: 1, 2 (texts) or 3 (pixel art).
 int storeFormat(const Store *s);
 // Undoes or redoes the operation op, the next one in that direction.
 bool storeUndo(Store *s, int64_t page, int64_t op);

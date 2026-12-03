@@ -89,6 +89,18 @@ static bool sameRadius(const InkPoint *points, int count)
     return points[0].r > 0;
 }
 
+// Pixel art: each cell a square, filled.
+static void cells(Buf *b, const InkItem *item)
+{
+    bufAdd(b, "q\n", 2);
+    color(b, item->color, "rg");
+    for (int i = 0; i < item->count; i++) {
+        const InkPoint *p = &item->points[i];
+        bufPrintf(b, "%d %d %d %d re\n", (int)(p->x - p->r), (int)(p->y - p->r), p->r * 2, p->r * 2);
+    }
+    bufAdd(b, "f Q\n", 4);
+}
+
 static void stroke(Buf *b, const InkItem *item)
 {
     const InkPoint *pt = item->points;
@@ -208,6 +220,8 @@ void pdfPageContent(Buf *b, PdfGlyphs *glyphs, const Page *page)
             continue;
         if (item->kind == INK_TEXT)
             text(b, glyphs, item);
+        else if (item->kind == INK_PIXELS)
+            cells(b, item);
         else
             stroke(b, item);
     }

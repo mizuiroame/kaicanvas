@@ -518,6 +518,18 @@ Imágenes
 Pink
 Rosa
 
+Pixels, 16 across
+Píxeles, 16 de ancho
+
+Pixels, 32 across
+Píxeles, 32 de ancho
+
+Pixels, 64 across
+Píxeles, 64 de ancho
+
+Pixels, 8 across
+Píxeles, 8 de ancho
+
 Purple
 Morado
 

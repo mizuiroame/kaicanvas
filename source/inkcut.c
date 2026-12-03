@@ -123,8 +123,32 @@ static int joinEnds(const InkItem *item, InkItem *out, int n)
     return n - 1;
 }
 
+// A pixel item's cells: those the path goes through (or within radius of their middle) go; the rest is one piece.
+static int cutCells(const InkItem *item, const InkPoint *path, int path_count, float radius, InkItem *out, int max)
+{
+    InkPoint *kept = malloc((size_t)item->count * sizeof(*kept));
+    if (!kept)
+        return INK_CUT_NO_MEMORY;
+    int n = 0;
+    for (int i = 0; i < item->count; i++) {
+        const InkPoint *p = &item->points[i];
+        float reach = radius > (float)p->r ? radius : (float)p->r;
+        if (toPath((float)p->x, (float)p->y, path, path_count) >= reach)
+            kept[n++] = *p;
+    }
+    if (n == item->count || n == 0 || max < 1) {
+        free(kept);
+        return n == item->count ? INK_CUT_UNTOUCHED : 0;
+    }
+    out[0] = (InkItem){.kind = item->kind, .color = item->color, .width = item->width, .points = kept, .count = n};
+    out[0].box = inkBoxOf(kept, n);
+    return 1;
+}
+
 int inkCut(const InkItem *item, const InkPoint *path, int path_count, float radius, InkItem *out, int max)
 {
+    if (item->kind == INK_PIXELS && item->count > 0 && path_count > 0)
+        return cutCells(item, path, path_count, radius, out, max);
     if (item->kind == INK_TEXT || item->count < 1 || path_count < 1)
         return INK_CUT_UNTOUCHED;
     Line line = {0};

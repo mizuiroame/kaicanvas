@@ -301,7 +301,7 @@ static void olderVersionsRefuse(void)
     CHECK(sqlite3_open(PATH, &db) == SQLITE_OK && sqlite3_prepare_v2(db, "PRAGMA user_version", -1, &st, NULL) == SQLITE_OK);
     CHECK(sqlite3_step(st) == SQLITE_ROW && sqlite3_column_int(st, 0) == 2);  // 0.2.0: "version <= 1", else NEWER.
     sqlite3_finalize(st);
-    CHECK(sqlite3_exec(db, "PRAGMA user_version=3", NULL, NULL, NULL) == SQLITE_OK);
+    CHECK(sqlite3_exec(db, "PRAGMA user_version=4", NULL, NULL, NULL) == SQLITE_OK);
     sqlite3_close(db);
     StoreError error;
     CHECK(storeOpen(PATH, true, &error) == NULL && error == STORE_NEWER);  // And this one with a later format.

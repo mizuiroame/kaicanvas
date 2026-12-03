@@ -2,6 +2,7 @@
 #include "inkcpu.h"
 
 #include "inktext.h"
+#include "pixel.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -104,12 +105,15 @@ void inkCpuStroke(const InkTarget *t, InkView view, InkKind kind, uint32_t color
 
 void inkCpuItem(const InkTarget *t, InkView view, const InkItem *item)
 {
-    if (item->kind != INK_TEXT) {
+    if (item->kind != INK_TEXT && item->kind != INK_PIXELS) {
         inkCpuStroke(t, view, item->kind, item->color, item->points, item->count);
         return;
     }
     InkBox box;
-    inkTextMask(t->mask, t->w, t->h, view, item, &box);
+    if (item->kind == INK_PIXELS)
+        inkPixelsMask(t->mask, t->w, t->h, view, item, &box);
+    else
+        inkTextMask(t->mask, t->w, t->h, view, item, &box);
     if (box.x1 >= box.x0)
         compose(t, box, INK_PEN, item->color);
 }

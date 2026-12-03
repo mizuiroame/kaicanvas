@@ -14,6 +14,7 @@
 #include "gfx_gl.h"
 #include "inkdraw.h"
 #include "inktext.h"
+#include "pixel.h"
 
 #define ATLAS 2048
 #define CAPSULE_FLOATS 10               // Place in the mask 2, in the picture 2, ends 4, radii 2.
@@ -453,6 +454,15 @@ static bool addStroke(const InkTile *t, InkView view, InkKind kind, uint32_t col
 }
 
 // A text: its coverage by the CPU, in a cell of its own.
+// A text's or a pixel item's coverage, made by the CPU as both renderers make it.
+static void itemMask(uint8_t *mask, int w, int h, InkView view, const InkItem *item, InkBox *box)
+{
+    if (item->kind == INK_PIXELS)
+        inkPixelsMask(mask, w, h, view, item, box);
+    else
+        inkTextMask(mask, w, h, view, item, box);
+}
+
 static bool addText(const InkTile *t, InkView view, const InkItem *item)
 {
     Cell cell = cellOf(item->box, view, TILE_PIXELS, TILE_PIXELS);
@@ -468,7 +478,7 @@ static bool addText(const InkTile *t, InkView view, const InkItem *item)
         return false;
     InkBox box;
     InkView shifted = {view.ox + (float)cell.x0 / view.scale, view.oy + (float)cell.y0 / view.scale, view.scale};
-    inkTextMask(pixels, w, h, shifted, item, &box);
+    itemMask(pixels, w, h, shifted, item, &box);
     g_uploads[g_upload_count++] = (Upload){x, y, w, h, pixels};
     return addCell(&cell, x - cell.x0, y - cell.y0, INK_PEN, item->color);
 }
@@ -528,7 +538,7 @@ bool inkTileRender(InkTile *t, InkView view, const Page *page, int64_t from_item
         const InkItem *item = &page->items[i];
         if (!(item->id >= from_item && pageShows(item) && inkBoxMeets(item->box, shown)))
             continue;
-        ok = item->kind == INK_TEXT ? addText(t, view, item)
+        ok = item->kind == INK_TEXT || item->kind == INK_PIXELS ? addText(t, view, item)
                                     : addStroke(t, view, item->kind, item->color, item->points, item->count, false,
                                                 item->box);
     }
@@ -576,7 +586,7 @@ void inkItemShow(InkView view, const InkItem *item)
 {
     int w, h;
     float clip[4];
-    if (item->kind != INK_TEXT) {
+    if (item->kind != INK_TEXT && item->kind != INK_PIXELS) {
         inkStrokeShow(view, item->kind, item->color, item->points, item->count);
         return;
     }
@@ -595,7 +605,7 @@ void inkItemShow(InkView view, const InkItem *item)
         InkBox box;
         InkView shifted = {screen.ox + (float)cell.x0 / screen.scale, screen.oy + (float)cell.y0 / screen.scale,
                            screen.scale};
-        inkTextMask(pixels, cell.x1 - cell.x0, cell.y1 - cell.y0, shifted, item, &box);
+        itemMask(pixels, cell.x1 - cell.x0, cell.y1 - cell.y0, shifted, item, &box);
         g_uploads[g_upload_count++] = (Upload){cell.x0, cell.y0, cell.x1 - cell.x0, cell.y1 - cell.y0, pixels};
         if (addCell(&cell, 0, 0, INK_PEN, item->color))
             drawOnScreen(&cell, w, h, px, clip);

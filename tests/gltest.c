@@ -16,6 +16,7 @@
 #include "font_regular_ttf.h"
 #include "inkcpu.h"
 #include "inktext.h"
+#include "pixel.h"
 #include "tiles.h"
 
 #define CLOSE_ENOUGH 2
@@ -131,7 +132,8 @@ static void tileAt(const char *name, InkView view, const Page *page)
 
 static void tiles(void)
 {
-    static const char *const NAMES[PAPER_COUNT] = {"plain", "ruled", "grid", "dots"};
+    static const char *const NAMES[PAPER_COUNT] = {"plain", "ruled", "grid", "dots", "pixels 8",
+                                                    "pixels 16", "pixels 32", "pixels 64"};
     for (int i = 0; i < PAPER_COUNT; i++) {
         Page page = busyPage((Paper)i, 300, 60);
         char name[48];
@@ -253,6 +255,28 @@ static void screen(void)
     pageFree(&page);
 }
 
+// Pixel art among strokes: the cells' coverage is the CPU's in both, sharp at every zoom.
+static void pixels(void)
+{
+    Page page = busyPage(PAPER_PIXEL32, 40, 20);
+    for (int i = 0; i < 30; i++) {
+        InkPoint cells[40];
+        int n = 0;
+        float y = (float)(i * 1931 % 30000);
+        n = pixelLine(&page, (float)(i * 2711 % 50000), y, (float)(i * 2711 % 50000) + 9000, y + 4000, cells, 0, 40);
+        InkItem item = {.id = 1000 + i, .kind = INK_PIXELS, .color = (uint32_t)(i * 0x3A5F17) & 0xFFFFFF, .width = 1,
+                        .count = n};
+        item.points = malloc((size_t)n * sizeof(InkPoint));
+        memcpy(item.points, cells, (size_t)n * sizeof(InkPoint));
+        item.box = inkBoxOf(item.points, n);
+        CHECK(n > 0 && pageAdd(&page, item, 1000 + i));
+    }
+    tileAt("pixels, whole page", (InkView){0, 0, 512.0f / (float)page.w}, &page);
+    tileAt("pixels, 1080p", (InkView){0, 0, 1920.0f / (float)page.w}, &page);
+    tileAt("pixels, 8x", (InkView){20000.5f, 14000.25f, 8 * 1920.0f / (float)page.w}, &page);
+    pageFree(&page);
+}
+
 int main(void)
 {
     if (!setup()) {
@@ -263,6 +287,7 @@ int main(void)
         g_failures++;
     tiles();
     texts();
+    pixels();
     addedToTile();
     screen();
     inkDrawExit();

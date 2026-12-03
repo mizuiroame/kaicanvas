@@ -102,7 +102,7 @@ typedef struct {
 } Notebook;
 
 typedef enum { DRAW_BY_FINGER, DRAW_BY_PAD, DRAW_BY_MOUSE } DrawBy;
-typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING, STROKE_TEXT } StrokeState;
+typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING, STROKE_TEXT, STROKE_PIXELS } StrokeState;
 
 typedef struct {
     // The notebook open.
@@ -127,6 +127,9 @@ typedef struct {
     float erase_x, erase_y; // and where it was, units.
     InkPoint *cut_path;     // Where the eraser that cuts went in this stroke, units.
     int cut_count, cut_capacity;
+    InkPoint *pixels;       // The pixel pen's cells in this stroke (app_pixel.c),
+    int pixel_count;
+    float pixel_x, pixel_y; // and where it was, units.
     StickCursor cursor;     // Layout pixels.
     bool cursor_shown;
     // The text tool (app_text.c).
@@ -293,6 +296,15 @@ void canvasToggleGuides(App *app);
 void canvasCutPieces(App *app, void (*fn)(void *context, const InkItem *piece), void *context);
 // Erases these items as the eraser does (one operation).
 void canvasEraseItems(App *app, const int64_t *ids, int count);
+// The pixel pen (app_pixel.c): on a pixel paper the pen fills whole cells. Points in units.
+bool pixelBegin(App *app, float x, float y);
+void pixelMove(App *app, float x, float y);
+void pixelEnd(App *app);
+void pixelCancel(App *app);
+// A shape's line (points) as cells, kept as an item; false if the page isn't a pixel paper.
+bool pixelShape(App *app, const InkPoint *points, int count);
+// The cells of the pixel stroke being drawn, as an item (its points the canvas'); false if there's none.
+bool canvasPixelStroke(const App *app, InkItem *out);
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.
