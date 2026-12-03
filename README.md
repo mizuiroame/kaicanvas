@@ -32,8 +32,8 @@ The notes in these pictures are made up, and drawn by a program.
 - **Lasso**: draw around strokes, texts or cells of a layer to choose them, then move
   them, make them bigger or smaller with the corner's handle, or delete them; one undo
   takes each change back. On pixel paper cells move by whole cells.
-- **Pixel art**: pixel paper 8, 16, 32 or 64 cells across, where the pen and the
-  highlighter fill whole cells; it's saved also as a PNG at one pixel per cell.
+- **Pixel art**: pixel paper 8, 16, 32 or 64 cells across, or with cells of 8, 12, 16 or 24
+  pixels (of the exported picture), where the pen and the highlighter fill whole cells; it's saved also as a PNG at one pixel per cell.
 - **Notebooks with pages**: screen size (16:9), A4 or Letter, on blank, ruled, grid,
   dotted or pixel paper, page by page. The guides can be hidden.
 - **Saved as you draw**: each stroke when it ends, grouped within half a second, in a

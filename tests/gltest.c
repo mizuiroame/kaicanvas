@@ -133,7 +133,8 @@ static void tileAt(const char *name, InkView view, const Page *page)
 static void tiles(void)
 {
     static const char *const NAMES[PAPER_COUNT] = {"plain", "ruled", "grid", "dots", "pixels 8",
-                                                    "pixels 16", "pixels 32", "pixels 64"};
+                                                    "pixels 16", "pixels 32", "pixels 64", "cells 8 px",
+                                                    "cells 12 px", "cells 16 px", "cells 24 px"};
     for (int i = 0; i < PAPER_COUNT; i++) {
         Page page = busyPage((Paper)i, 300, 60);
         char name[48];

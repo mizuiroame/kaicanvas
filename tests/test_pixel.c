@@ -257,11 +257,55 @@ static void inApp(void)
     CHECK(settled() && appFree(&g_app));
 }
 
+// Cells of a size in pixels of the page's picture (2 a point): as many across as fit, format 6 once a page has
+// such a paper (older versions would show it blank, so they're told it's newer); older notebooks stay as they were.
+static void cellSizes(void)
+{
+    static const Paper PAPERS[4] = {PAPER_PX8, PAPER_PX12, PAPER_PX16, PAPER_PX24};
+    static const int PIXELS[4] = {8, 12, 16, 24};
+    for (int i = 0; i < 4; i++) {
+        Page page = pixelPage(PAPERS[i]);
+        int side = pixelSide(&page);
+        CHECK(pixelCellPixels(PAPERS[i]) == PIXELS[i] && pixelAcross(PAPERS[i]) == 0);
+        CHECK(side == PIXELS[i] * INK_PT(1) / 2 && side % 2 == 0);
+        CHECK(pixelColumns(&page) == 1920 / PIXELS[i] && pixelRows(&page) == 1080 / PIXELS[i]);
+        InkPoint cell;
+        CHECK(pixelCellAt(&page, (float)side * 3 + 1, 1, &cell) && cell.x == side * 3 + side / 2 && cell.r == side / 2);
+        size_t size = 0;
+        unsigned char *png = exportPixelsPng(&page, &size);
+        int w = 0, h = 0, channels = 0;
+        CHECK(png && stbi_info_from_memory(png, (int)size, &w, &h, &channels) && w == 1920 / PIXELS[i] &&
+              h == 1080 / PIXELS[i]);
+        free(png);
+    }
+    CHECK(pixelCellPixels(PAPER_PIXEL16) == 0 && pixelCellPixels(PAPER_DOTS) == 0);
+    Page tiny = {.w = INK_PT(5), .h = INK_PT(5), .paper = PAPER_PX24};  // Smaller than a cell: no cells.
+    CHECK(pixelSide(&tiny) == 0 && pixelColumns(&tiny) == 0);
+    StoreError error;
+    cutClean(FOLDER);
+    Store *s = storeCreate(PATH, "Cells", SIZE_SCREEN, PAPER_PX12, 1000, &error);
+    CHECK(s && storeFormat(s) == 6);
+    storeClose(s);
+    s = storeOpen(PATH, true, &error);
+    NotebookInfo info;
+    CHECK(s && storeLoadInfo(s, &info) && info.pages[0].paper == PAPER_PX12);
+    if (s)
+        notebookInfoFree(&info);
+    storeClose(s);
+    remove(PATH);
+    s = storeCreate(PATH, "Old", SIZE_SCREEN, PAPER_PIXEL16, 1000, &error);
+    CHECK(s && storeFormat(s) == 1 && storeBegin(s) && storeSetPaper(s, 1, PAPER_GRID) && storeCommit(s) &&
+          storeFormat(s) == 1);  // Not for the papers older versions have.
+    CHECK(storeBegin(s) && storeSetPaper(s, 1, PAPER_PX24) && storeCommit(s) && storeFormat(s) == 6);
+    storeClose(s);
+}
+
 void testPixel(void)
 {
     cells();
     lines();
     sharp();
     saved();
+    cellSizes();
     inApp();
 }

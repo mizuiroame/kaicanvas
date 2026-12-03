@@ -17,7 +17,8 @@
 // notebook stays at 1 until it gets one of those, so older versions keep opening it; then it becomes 2 in the
 // same transaction, and they say it's from a newer version (STORE_NEWER) instead of misreading it.
 // 3: pixel art; 4: layers (meta 'layers <page>', items.layer, OP_LAYERS); 5: the brushes' kinds (brush.h).
-#define STORE_SCHEMA_VERSION 5
+// 6 (1.1): pixel papers whose cells have a size in pixels (PAPER_PX8 on).
+#define STORE_SCHEMA_VERSION 6
 #define STORE_FORMAT_FIRST 1
 #define THUMB_MAX 256  // A thumbnail's longest side.
 
@@ -83,7 +84,7 @@ bool storeReplace(Store *s, int64_t page, const int64_t *erase, int erase_count,
                   int64_t op);
 // The page's layers become after (format 4), as operation op that undo takes back.
 bool storeSetLayers(Store *s, int64_t page, const Layers *before, const Layers *after, int64_t op);
-// The notebook's format: 1, 2 (texts), 3 (pixel art) or 4 (layers).
+// The notebook's format: 1, 2 (texts), 3 (pixel art), 4 (layers), 5 (brushes) or 6 (1.1's).
 int storeFormat(const Store *s);
 // Undoes or redoes the operation op, the next one in that direction.
 bool storeUndo(Store *s, int64_t page, int64_t op);

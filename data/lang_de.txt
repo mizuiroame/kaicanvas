@@ -603,6 +603,18 @@ Pixel, 64 breit
 Pixels, 8 across
 Pixel, 8 breit
 
+Pixels, cells of 12 px
+Pixel, Zellen von 12 px
+
+Pixels, cells of 16 px
+Pixel, Zellen von 16 px
+
+Pixels, cells of 24 px
+Pixel, Zellen von 24 px
+
+Pixels, cells of 8 px
+Pixel, Zellen von 8 px
+
 Purple
 Lila
 

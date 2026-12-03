@@ -24,6 +24,10 @@ typedef enum {
     PAPER_PIXEL16,
     PAPER_PIXEL32,
     PAPER_PIXEL64,
+    PAPER_PX8,  // Pixel art: cells 8 pixels wide in the page's picture (pixel.h; format 6 on).
+    PAPER_PX12,
+    PAPER_PX16,
+    PAPER_PX24,
     PAPER_COUNT
 } Paper;
 typedef enum { SIZE_SCREEN, SIZE_A4, SIZE_LETTER, SIZE_COUNT } PageSize;  // SIZE_SCREEN: 16:9, the default.

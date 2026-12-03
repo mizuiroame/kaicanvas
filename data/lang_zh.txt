@@ -603,6 +603,18 @@ Pixels, 64 across
 Pixels, 8 across
 像素，横 8 格
 
+Pixels, cells of 12 px
+像素，12 px 方格
+
+Pixels, cells of 16 px
+像素，16 px 方格
+
+Pixels, cells of 24 px
+像素，24 px 方格
+
+Pixels, cells of 8 px
+像素，8 px 方格
+
 Purple
 紫色
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Pixel art: a paper of square cells (8, 16, 32 or 64 across the page), and
+// Pixel art: a paper of square cells (8, 16, 32 or 64 across the page, or 8,
+// 12, 16 or 24 pixels wide in the page's picture: export.h), and
 // items of whole cells. A cell is kept as a point at its middle whose radius
 // is half its side, so the cells' box is the points' box; it's drawn as a
 // square with sharp edges at any zoom.
@@ -10,10 +11,13 @@
 
 #include "inkview.h"
 
-#define PIXEL_CELLS_MAX 8192  // Of one item: a page of 64 across has fewer.
+#define PIXEL_CELLS_MAX 8192  // Of one item: a longer stroke goes on as another.
+#define PIXEL_UNITS_PER_PX (INK_PT(1) / 2)  // A pixel of the page's picture (2 a point, export.h's EXPORT_SCALE).
 
-// Cells across the page on this paper; 0 if it isn't a pixel paper.
+// Cells across the page on this paper, if it's chosen so; 0 if it isn't a pixel paper or its cells have a size.
 int pixelAcross(Paper paper);
+// The side of the cells in the page's picture's pixels, if it's chosen so; 0 otherwise.
+int pixelCellPixels(Paper paper);
 // The side of the page's cells, units (even); 0 if its paper isn't a pixel paper.
 int pixelSide(const Page *page);
 // How many cells across and down the page fits whole.

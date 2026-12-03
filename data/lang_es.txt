@@ -602,6 +602,18 @@ Píxeles, 64 de ancho
 Pixels, 8 across
 Píxeles, 8 de ancho
 
+Pixels, cells of 12 px
+Píxeles, celdas de 12 px
+
+Pixels, cells of 16 px
+Píxeles, celdas de 16 px
+
+Pixels, cells of 24 px
+Píxeles, celdas de 24 px
+
+Pixels, cells of 8 px
+Píxeles, celdas de 8 px
+
 Purple
 Morado
 

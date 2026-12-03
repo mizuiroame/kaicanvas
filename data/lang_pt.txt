@@ -603,6 +603,18 @@ Pixels, 64 de largura
 Pixels, 8 across
 Pixels, 8 de largura
 
+Pixels, cells of 12 px
+Pixels, células de 12 px
+
+Pixels, cells of 16 px
+Pixels, células de 16 px
+
+Pixels, cells of 24 px
+Pixels, células de 24 px
+
+Pixels, cells of 8 px
+Pixels, células de 8 px
+
 Purple
 Roxo
 

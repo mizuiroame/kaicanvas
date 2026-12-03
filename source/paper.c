@@ -85,6 +85,8 @@ const char *paperName(Paper paper)
 {
     static const char *const NAMES[PAPER_COUNT] = {N_("Blank"), N_("Ruled"), N_("Grid"), N_("Dots"),
                                                             N_("Pixels, 8 across"), N_("Pixels, 16 across"),
-                                                            N_("Pixels, 32 across"), N_("Pixels, 64 across")};
+                                                            N_("Pixels, 32 across"), N_("Pixels, 64 across"),
+                                                            N_("Pixels, cells of 8 px"), N_("Pixels, cells of 12 px"),
+                                                            N_("Pixels, cells of 16 px"), N_("Pixels, cells of 24 px")};
     return NAMES[paper >= 0 && paper < PAPER_COUNT ? (int)paper : 0];
 }

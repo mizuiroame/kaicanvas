@@ -603,6 +603,18 @@ Pixels, 64 across
 Pixels, 8 across
 ドット絵・横8
 
+Pixels, cells of 12 px
+ドット絵・12 px のマス
+
+Pixels, cells of 16 px
+ドット絵・16 px のマス
+
+Pixels, cells of 24 px
+ドット絵・24 px のマス
+
+Pixels, cells of 8 px
+ドット絵・8 px のマス
+
 Purple
 パープル
 

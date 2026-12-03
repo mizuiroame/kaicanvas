@@ -20,16 +20,35 @@ int pixelAcross(Paper paper)
     }
 }
 
+int pixelCellPixels(Paper paper)
+{
+    switch (paper) {
+    case PAPER_PX8:
+        return 8;
+    case PAPER_PX12:
+        return 12;
+    case PAPER_PX16:
+        return 16;
+    case PAPER_PX24:
+        return 24;
+    default:
+        return 0;
+    }
+}
+
 int pixelSide(const Page *page)
 {
-    int across = pixelAcross(page->paper);
-    int side = across ? page->w / across / 2 * 2 : 0;
+    int across = pixelAcross(page->paper), px = pixelCellPixels(page->paper);
+    int side = across ? page->w / across / 2 * 2 : px * PIXEL_UNITS_PER_PX;
+    if (side > page->w || side > page->h)
+        return 0;
     return side > 2 * INK_RADIUS_MAX ? 2 * INK_RADIUS_MAX : side;
 }
 
 int pixelColumns(const Page *page)
 {
-    return pixelSide(page) ? pixelAcross(page->paper) : 0;
+    int side = pixelSide(page), across = pixelAcross(page->paper);
+    return !side ? 0 : across ? across : page->w / side;
 }
 
 int pixelRows(const Page *page)

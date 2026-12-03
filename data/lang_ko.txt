@@ -603,6 +603,18 @@ Pixels, 64 across
 Pixels, 8 across
 픽셀, 가로 8
 
+Pixels, cells of 12 px
+픽셀, 12 px 칸
+
+Pixels, cells of 16 px
+픽셀, 16 px 칸
+
+Pixels, cells of 24 px
+픽셀, 24 px 칸
+
+Pixels, cells of 8 px
+픽셀, 8 px 칸
+
 Purple
 보라색
 

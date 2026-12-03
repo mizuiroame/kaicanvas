@@ -245,10 +245,11 @@ static void layers(void)
 }
 
 // On pixel paper cells go whole cells, stay on the grid, and don't scale.
-static void cells(void)
+// On both kinds of pixel paper: cells by a count across, and cells of a size in pixels (format 6).
+static void cells(Paper paper)
 {
     Canvas *c = &g_app.canvas;
-    newNotebook(PAPER_PIXEL16);
+    newNotebook(paper);
     int side = pixelSide(&c->page);
     canvasSetTool(&g_app, TOOL_PEN);
     drag((float)side * 2.5f, (float)side * 2.5f, (float)side * 4.5f, (float)side * 2.5f);  // 3 cells of row 2.
@@ -283,7 +284,8 @@ static void inApp(void)
     strokes();
     texts();
     layers();
-    cells();
+    cells(PAPER_PIXEL16);
+    cells(PAPER_PX12);
     // The panel's rows: everything, and delete what's chosen.
     appOpenPanel(&g_app, PANEL_TOOLS);
     PanelRow rows[PANEL_ROWS_MAX];

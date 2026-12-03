@@ -242,8 +242,9 @@ static void hostileSql(void)
         {"CREATE TABLE other(a)", STORE_FOREIGN},
         {"DROP INDEX ops_page", STORE_FOREIGN},
         {"ALTER TABLE items ADD COLUMN extra", STORE_FOREIGN},
-        {"PRAGMA user_version=6", STORE_NEWER},
-        {"PRAGMA user_version=5", STORE_OK},  // Format 5 (brushes): this version's own.
+        {"PRAGMA user_version=7", STORE_NEWER},
+        {"PRAGMA user_version=6", STORE_OK},  // Format 6 (1.1: cells of a size, pictures): this version's own.
+        {"PRAGMA user_version=5", STORE_OK},  // Format 5 (brushes).
         {"PRAGMA user_version=4", STORE_OK},  // Format 4 (layers).
         {"PRAGMA user_version=3", STORE_OK},  // Format 3 (pixel art).
         {"INSERT INTO meta VALUES('layers 1', x'010200006400000100640003616263')", STORE_OK},

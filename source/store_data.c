@@ -597,10 +597,16 @@ static bool runNumbers(Store *s, const char *sql, const int64_t *v, int count)
     return storeRun(s, st);
 }
 
+// A paper of format 6 on (cells of a size in pixels): older versions would read it as blank.
+static bool paperFormat(Store *s, Paper paper)
+{
+    return paper < PAPER_PX8 || storeNeedFormat(s, 6);
+}
+
 bool storeAddPage(Store *s, int64_t id, int position, int w, int h, Paper paper)
 {
     const int64_t place[1] = {position}, page[5] = {id, position, w, h, (int64_t)paper};
-    return runNumbers(s, "UPDATE pages SET pos=pos+1 WHERE pos>=?1", place, 1) &&
+    return paperFormat(s, paper) && runNumbers(s, "UPDATE pages SET pos=pos+1 WHERE pos>=?1", place, 1) &&
            runNumbers(s, "INSERT INTO pages(id, pos, w, h, paper) VALUES(?1,?2,?3,?4,?5)", page, 5);
 }
 
@@ -616,7 +622,7 @@ bool storeDeletePage(Store *s, int64_t id)
 bool storeSetPaper(Store *s, int64_t page, Paper paper)
 {
     const int64_t v[2] = {page, (int64_t)paper};
-    return runNumbers(s, "UPDATE pages SET paper=?2, rev=rev+1 WHERE id=?1", v, 2);
+    return paperFormat(s, paper) && runNumbers(s, "UPDATE pages SET paper=?2, rev=rev+1 WHERE id=?1", v, 2);
 }
 
 bool storeSetTitle(Store *s, const char *title)
