@@ -16,7 +16,7 @@
 #define SMOOTHING_STEP 25
 #define CUT_PIECES_MAX 256  // Of one stroke cut by one pass: more are left out (erased).
 
-static void reloadPage(App *app)
+void canvasReload(App *app)
 {
     Canvas *c = &app->canvas;
     appNotice(app, NOTICE_ERROR, T("There isn't enough memory: the page is read again."));
@@ -44,12 +44,13 @@ static bool keepInk(App *app)
     const StrokeBuilder *s = &c->builder;
     InkItem item = {.id = c->info.next_item, .kind = tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN,
                     .color = toolColor(tool, *canvasColor(app)), .width = (uint16_t)s->style.width,
-                    .box = inkBoxOf(s->points, s->count), .points = s->points, .count = s->count};
+                    .box = inkBoxOf(s->points, s->count), .points = s->points, .count = s->count,
+                    .layer = c->page.active_layer};
     InkItem kept;
     if (s->count < 1 || !inkBoxMeets(item.box, (InkBox){0, 0, c->page.w, c->page.h}))
         return false;
     if (!inkItemCopy(&kept, &item)) {
-        reloadPage(app);
+        canvasReload(app);
         return false;
     }
     if (symmetryKeep(app, &kept))
@@ -60,7 +61,7 @@ static bool keepInk(App *app)
         return false;
     }
     if (!saverAdd(c->page.id, &item, c->info.next_op, appNow()))
-        reloadPage(app);
+        canvasReload(app);
     c->info.next_item++;
     c->info.next_op++;
     tilesAdd(&c->tiles, &c->page, pageFind(&c->page, item.id));
@@ -96,7 +97,7 @@ static void keepShape(App *app)
     item.box = inkBoxOf(points, n);
     item.points = malloc((size_t)n * sizeof(InkPoint));
     if (!item.points) {
-        reloadPage(app);
+        canvasReload(app);
         return;
     }
     memcpy(item.points, points, (size_t)n * sizeof(InkPoint));
@@ -134,6 +135,7 @@ static void measured(App *app, InkItem *item)
     item->id = app->canvas.info.next_item++;
     item->deleted_op = 0;
     item->hidden = false;
+    item->layer = app->canvas.page.active_layer;
     if (item->kind == INK_TEXT)
         item->box = inkTextBox(item);
     else
@@ -153,7 +155,7 @@ bool canvasAddItem(App *app, InkItem *item)
         return false;
     }
     if (!saverAdd(c->page.id, &saved, c->info.next_op, appNow()))
-        reloadPage(app);
+        canvasReload(app);
     c->info.next_op++;
     tilesAdd(&c->tiles, &c->page, pageFind(&c->page, saved.id));
     return true;
@@ -184,7 +186,7 @@ bool canvasReplace(App *app, const int64_t *erase, int erase_count, InkItem *add
         kept[i] = *pageFind(&c->page, erase_count > 0 ? op->added[i] : op->items[i]);  // The page's: the saver copies.
     if (!kept || !saverReplace(c->page.id, op->items, erase_count > 0 ? op->count : 0, kept, add_count, c->info.next_op,
                                appNow()))
-        reloadPage(app);
+        canvasReload(app);
     free(kept);
     c->info.next_op++;
     tilesStale(&c->tiles, changed);
@@ -262,7 +264,7 @@ void canvasEraseItems(App *app, const int64_t *ids, int count)
     }
     if (pageErase(&c->page, sorted, count, c->info.next_op)) {
         if (!saverErase(c->page.id, sorted, count, c->info.next_op, appNow()))
-            reloadPage(app);
+            canvasReload(app);
         c->info.next_op++;
         tilesStale(&c->tiles, changed);
     }
@@ -369,6 +371,10 @@ void drawBegin(App *app, float x, float y, DrawBy by)
     if (c->stroke != STROKE_NONE)
         drawEnd(app);
     c->by = by;
+    if (app->prefs.tool != TOOL_HAND && canvasLayerHidden(app)) {
+        appNotice(app, NOTICE_INFO, T("This layer is hidden: show it to draw on it."));
+        return;
+    }
     float px, py;
     viewportToPage(&c->view, x, y, &px, &py);
     c->erase_x = px, c->erase_y = py;

@@ -209,14 +209,20 @@ static void paper(Buf *b, const Page *page)
     free(points);
 }
 
-void pdfPageContent(Buf *b, PdfGlyphs *glyphs, const Page *page)
+bool pdfLayerFaded(const Page *page, int index)
 {
-    // Page units (1/64 pt) with y down, as the ink's.
-    bufPrintf(b, "q 0.015625 0 0 -0.015625 0 %.4f cm\n", page->h / 64.0);
-    paper(b, page);
+    const Layer *l = &page->layers.at[index];
+    return !l->hidden && l->opacity > 0 && l->opacity < 100 &&
+           inkLayerHasItems(page, index, (InkBox){-INK_COORD_MAX * 2, -INK_COORD_MAX * 2, INK_COORD_MAX * 2,
+                                                  INK_COORD_MAX * 2});
+}
+
+void pdfLayerContent(Buf *b, PdfGlyphs *glyphs, const Page *page, int index)
+{
+    int32_t id = page->layers.at[index].id;
     for (int i = 0; i < page->item_count; i++) {
         const InkItem *item = &page->items[i];
-        if (!pageShows(item) || item->count < 1)
+        if (item->layer != id || !pageShows(item) || item->count < 1)
             continue;
         if (item->kind == INK_TEXT)
             text(b, glyphs, item);
@@ -224,6 +230,20 @@ void pdfPageContent(Buf *b, PdfGlyphs *glyphs, const Page *page)
             cells(b, item);
         else
             stroke(b, item);
+    }
+}
+
+void pdfPageContent(Buf *b, PdfGlyphs *glyphs, const Page *page)
+{
+    // Page units (1/64 pt) with y down, as the ink's.
+    bufPrintf(b, "q 0.015625 0 0 -0.015625 0 %.4f cm\n", page->h / 64.0);
+    paper(b, page);
+    for (int k = 0; k < page->layers.count; k++) {
+        const Layer *l = &page->layers.at[k];
+        if (pdfLayerFaded(page, k))
+            bufPrintf(b, "q /L%d gs /X%d Do Q\n", k, k);  // A group (pdf.c), so its own crossings don't show.
+        else if (!l->hidden && l->opacity > 0)
+            pdfLayerContent(b, glyphs, page, k);
     }
     bufAdd(b, "Q\n", 2);
 }

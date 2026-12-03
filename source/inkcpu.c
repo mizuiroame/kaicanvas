@@ -140,13 +140,53 @@ void inkCpuPaper(const InkTarget *t, InkView view, const Page *page)
     free(points);
 }
 
+static void layerItems(const InkTarget *t, InkView view, const Page *page, int32_t layer, InkBox shown)
+{
+    for (int i = 0; i < page->item_count; i++) {
+        const InkItem *item = &page->items[i];
+        if (item->layer == layer && pageShows(item) && inkBoxMeets(item->box, shown))
+            inkCpuItem(t, view, item);
+    }
+}
+
+// The layer just drawn, mixed with what was under it (under: w x h pixels) at alpha.
+static void fade(const InkTarget *t, const uint32_t *under, unsigned alpha)
+{
+    for (int y = 0; y < t->h; y++) {
+        uint32_t *row = t->pixels + (size_t)y * t->stride;
+        const uint32_t *was = under + (size_t)y * t->w;
+        for (int x = 0; x < t->w; x++) {
+            if (row[x] == was[x])
+                continue;
+            uint32_t out = 0xFF000000u;
+            for (int i = 0; i < 24; i += 8)
+                out |= over(was[x] >> i & 0xFF, row[x] >> i & 0xFF, alpha) << i;
+            row[x] = out;
+        }
+    }
+}
+
+static void keepUnder(const InkTarget *t, uint32_t *under)
+{
+    for (int y = 0; y < t->h; y++)
+        memcpy(under + (size_t)y * t->w, t->pixels + (size_t)y * t->stride, (size_t)t->w * sizeof(*under));
+}
+
 void inkCpuPage(const InkTarget *t, InkView view, const Page *page)
 {
     inkCpuPaper(t, view, page);
     InkBox shown = inkViewBox(view, t->w, t->h);
-    for (int i = 0; i < page->item_count; i++) {
-        const InkItem *item = &page->items[i];
-        if (pageShows(item) && inkBoxMeets(item->box, shown))
-            inkCpuItem(t, view, item);
+    uint32_t *under = NULL;
+    for (int k = 0; k < page->layers.count; k++) {
+        const Layer *l = &page->layers.at[k];
+        if (l->hidden || l->opacity == 0 || !inkLayerHasItems(page, k, shown))
+            continue;
+        bool faded = l->opacity < 100 && (under || (under = malloc((size_t)t->w * t->h * sizeof(*under))));
+        if (faded)
+            keepUnder(t, under);
+        layerItems(t, view, page, l->id, shown);
+        if (faded)
+            fade(t, under, inkLayerAlpha(l->opacity));
     }
+    free(under);
 }

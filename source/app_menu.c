@@ -54,6 +54,7 @@ static int topRows(App *app, MenuItem *out)
             n = add(out, n, MENU_REDO);
             n = add(out, n, MENU_GUIDES);
             n = add(out, n, MENU_SYMMETRY);
+            n = add(out, n, MENU_LAYERS);
             n = add(out, n, MENU_GROUP_PAGE);
             n = add(out, n, MENU_GROUP_NOTEBOOK);
         }
@@ -139,6 +140,8 @@ static void canvasChosen(App *app, MenuItem item)
         canvasAddPage(app);
     else if (item == MENU_SYMMETRY)
         appEditSymmetry(app);
+    else if (item == MENU_LAYERS)
+        appEditLayers(app);
     else if (item == MENU_GUIDES)
         canvasToggleGuides(app);
     else if (item == MENU_PAGE_PAPER)

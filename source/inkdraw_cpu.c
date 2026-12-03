@@ -53,7 +53,7 @@ bool inkTileRender(InkTile *t, InkView view, const Page *page, int64_t from_item
     InkBox box = inkViewBox(view, TILE_PIXELS, TILE_PIXELS);
     for (int i = 0; i < page->item_count; i++) {
         const InkItem *item = &page->items[i];
-        if (item->id >= from_item && pageShows(item) && inkBoxMeets(item->box, box))
+        if (item->id >= from_item && pageDrawn(page, item) && inkBoxMeets(item->box, box))
             inkCpuItem(&target, view, item);
     }
     return true;

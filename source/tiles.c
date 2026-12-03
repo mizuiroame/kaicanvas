@@ -52,6 +52,10 @@ void tilesStale(TileCache *c, InkBox box)
 
 void tilesAdd(TileCache *c, const Page *page, const InkItem *item)
 {
+    if (!pageOnTop(page, item)) {  // Under another layer's ink, or in one that isn't opaque: made again.
+        tilesStale(c, item->box);
+        return;
+    }
     for (int i = 0; i < TILES_MAX; i++) {
         TileSlot *s = &c->slots[i];
         if (!s->valid || s->stale || !inkBoxMeets(tileBox(s), item->box))

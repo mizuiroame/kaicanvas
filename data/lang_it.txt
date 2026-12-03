@@ -18,6 +18,9 @@ language = Italiano
 %d pictures saved in exports, the first one: %s
 %d immagini salvate in exports, la prima: %s
 
+%s (%d of %d)
+%s (%d di %d)
+
 %s (copy)
 %s (copia)
 
@@ -95,6 +98,12 @@ Una sua copia, con le sue pagine.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 A ne cerca una ora, o installa quella trovata (verificata con lo SHA-256 di GitHub).
+
+A page can have 16 layers at most.
+Una pagina può avere al massimo 16 livelli.
+
+A page has one layer at least.
+Una pagina ha almeno un livello.
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 Un'immagine tua dietro la libreria: metti file JPEG o PNG nella cartella Backgrounds di KaiCanvas.
@@ -218,6 +227,9 @@ Elimina per sempre
 
 Delete the chosen text
 Elimina il testo scelto
+
+Delete this layer
+Elimina questo livello
 
 Delete this page
 Elimina questa pagina
@@ -375,6 +387,15 @@ Lingua
 Language, colors, clock and background.
 Lingua, colori, orologio e sfondo.
 
+Layer
+Livello
+
+Layer %d
+Livello %d
+
+Layers
+Livelli
+
 Left
 Sinistra
 
@@ -423,6 +444,12 @@ Velocità del mouse
 Move "%s" to the trash?
 Spostare "%s" nel cestino?
 
+Move it down
+Spostalo giù
+
+Move it up
+Spostalo su
+
 Move to the trash
 Sposta nel cestino
 
@@ -431,6 +458,12 @@ Sposta la pagina
 
 Moving the page is for drawing with the sticks.
 Spostare la pagina serve per disegnare con le levette.
+
+Name
+Nome
+
+New layer
+Nuovo livello
 
 New notebook
 Nuovo quaderno
@@ -497,6 +530,9 @@ Solo %d immagini si sono potute salvare in exports, la prima: %s
 
 Only where it goes
 Solo dove passa
+
+Opacity
+Opacità
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Open source (AGPL 3.0)  ·  di Mizuiro
@@ -615,6 +651,9 @@ Forme
 Show the guides
 Mostra le guide
 
+Shown
+Visibile
+
 Size
 Dimensione
 
@@ -683,6 +722,9 @@ Gli ultimi tratti non sono ancora salvati. Libera spazio sulla scheda SD: si rip
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 Gli ultimi tratti non sono salvati e andrebbero persi. Uscire da KaiCanvas?
+
+The layer's name
+Il nome del livello
 
 The left stick's cursor.
 Il cursore della levetta sinistra.
@@ -764,6 +806,9 @@ Questa è la %s: A cerca ora
 
 This is the last page, and it's empty.
 Questa è l'ultima pagina, ed è vuota.
+
+This layer is hidden: show it to draw on it.
+Questo livello è nascosto: mostralo per disegnarci.
 
 This notebook has all the pages it can have.
 Questo quaderno ha tutte le pagine che può avere.

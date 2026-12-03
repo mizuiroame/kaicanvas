@@ -84,5 +84,7 @@ bool saverRedo(int64_t page, int64_t op, int64_t now);
 bool saverAddPage(int64_t id, int position, int w, int h, Paper paper, int64_t now);
 bool saverDeletePage(int64_t id, int64_t now);
 bool saverSetPaper(int64_t page, Paper paper, int64_t now);
+// The page's layers changed, as operation op (page.h's pageSetLayers).
+bool saverSetLayers(int64_t page, const Layers *before, const Layers *after, int64_t op, int64_t now);
 bool saverSetTitle(const char *title, int64_t now);
 bool saverSetLastPage(int64_t page);

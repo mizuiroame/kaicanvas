@@ -95,7 +95,25 @@ static const char *const CELL_FRAGMENT =
     "    else out_color = vec4(v_color.rgb, m);\n"
     "}\n";
 
+// A layer under opacity: what was under it (a copy of the tile) back over it, at 1 - alpha (inkview.h).
+static const char *const COPY_VERTEX =
+    "#version 300 es\n"
+    "void main() {\n"
+    "    vec2 p = vec2(float((gl_VertexID & 1) << 2) - 1.0, float((gl_VertexID & 2) << 1) - 1.0);\n"
+    "    gl_Position = vec4(p, 0.0, 1.0);\n"
+    "}\n";
+
+static const char *const COPY_FRAGMENT =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "uniform highp sampler2D under;\n"
+    "out vec4 out_color;\n"
+    "void main() {\n"
+    "    out_color = texelFetch(under, ivec2(gl_FragCoord.xy), 0);\n"
+    "}\n";
+
 static bool g_ready, g_failed;
+static GLuint g_copy, g_vao_empty, g_under;
 static GLuint g_capsules, g_cells, g_vao_capsules, g_vao_cells, g_vbo, g_tile_framebuffer;
 static GLint g_capsule_size, g_cell_size, g_cell_flip;
 static Mask g_atlas, g_screen;
@@ -199,8 +217,13 @@ static bool setup(void)
 {
     g_capsules = makeProgram(CAPSULE_VERTEX, CAPSULE_FRAGMENT);
     g_cells = makeProgram(CELL_VERTEX, CELL_FRAGMENT);
-    if (!g_capsules || !g_cells)
+    g_copy = makeProgram(COPY_VERTEX, COPY_FRAGMENT);
+    if (!g_capsules || !g_cells || !g_copy)
         return false;
+    glUseProgram(g_copy);
+    glUniform1i(glGetUniformLocation(g_copy, "under"), 0);
+    glGenVertexArrays(1, &g_vao_empty);
+    g_under = makeTexture(GL_RGBA8, TILE_PIXELS, TILE_PIXELS, GL_NEAREST);
     g_capsule_size = glGetUniformLocation(g_capsules, "size");
     g_cell_size = glGetUniformLocation(g_cells, "size");
     g_cell_flip = glGetUniformLocation(g_cells, "flip");
@@ -237,6 +260,9 @@ void inkDrawExit(void)
     glDeleteBuffers(1, &g_vbo);
     glDeleteProgram(g_capsules);
     glDeleteProgram(g_cells);
+    glDeleteProgram(g_copy);
+    glDeleteVertexArrays(1, &g_vao_empty);
+    glDeleteTextures(1, &g_under);
     free(g_capsule_data.data);
     free(g_cell_data.data);
     g_capsule_data = g_cell_data = (Vertices){0};
@@ -526,6 +552,62 @@ static bool addPaper(const InkTile *t, InkView view, const Page *page)
     return ok;
 }
 
+static bool addItem(const InkTile *t, InkView view, const InkItem *item)
+{
+    return item->kind == INK_TEXT || item->kind == INK_PIXELS
+               ? addText(t, view, item)
+               : addStroke(t, view, item->kind, item->color, item->points, item->count, false, item->box);
+}
+
+// What the tile has now, kept to mix the next layer with.
+static void keepUnder(const InkTile *t)
+{
+    flushTile(t);
+    glBindFramebuffer(GL_FRAMEBUFFER, g_tile_framebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t->texture, 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, g_under);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, TILE_PIXELS, TILE_PIXELS);
+}
+
+// The layer drawn since keepUnder, mixed with what was under it: under * (1 - alpha) + tile * alpha.
+static void fadeOver(const InkTile *t, unsigned alpha)
+{
+    flushTile(t);
+    glBindFramebuffer(GL_FRAMEBUFFER, g_tile_framebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t->texture, 0);
+    glViewport(0, 0, TILE_PIXELS, TILE_PIXELS);
+    glEnable(GL_BLEND);
+    glBlendColor(0, 0, 0, (float)alpha / 255.0f);
+    glBlendFuncSeparate(GL_ONE_MINUS_CONSTANT_ALPHA, GL_CONSTANT_ALPHA, GL_ZERO, GL_ONE);
+    glUseProgram(g_copy);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, g_under);
+    glBindVertexArray(g_vao_empty);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+// Layer by layer, bottom first; one under opacity drawn over a copy of what's under it, then mixed.
+static bool addLayers(const InkTile *t, InkView view, const Page *page, InkBox shown)
+{
+    bool ok = true;
+    for (int k = 0; ok && k < page->layers.count; k++) {
+        const Layer *l = &page->layers.at[k];
+        if (l->hidden || l->opacity == 0 || !inkLayerHasItems(page, k, shown))
+            continue;
+        if (l->opacity < 100)
+            keepUnder(t);
+        for (int i = 0; ok && i < page->item_count; i++) {
+            const InkItem *item = &page->items[i];
+            if (item->layer == l->id && pageShows(item) && inkBoxMeets(item->box, shown))
+                ok = addItem(t, view, item);
+        }
+        if (l->opacity < 100)
+            fadeOver(t, inkLayerAlpha(l->opacity));
+    }
+    return ok;
+}
+
 bool inkTileRender(InkTile *t, InkView view, const Page *page, int64_t from_item)
 {
     if (!inkDrawInit())
@@ -534,13 +616,12 @@ bool inkTileRender(InkTile *t, InkView view, const Page *page, int64_t from_item
     emptyBatch();
     bool ok = from_item > 0 || addPaper(t, view, page);
     InkBox shown = inkViewBox(view, TILE_PIXELS, TILE_PIXELS);
-    for (int i = 0; ok && i < page->item_count; i++) {
+    if (ok && from_item <= 0)
+        ok = addLayers(t, view, page, shown);
+    for (int i = 0; ok && from_item > 0 && i < page->item_count; i++) {
         const InkItem *item = &page->items[i];
-        if (!(item->id >= from_item && pageShows(item) && inkBoxMeets(item->box, shown)))
-            continue;
-        ok = item->kind == INK_TEXT || item->kind == INK_PIXELS ? addText(t, view, item)
-                                    : addStroke(t, view, item->kind, item->color, item->points, item->count, false,
-                                                item->box);
+        if (item->id >= from_item && pageDrawn(page, item) && inkBoxMeets(item->box, shown))
+            ok = addItem(t, view, item);
     }
     flushTile(t);
     gfxGlRestore();

@@ -18,6 +18,9 @@ language = Français
 %d pictures saved in exports, the first one: %s
 %d images enregistrées dans exports, la première : %s
 
+%s (%d of %d)
+%s (%d sur %d)
+
 %s (copy)
 %s (copie)
 
@@ -95,6 +98,12 @@ Une copie, avec ses pages.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 A en cherche une maintenant, ou installe celle trouvée (vérifiée avec le SHA-256 de GitHub).
+
+A page can have 16 layers at most.
+Une page peut avoir 16 calques au plus.
+
+A page has one layer at least.
+Une page a au moins un calque.
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 Une image à vous derrière la bibliothèque : placez des fichiers JPEG ou PNG dans le dossier Backgrounds de KaiCanvas.
@@ -218,6 +227,9 @@ Supprimer définitivement
 
 Delete the chosen text
 Supprimer le texte choisi
+
+Delete this layer
+Supprimer ce calque
 
 Delete this page
 Supprimer cette page
@@ -375,6 +387,15 @@ Langue
 Language, colors, clock and background.
 Langue, couleurs, horloge et fond.
 
+Layer
+Calque
+
+Layer %d
+Calque %d
+
+Layers
+Calques
+
 Left
 Gauche
 
@@ -423,6 +444,12 @@ Vitesse de la souris
 Move "%s" to the trash?
 Mettre « %s » à la corbeille ?
 
+Move it down
+Le descendre
+
+Move it up
+Le monter
+
 Move to the trash
 Mettre à la corbeille
 
@@ -431,6 +458,12 @@ Déplace la page
 
 Moving the page is for drawing with the sticks.
 Déplacer la page sert à dessiner avec les sticks.
+
+Name
+Nom
+
+New layer
+Nouveau calque
 
 New notebook
 Nouveau carnet
@@ -497,6 +530,9 @@ Seules %d images ont pu être enregistrées dans exports, la première : %s
 
 Only where it goes
 Seulement où elle passe
+
+Opacity
+Opacité
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Open source (AGPL 3.0)  ·  par Mizuiro
@@ -615,6 +651,9 @@ Formes
 Show the guides
 Afficher les repères
 
+Shown
+Visible
+
 Size
 Taille
 
@@ -683,6 +722,9 @@ Les derniers traits ne sont pas encore enregistrés. Libérez de la place sur la
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 Les derniers traits ne sont pas enregistrés et seraient perdus. Quitter KaiCanvas ?
+
+The layer's name
+Le nom du calque
 
 The left stick's cursor.
 Le curseur du stick gauche.
@@ -764,6 +806,9 @@ Version %s : A cherche maintenant
 
 This is the last page, and it's empty.
 C'est la dernière page, et elle est vide.
+
+This layer is hidden: show it to draw on it.
+Ce calque est masqué : affichez-le pour dessiner dessus.
 
 This notebook has all the pages it can have.
 Ce carnet a toutes les pages qu'il peut avoir.

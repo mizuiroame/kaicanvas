@@ -7,12 +7,15 @@
 void pageInit(Page *p)
 {
     memset(p, 0, sizeof(*p));
+    layersDefault(&p->layers);
 }
 
 static void opFree(PageOp *op)
 {
     free(op->items);
     free(op->added);
+    free(op->layers_before);
+    free(op->layers_after);
     *op = (PageOp){0};
 }
 
@@ -137,7 +140,7 @@ bool pageAdd(Page *p, InkItem item, int64_t op_id)
     forgetUndone(p);
     item.deleted_op = 0;
     appendItem(p, item);
-    appendOp(p, (PageOp){op_id, OP_ADD, ids, 1, NULL, 0});
+    appendOp(p, (PageOp){.id = op_id, .kind = OP_ADD, .items = ids, .count = 1});
     return true;
 }
 
@@ -183,7 +186,7 @@ bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id)
         return false;
     }
     forgetUndone(p);
-    appendOp(p, (PageOp){op_id, OP_ERASE, erased, n, NULL, 0});
+    appendOp(p, (PageOp){.id = op_id, .kind = OP_ERASE, .items = erased, .count = n});
     return true;
 }
 
@@ -234,7 +237,7 @@ bool pageReplace(Page *p, const int64_t *erase, int erase_count, InkItem *add, i
         added[i] = add[i].id;
         appendItem(p, add[i]);
     }
-    appendOp(p, (PageOp){op_id, OP_REPLACE, erased, n, added, add_count});
+    appendOp(p, (PageOp){.id = op_id, .kind = OP_REPLACE, .items = erased, .count = n, .added = added, .added_count = add_count});
     return true;
 }
 
@@ -263,7 +266,7 @@ bool pageAddMany(Page *p, InkItem *items, int count, int64_t op_id)
         ids[i] = items[i].id;
         appendItem(p, items[i]);
     }
-    appendOp(p, (PageOp){op_id, OP_ADD, ids, count, NULL, 0});
+    appendOp(p, (PageOp){.id = op_id, .kind = OP_ADD, .items = ids, .count = count});
     return true;
 }
 
@@ -271,6 +274,13 @@ bool pageAddMany(Page *p, InkItem *items, int count, int64_t op_id)
 static void apply(Page *p, const PageOp *op, bool undo, InkBox *changed)
 {
     *changed = inkBoxEmpty();
+    if (op->kind == OP_LAYERS) {
+        p->layers = undo ? *op->layers_before : *op->layers_after;
+        if (layersFind(&p->layers, p->active_layer) < 0)
+            p->active_layer = p->layers.at[p->layers.count - 1].id;
+        *changed = (InkBox){0, 0, p->w, p->h};
+        return;
+    }
     if (op->kind == OP_ADD) {
         setState(p, op->items, op->count, undo ? -op->id : 0, changed);
         return;
@@ -310,7 +320,7 @@ int pageTouched(const Page *p, float x0, float y0, float x1, float y1, float rad
     int n = 0;
     for (int i = 0; i < p->item_count && n < max; i++) {
         const InkItem *item = &p->items[i];
-        if (pageShows(item) && inkTouches(item, x0, y0, x1, y1, radius))
+        if (pageShows(item) && item->layer == p->active_layer && inkTouches(item, x0, y0, x1, y1, radius))
             ids[n++] = item->id;
     }
     return n;
@@ -337,5 +347,63 @@ bool pageLoadOp(Page *p, PageOp op)
     if ((p->op_count > 0 && p->ops[p->op_count - 1].id >= op.id) || !roomForOp(p))
         return false;
     p->ops[p->op_count++] = op;
+    return true;
+}
+
+// --- Layers ---
+
+bool pageSetLayers(Page *p, const Layers *after, int64_t op_id)
+{
+    if (!roomForOp(p))
+        return false;
+    Layers *before = malloc(sizeof(*before)), *copy = malloc(sizeof(*copy));
+    if (!before || !copy) {
+        free(before);
+        free(copy);
+        return false;
+    }
+    *before = p->layers;
+    *copy = *after;
+    forgetUndone(p);
+    p->layers = *after;
+    if (layersFind(&p->layers, p->active_layer) < 0)
+        p->active_layer = p->layers.at[p->layers.count - 1].id;
+    appendOp(p, (PageOp){.id = op_id, .kind = OP_LAYERS, .layers_before = before, .layers_after = copy});
+    return true;
+}
+
+int32_t pageNewLayerId(const Page *p)
+{
+    int32_t most = -1;
+    for (int i = 0; i < p->layers.count; i++)
+        most = p->layers.at[i].id > most ? p->layers.at[i].id : most;
+    for (int i = 0; i < p->item_count; i++)
+        most = p->items[i].layer > most ? p->items[i].layer : most;
+    return most < LAYER_ID_MAX ? most + 1 : -1;
+}
+
+int pageActiveIndex(const Page *p)
+{
+    int i = layersFind(&p->layers, p->active_layer);
+    return i >= 0 ? i : p->layers.count - 1;
+}
+
+bool pageDrawn(const Page *p, const InkItem *item)
+{
+    int i = pageShows(item) ? layersFind(&p->layers, item->layer) : -1;
+    return i >= 0 && !p->layers.at[i].hidden && p->layers.at[i].opacity > 0;
+}
+
+bool pageOnTop(const Page *p, const InkItem *item)
+{
+    int at = layersFind(&p->layers, item->layer);
+    if (at < 0 || p->layers.at[at].opacity < 100)
+        return false;
+    for (int i = 0; i < p->item_count; i++) {
+        const InkItem *other = &p->items[i];
+        if (other->layer != item->layer && pageDrawn(p, other) && layersFind(&p->layers, other->layer) > at &&
+            inkBoxMeets(other->box, item->box))
+            return false;
+    }
     return true;
 }

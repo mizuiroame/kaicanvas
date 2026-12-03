@@ -18,6 +18,9 @@ language = 한국어
 %d pictures saved in exports, the first one: %s
 이미지 %d장을 exports에 저장했어요. 첫 이미지: %s
 
+%s (%d of %d)
+%s (%d / %d)
+
 %s (copy)
 %s (사본)
 
@@ -95,6 +98,12 @@ A copy of it, with its pages.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 A를 누르면 지금 찾거나, 찾은 버전을 설치해요 (GitHub의 SHA-256으로 확인).
+
+A page can have 16 layers at most.
+한 페이지에는 레이어를 최대 16개까지 둘 수 있습니다.
+
+A page has one layer at least.
+한 페이지에는 레이어가 하나 이상 있어야 합니다.
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 라이브러리 뒤에 내 사진을: KaiCanvas의 Backgrounds 폴더에 JPEG나 PNG 파일을 넣으세요.
@@ -218,6 +227,9 @@ Delete for good
 
 Delete the chosen text
 선택한 텍스트 삭제
+
+Delete this layer
+이 레이어 삭제
 
 Delete this page
 이 페이지 삭제
@@ -375,6 +387,15 @@ Language
 Language, colors, clock and background.
 언어, 색상, 시계, 배경.
 
+Layer
+레이어
+
+Layer %d
+레이어 %d
+
+Layers
+레이어
+
 Left
 왼쪽
 
@@ -423,6 +444,12 @@ Mouse speed
 Move "%s" to the trash?
 "%s"을(를) 휴지통으로 옮길까요?
 
+Move it down
+아래로 이동
+
+Move it up
+위로 이동
+
 Move to the trash
 휴지통으로 이동
 
@@ -431,6 +458,12 @@ Moves the page
 
 Moving the page is for drawing with the sticks.
 페이지 이동은 스틱으로 그릴 때 쓰는 설정이에요.
+
+Name
+이름
+
+New layer
+새 레이어
 
 New notebook
 새 노트
@@ -497,6 +530,9 @@ exports에 저장한 이미지는 %d장뿐이에요. 첫 이미지: %s
 
 Only where it goes
 지나간 곳만
+
+Opacity
+불투명도
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 오픈 소스 (AGPL 3.0)  ·  제작 Mizuiro
@@ -615,6 +651,9 @@ Shapes
 Show the guides
 안내선 보이기
 
+Shown
+표시
+
 Size
 크기
 
@@ -683,6 +722,9 @@ The last strokes aren't saved yet. Make room on the SD card: it's tried again.
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 마지막 선이 저장되지 않아 사라져요. KaiCanvas를 종료할까요?
+
+The layer's name
+레이어 이름
 
 The left stick's cursor.
 왼쪽 스틱의 커서예요.
@@ -764,6 +806,9 @@ This is %s: A looks now
 
 This is the last page, and it's empty.
 마지막 페이지이고, 비어 있어요.
+
+This layer is hidden: show it to draw on it.
+이 레이어는 숨겨져 있습니다. 그리려면 표시하세요.
 
 This notebook has all the pages it can have.
 이 노트는 가질 수 있는 페이지를 모두 가졌어요.

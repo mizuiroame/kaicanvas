@@ -66,6 +66,8 @@ static bool apply(const Job *j)
         return storeSetPaper(g_store, j->page, j->paper);
     case JOB_TITLE:
         return storeSetTitle(g_store, j->title);
+    case JOB_LAYERS:
+        return storeSetLayers(g_store, j->page, &j->layers[0], &j->layers[1], j->op);
     default:
         return storeSetNumber(g_store, "last_page", j->page);
     }
@@ -612,6 +614,20 @@ bool saverSetPaper(int64_t page, Paper paper, int64_t now)
     Job *j = newJob(JOB_PAPER, page, 0, now);
     if (j)
         j->paper = paper;
+    return saverPush(j);
+}
+
+bool saverSetLayers(int64_t page, const Layers *before, const Layers *after, int64_t op, int64_t now)
+{
+    Job *j = newJob(JOB_LAYERS, page, op, now);
+    Layers *both = j ? malloc(2 * sizeof(*both)) : NULL;
+    if (!both) {
+        free(j);
+        return false;
+    }
+    both[0] = *before;
+    both[1] = *after;
+    j->layers = both;
     return saverPush(j);
 }
 

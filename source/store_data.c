@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A notebook's contents in and out of SQLite.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "idlist.h"
+#include "layers.h"
 #include "inktext.h"
 #include "pixel.h"
 #include "store_private.h"
@@ -148,7 +150,9 @@ static bool readItem(sqlite3_stmt *st, InkItem *item)
     item->color = (uint32_t)sqlite3_column_int64(st, 2) & 0xFFFFFF;
     int width = sqlite3_column_int(st, 3);
     item->deleted_op = sqlite3_column_int64(st, 5);
-    if (item->id < 1 || width < 1)
+    int64_t layer = sqlite3_column_int64(st, 6);
+    item->layer = (int32_t)layer;
+    if (item->id < 1 || width < 1 || layer < 0 || layer > LAYER_ID_MAX)
         return false;
     item->kind = (InkKind)kind;
     item->width = (uint16_t)(width > 0xFFFF ? 0 : width);
@@ -169,7 +173,7 @@ static bool readItem(sqlite3_stmt *st, InkItem *item)
 static bool loadItems(Store *s, int64_t page, Page *out)
 {
     sqlite3_stmt *st =
-        storePrepare(s, "SELECT id, kind, color, width, data, deleted_op FROM items WHERE page=?1 ORDER BY id");
+        storePrepare(s, "SELECT id, kind, color, width, data, deleted_op, layer FROM items WHERE page=?1 ORDER BY id");
     if (!st)
         return false;
     sqlite3_bind_int64(st, 1, page);
@@ -191,10 +195,27 @@ static bool loadItems(Store *s, int64_t page, Page *out)
     return error == STORE_OK;
 }
 
+// The layers as they were (column 2) and as they became (3).
+static bool readLayersOp(sqlite3_stmt *st, PageOp *op)
+{
+    op->layers_before = malloc(sizeof(Layers));
+    op->layers_after = malloc(sizeof(Layers));
+    if (op->layers_before && op->layers_after &&
+        layersDecode(sqlite3_column_blob(st, 2), sqlite3_column_bytes(st, 2), op->layers_before) &&
+        layersDecode(sqlite3_column_blob(st, 3), sqlite3_column_bytes(st, 3), op->layers_after))
+        return true;
+    free(op->layers_before);
+    free(op->layers_after);
+    op->layers_before = op->layers_after = NULL;
+    return false;
+}
+
 static bool readOp(sqlite3_stmt *st, PageOp *op)
 {
     int kind = sqlite3_column_int(st, 1), column = kind == OP_ADD ? 3 : 2;
     *op = (PageOp){.id = sqlite3_column_int64(st, 0), .kind = (OpKind)kind};
+    if (kind == OP_LAYERS)
+        return readLayersOp(st, op);
     if (kind != OP_ADD && kind != OP_ERASE && kind != OP_REPLACE)
         return false;
     op->items = idListDecode(sqlite3_column_blob(st, column), sqlite3_column_bytes(st, column), &op->count);
@@ -212,6 +233,31 @@ static void opFree(PageOp *op)
 {
     free(op->items);
     free(op->added);
+    free(op->layers_before);
+    free(op->layers_after);
+}
+
+static void layersKey(int64_t page, char *out, size_t size)
+{
+    snprintf(out, size, "layers %lld", (long long)page);
+}
+
+// The page's layers as saved (meta 'layers <page>'), or the one a page without them has.
+static bool loadLayers(Store *s, int64_t page, Layers *out)
+{
+    char key[40];
+    layersKey(page, key, sizeof(key));
+    sqlite3_stmt *st = storePrepare(s, "SELECT value FROM meta WHERE key=?1");
+    if (!st)
+        return false;
+    sqlite3_bind_text(st, 1, key, -1, SQLITE_TRANSIENT);
+    int rc = sqlite3_step(st);
+    bool ok = rc == SQLITE_DONE ||
+              (rc == SQLITE_ROW && layersDecode(sqlite3_column_blob(st, 0), sqlite3_column_bytes(st, 0), out));
+    sqlite3_finalize(st);
+    if (rc == SQLITE_DONE)
+        layersDefault(out);
+    return ok || storeFailed(s, rc == SQLITE_ROW ? SQLITE_CORRUPT : rc, "reading the layers");
 }
 
 static bool loadOps(Store *s, int64_t page, int64_t undo_pos, Page *out)
@@ -253,8 +299,10 @@ bool storeLoadPage(Store *s, int64_t page, Page *out)
     if (!ok)
         return storeFailed(s, rc == SQLITE_ROW || rc == SQLITE_DONE ? SQLITE_CORRUPT : rc, "reading a page");
     out->id = info.id, out->w = info.w, out->h = info.h, out->paper = info.paper;
-    if (loadItems(s, page, out) && loadOps(s, page, undo_pos, out))
+    if (loadItems(s, page, out) && loadOps(s, page, undo_pos, out) && loadLayers(s, page, &out->layers)) {
+        out->active_layer = out->layers.at[out->layers.count - 1].id;
         return true;
+    }
     pageFree(out);
     return false;
 }
@@ -332,6 +380,40 @@ static bool bindList(Store *s, sqlite3_stmt *st, int place, const int64_t *ids, 
     return true;
 }
 
+// The page's layers in meta: none kept for the one a page without them has.
+static bool writeLayers(Store *s, int64_t page, const Layers *layers)
+{
+    char key[40];
+    layersKey(page, key, sizeof(key));
+    bool plain = layersAreDefault(layers);
+    sqlite3_stmt *st = storePrepare(s, plain ? "DELETE FROM meta WHERE key=?1"
+                                             : "INSERT OR REPLACE INTO meta(key, value) VALUES(?1, ?2)");
+    if (!st)
+        return false;
+    uint8_t data[LAYERS_ENCODED_MAX];
+    sqlite3_bind_text(st, 1, key, -1, SQLITE_TRANSIENT);
+    if (!plain)
+        sqlite3_bind_blob(st, 2, data, layersEncode(layers, data), SQLITE_TRANSIENT);
+    return storeRun(s, st);
+}
+
+bool storeSetLayers(Store *s, int64_t page, const Layers *before, const Layers *after, int64_t op)
+{
+    if (!storeNeedFormat(s, 4) || !forgetUndone(s, page) || !writeLayers(s, page, after))
+        return false;
+    sqlite3_stmt *st =
+        storePrepare(s, "INSERT INTO ops(id, page, kind, item, items_before, items_after) VALUES(?1,?2,?3,0,?4,?5)");
+    if (!st)
+        return false;
+    uint8_t was[LAYERS_ENCODED_MAX], now[LAYERS_ENCODED_MAX];
+    sqlite3_bind_int64(st, 1, op);
+    sqlite3_bind_int64(st, 2, page);
+    sqlite3_bind_int(st, 3, OP_LAYERS);
+    sqlite3_bind_blob(st, 4, was, layersEncode(before, was), SQLITE_TRANSIENT);
+    sqlite3_bind_blob(st, 5, now, layersEncode(after, now), SQLITE_TRANSIENT);
+    return storeRun(s, st) && setUndoPosition(s, page, op) && trimHistory(s, page);
+}
+
 // An operation: what it erased (before) and what it added (after).
 static bool addOp(Store *s, int64_t page, int64_t op, OpKind kind, const int64_t *before, int before_count,
                   const int64_t *after, int after_count)
@@ -371,7 +453,7 @@ static bool insertItem(Store *s, int64_t page, const InkItem *item)
     int size;
     uint8_t *data = encodeItem(s, item, &size);
     sqlite3_stmt *st = data ? storePrepare(s, "INSERT INTO items(id, page, layer, z, kind, color, width, x0, y0, x1, "
-                                              "y1, data) VALUES(?1,?2,0,?1,?3,?4,?5,?6,?7,?8,?9,?10)")
+                                              "y1, data) VALUES(?1,?2,?11,?1,?3,?4,?5,?6,?7,?8,?9,?10)")
                             : NULL;
     if (!st) {
         free(data);
@@ -386,6 +468,7 @@ static bool insertItem(Store *s, int64_t page, const InkItem *item)
     for (int i = 0; i < 4; i++)
         sqlite3_bind_int(st, 6 + i, box[i]);
     sqlite3_bind_blob(st, 10, data, size, free);
+    sqlite3_bind_int(st, 11, item->layer);
     return storeRun(s, st);
 }
 
@@ -447,9 +530,11 @@ bool storeReplace(Store *s, int64_t page, const int64_t *erase, int erase_count,
 }
 
 // The operation's items as before it (undo) or after it.
-static bool applyOp(Store *s, const PageOp *op, bool undo)
+static bool applyOp(Store *s, int64_t page, const PageOp *op, bool undo)
 {
     int64_t id = op->id;
+    if (op->kind == OP_LAYERS)
+        return writeLayers(s, page, undo ? op->layers_before : op->layers_after);
     if (op->kind == OP_ADD)
         return undo ? markItems(s, op->items, op->count, -id, 0) : markItems(s, op->items, op->count, 0, -id);
     bool ok = undo ? markItems(s, op->items, op->count, 0, id) : markItems(s, op->items, op->count, id, 0);
@@ -475,7 +560,7 @@ bool storeUndo(Store *s, int64_t page, int64_t id)
     PageOp op;
     if (!loadOp(s, page, id, &op))
         return false;
-    bool ok = applyOp(s, &op, true);
+    bool ok = applyOp(s, page, &op, true);
     opFree(&op);
     int64_t before = 0;
     sqlite3_stmt *st = ok ? storePrepare(s, "SELECT max(id) FROM ops WHERE page=?1 AND id<?2") : NULL;
@@ -494,7 +579,7 @@ bool storeRedo(Store *s, int64_t page, int64_t id)
     PageOp op;
     if (!loadOp(s, page, id, &op))
         return false;
-    bool ok = applyOp(s, &op, false);
+    bool ok = applyOp(s, page, &op, false);
     opFree(&op);
     return ok && setUndoPosition(s, page, id);
 }
@@ -522,6 +607,7 @@ bool storeDeletePage(Store *s, int64_t id)
     return runNumbers(s, "UPDATE pages SET pos=pos-1 WHERE pos>(SELECT pos FROM pages WHERE id=?1)", &id, 1) &&
            runNumbers(s, "DELETE FROM items WHERE page=?1", &id, 1) &&
            runNumbers(s, "DELETE FROM ops WHERE page=?1", &id, 1) &&
+           runNumbers(s, "DELETE FROM meta WHERE key='layers '||?1", &id, 1) &&
            runNumbers(s, "DELETE FROM pages WHERE id=?1", &id, 1);
 }
 

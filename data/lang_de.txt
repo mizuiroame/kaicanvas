@@ -18,6 +18,9 @@ language = Deutsch
 %d pictures saved in exports, the first one: %s
 %d Bilder in exports gespeichert, das erste: %s
 
+%s (%d of %d)
+%s (%d von %d)
+
 %s (copy)
 %s (Kopie)
 
@@ -95,6 +98,12 @@ Eine Kopie davon, mit seinen Seiten.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 A sucht jetzt nach einer, oder installiert die gefundene (geprüft mit GitHubs SHA-256).
+
+A page can have 16 layers at most.
+Eine Seite kann höchstens 16 Ebenen haben.
+
+A page has one layer at least.
+Eine Seite hat mindestens eine Ebene.
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 Ein Bild von dir hinter der Bibliothek: lege JPEG- oder PNG-Dateien in den Ordner Backgrounds von KaiCanvas.
@@ -218,6 +227,9 @@ Endgültig löschen
 
 Delete the chosen text
 Gewählten Text löschen
+
+Delete this layer
+Diese Ebene löschen
 
 Delete this page
 Diese Seite löschen
@@ -375,6 +387,15 @@ Sprache
 Language, colors, clock and background.
 Sprache, Farben, Uhr und Hintergrund.
 
+Layer
+Ebene
+
+Layer %d
+Ebene %d
+
+Layers
+Ebenen
+
 Left
 Links
 
@@ -423,6 +444,12 @@ Maus-Tempo
 Move "%s" to the trash?
 „%s“ in den Papierkorb verschieben?
 
+Move it down
+Nach unten
+
+Move it up
+Nach oben
+
 Move to the trash
 In den Papierkorb
 
@@ -431,6 +458,12 @@ Bewegt die Seite
 
 Moving the page is for drawing with the sticks.
 Die Seite bewegen ist für das Zeichnen mit den Sticks.
+
+Name
+Name
+
+New layer
+Neue Ebene
 
 New notebook
 Neues Notizbuch
@@ -497,6 +530,9 @@ Nur %d Bilder ließen sich in exports speichern, das erste: %s
 
 Only where it goes
 Nur wo er entlangfährt
+
+Opacity
+Deckkraft
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Open Source (AGPL 3.0)  ·  von Mizuiro
@@ -615,6 +651,9 @@ Formen
 Show the guides
 Hilfslinien einblenden
 
+Shown
+Sichtbar
+
 Size
 Größe
 
@@ -683,6 +722,9 @@ Die letzten Striche sind noch nicht gespeichert. Schaffe Platz auf der SD-Karte:
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 Die letzten Striche sind nicht gespeichert und gingen verloren. KaiCanvas beenden?
+
+The layer's name
+Name der Ebene
 
 The left stick's cursor.
 Der Cursor des linken Sticks.
@@ -764,6 +806,9 @@ Dies ist %s: A sucht jetzt
 
 This is the last page, and it's empty.
 Das ist die letzte Seite, und sie ist leer.
+
+This layer is hidden: show it to draw on it.
+Diese Ebene ist ausgeblendet: Blende sie ein, um darauf zu zeichnen.
 
 This notebook has all the pages it can have.
 Dieses Notizbuch hat alle Seiten, die es haben kann.

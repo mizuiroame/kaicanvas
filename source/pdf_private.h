@@ -25,4 +25,9 @@ typedef struct {
 } PdfGlyphs;
 
 // The page's drawing, in PDF operators.
+// Layers under opacity are form XObjects /X<index>, drawn with ExtGState /L<index> (pdf.c makes both).
 void pdfPageContent(Buf *b, PdfGlyphs *glyphs, const Page *page);
+// True if the layer at index is drawn as such a group.
+bool pdfLayerFaded(const Page *page, int index);
+// The layer's items alone: a group's drawing.
+void pdfLayerContent(Buf *b, PdfGlyphs *glyphs, const Page *page, int index);

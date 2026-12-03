@@ -44,6 +44,7 @@ typedef struct {
     // 0: on the page. > 0: erased by that operation. < 0: its drawing was undone (that operation's, negated).
     int64_t deleted_op;
     bool hidden;     // Under the eraser now, not erased yet: never saved.
+    int32_t layer;   // The id of its page's layer (layers.h); 0 in a page without layers.
 } InkItem;
 
 // The points' box, radii included.

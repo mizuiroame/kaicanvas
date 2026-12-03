@@ -15,6 +15,7 @@ typedef enum {
     JOB_DELETE_PAGE,
     JOB_PAPER,
     JOB_TITLE,
+    JOB_LAYERS,
     JOB_LAST_PAGE,
     JOB_LAST_CHANGE = JOB_LAST_PAGE,
     // The rest, one by one.
@@ -47,6 +48,7 @@ typedef struct Job {
     PageSize size;
     bool trash;
     bool guides;  // Exports: the paper's guides drawn.
+    Layers *layers;  // JOB_LAYERS: before and after.
     char name[LIBRARY_NAME_MAX];
     char title[STORE_TITLE_MAX];
 } Job;

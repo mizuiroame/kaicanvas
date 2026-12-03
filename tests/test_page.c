@@ -99,7 +99,7 @@ static void pageLimits(void)
     inkItemFree(&b);
     int64_t *ids = malloc(sizeof(*ids));
     ids[0] = 5;
-    CHECK(!pageLoadOp(&p, (PageOp){1, OP_ADD, ids, 1, NULL, 0}));
+    CHECK(!pageLoadOp(&p, (PageOp){.id = 1, .kind = OP_ADD, .items = ids, .count = 1}));
     free(ids);
     int w, h;
     for (int i = 0; i < SIZE_COUNT; i++) {

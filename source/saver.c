@@ -37,6 +37,7 @@ void jobFree(Job *j)
         inkItemFree(&j->items[i]);
     free(j->items);
     free(j->ids);
+    free(j->layers);
     free(j);
 }
 

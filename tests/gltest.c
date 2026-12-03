@@ -277,6 +277,27 @@ static void pixels(void)
     pageFree(&page);
 }
 
+// Layers: items spread over four, one at 40 % and one at 75 % (whole layers mixed, crossings not darker),
+// one hidden; the order is the layers', not the ids'.
+static void layers(void)
+{
+    Page page = busyPage(PAPER_GRID, 400, 60);
+    for (int i = 1; i <= 3; i++)
+        CHECK(layersInsertAbove(&page.layers, i - 1, i));
+    page.layers.at[1].opacity = 40;
+    page.layers.at[2].opacity = 75;
+    page.layers.at[3].hidden = true;
+    for (int i = 0; i < page.item_count; i++)
+        page.items[i].layer = (int32_t)(3 - i % 4);
+    tileAt("layers, whole page", (InkView){0, 0, 512.0f / (float)page.w}, &page);
+    tileAt("layers, 1080p", (InkView){12000, 5000, 1920.0f / (float)page.w}, &page);
+    tileAt("layers, 8x", (InkView){20000.5f, 14000.25f, 8 * 1920.0f / (float)page.w}, &page);
+    page.layers.at[3].hidden = false;
+    page.layers.at[3].opacity = 10;
+    tileAt("layers, 10 % on top", (InkView){0, 0, 1920.0f / (float)page.w}, &page);
+    pageFree(&page);
+}
+
 int main(void)
 {
     if (!setup()) {
@@ -288,6 +309,7 @@ int main(void)
     tiles();
     texts();
     pixels();
+    layers();
     addedToTile();
     screen();
     inkDrawExit();

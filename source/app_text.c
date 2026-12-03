@@ -21,7 +21,7 @@ const InkItem *textChosen(App *app)
 {
     Canvas *c = &app->canvas;
     InkItem *item = c->text_id ? pageFind(&c->page, c->text_id) : NULL;
-    if (item && pageShows(item) && item->kind == INK_TEXT)
+    if (item && pageShows(item) && item->kind == INK_TEXT && item->layer == c->page.active_layer)
         return item;
     c->text_id = 0;  // Undone or erased meanwhile.
     return NULL;
@@ -34,7 +34,8 @@ static int64_t textAt(App *app, float x, float y)
     float reach = TEXT_REACH / fmaxf(c->view.scale, 1e-6f);
     for (int i = c->page.item_count - 1; i >= 0; i--) {
         const InkItem *item = &c->page.items[i];
-        if (item->kind == INK_TEXT && pageShows(item) && x >= (float)item->box.x0 - reach &&
+        if (item->kind == INK_TEXT && pageShows(item) && item->layer == c->page.active_layer &&
+            x >= (float)item->box.x0 - reach &&
             x <= (float)item->box.x1 + reach && y >= (float)item->box.y0 - reach && y <= (float)item->box.y1 + reach)
             return item->id;
     }

@@ -22,7 +22,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_LAYERS,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -277,6 +277,8 @@ static int toolRows(App *app, PanelRow *rows)
     int n = 0;
     if (app->tools_symmetry)
         return symmetryRows(app, rows);
+    if (app->tools_layers)
+        return appLayerRows(app, rows);
     rows[n++] = named(R_TOOL, ROW_STEP, N_("Tool"), toolName(tool), NULL);
     if (tool == TOOL_SHAPE)
         rows[n++] = named(R_SHAPE, ROW_STEP, N_("Shape"), shapeName((ShapeKind)app->prefs.shape), NULL);
@@ -299,6 +301,9 @@ static int toolRows(App *app, PanelRow *rows)
     }
     if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_SHAPE)
         rows[n++] = named(R_SYMMETRY, ROW_ACTION, N_("Symmetry"), symmetryName((Symmetry)app->prefs.symmetry), NULL);
+    char layer[LAYER_NAME_MAX];
+    layerTitle(&app->canvas.page.layers.at[pageActiveIndex(&app->canvas.page)], layer, sizeof(layer));
+    rows[n++] = plain(R_LAYERS, ROW_ACTION, N_("Layers"), layer, NULL);
     rows[n++] = named(R_PAGE_PAPER, ROW_STEP, N_("This page's paper"), paperName(app->canvas.page.paper), NULL);
     rows[n++] = row(R_ZOOM_FIT, ROW_ACTION, N_("Fit the page to the screen"), NULL);
     return n;
@@ -344,7 +349,7 @@ const char *appPanelTitle(App *app)
     case PANEL_NEW:
         return T("New notebook");
     case PANEL_TOOLS:
-        return app->tools_symmetry ? T("Symmetry") : T("Tools and page");
+        return app->tools_symmetry ? T("Symmetry") : app->tools_layers ? T("Layers") : T("Tools and page");
     default:
         return T(PAGES[app->settings_page]);
     }
@@ -536,6 +541,9 @@ static void doTool(App *app, int id, int step)
     case R_SYMMETRY:
         appEditSymmetry(app);
         break;
+    case R_LAYERS:
+        appEditLayers(app);
+        break;
     case R_SYM_MODE:
         app->prefs.symmetry = wrap(app->prefs.symmetry, step, SYMMETRY_COUNT);
         break;
@@ -597,7 +605,9 @@ void appPanelActivate(App *app, int index, int dir)
     if (index < 0 || index >= n || (dir && rows[index].kind != ROW_STEP))
         return;
     int id = rows[index].id, step = dir ? dir : 1;
-    if (app->panel == PANEL_TOOLS)
+    if (app->panel == PANEL_TOOLS && app->tools_layers)
+        appLayerActivate(app, id, step);
+    else if (app->panel == PANEL_TOOLS)
         doTool(app, id, step);
     else if (app->panel == PANEL_OPTIONS)
         doOption(app, id);

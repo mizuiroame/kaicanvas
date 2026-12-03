@@ -101,9 +101,48 @@ PdfDoc *pdfBegin(const char *path, const char *title)
     return d;
 }
 
+// Each layer under opacity as a transparency group (a form): its object's number in forms, 0 for the others.
+static void layerForms(PdfDoc *d, const Page *page, int forms[LAYERS_MAX])
+{
+    char dict[320];
+    for (int k = 0; k < page->layers.count; k++) {
+        forms[k] = 0;
+        if (!pdfLayerFaded(page, k))
+            continue;
+        Buf content = {.ok = true};
+        pdfLayerContent(&content, &d->glyphs, page, k);
+        forms[k] = newObject(d);
+        snprintf(dict, sizeof(dict),
+                 "/Type /XObject /Subtype /Form /BBox [0 0 %d %d] /Group << /S /Transparency >> "
+                 "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R >> >>",
+                 page->w, page->h, OBJ_FONT, OBJ_MULTIPLY);
+        d->ok = d->ok && content.ok && content.data;
+        if (content.data)
+            object(d, forms[k], dict, content.data, content.size, true);
+        free(content.data);
+    }
+}
+
+// The page's resources: the font, the highlighter's multiply, and the layers' groups with their opacity.
+static void resources(Buf *dict, const Page *page, const int forms[LAYERS_MAX])
+{
+    bufPrintf(dict, "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R", OBJ_FONT, OBJ_MULTIPLY);
+    for (int k = 0; k < page->layers.count; k++)
+        if (forms[k])
+            bufPrintf(dict, " /L%d << /ca %.2f /CA %.2f >>", k, page->layers.at[k].opacity / 100.0,
+                      page->layers.at[k].opacity / 100.0);
+    bufPrintf(dict, " >> /XObject <<");
+    for (int k = 0; k < page->layers.count; k++)
+        if (forms[k])
+            bufPrintf(dict, " /X%d %d 0 R", k, forms[k]);
+    bufPrintf(dict, " >> >>\n");
+}
+
 bool pdfAddPage(PdfDoc *d, const Page *page)
 {
     int *more = realloc(d->pages, (size_t)(d->page_count + 1) * sizeof(*more));
+    int forms[LAYERS_MAX];
+    layerForms(d, page, forms);
     Buf content = {.ok = true};
     pdfPageContent(&content, &d->glyphs, page);
     int content_obj = newObject(d), page_obj = newObject(d);
@@ -115,7 +154,7 @@ bool pdfAddPage(PdfDoc *d, const Page *page)
     Buf dict = {.ok = true};
     bufPrintf(&dict, "<< /Type /Page /Parent %d 0 R /MediaBox [0 0 %.4f %.4f]\n", OBJ_PAGES, page->w / 64.0,
               page->h / 64.0);
-    bufPrintf(&dict, "/Resources << /Font << /F1 %d 0 R >> /ExtGState << /M %d 0 R >> >>\n", OBJ_FONT, OBJ_MULTIPLY);
+    resources(&dict, page, forms);
     bufPrintf(&dict, "/Contents %d 0 R >>", content_obj);
     bufAdd(&dict, "", 1);
     d->ok = d->ok && dict.ok;

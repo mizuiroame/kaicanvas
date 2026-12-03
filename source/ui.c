@@ -41,6 +41,7 @@ static const char *menuLabel(const App *app, MenuItem item)
         [MENU_PDF_NOTEBOOK] = N_("Save the notebook as a PDF"),
         [MENU_PAGE_PAPER] = N_("This page's paper"),
         [MENU_SYMMETRY] = N_("Symmetry"),
+        [MENU_LAYERS] = N_("Layers"),
         [MENU_LIBRARY] = N_("Back to the library"),
         [MENU_SETTINGS] = N_("Settings"),
         [MENU_EXIT] = N_("Exit KaiCanvas"),

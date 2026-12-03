@@ -67,6 +67,7 @@ typedef enum {
     MENU_PAGE_PAPER,
     MENU_GUIDES,
     MENU_SYMMETRY,
+    MENU_LAYERS,
     MENU_LIBRARY,
     MENU_SETTINGS,
     MENU_EXIT,
@@ -183,7 +184,8 @@ typedef struct {
 
     // Panels.
     int settings_page, settings_cursor, rows_cursor;
-    bool tools_symmetry;  // The tools panel shows its Symmetry page.
+    bool tools_symmetry;  // The tools panel shows its Symmetry page,
+    bool tools_layers;    // or its Layers page.
     char new_title[STORE_TITLE_MAX];
     PickKind pick;
     int pick_cursor, pick_count;
@@ -318,6 +320,20 @@ bool canvasMirror(const App *app, int k, const InkPoint *in, int count, InkPoint
 bool symmetryKeep(App *app, InkItem *item);
 // The tools panel on its Symmetry page (the + menu's "Symmetry").
 void appEditSymmetry(App *app);
+// Layers (app_layers.c): each change one operation of the page, which undo takes back.
+void layerTitle(const Layer *l, char *out, size_t size);  // Its name, or "Layer <id + 1>".
+void canvasLayerChoose(App *app, int step);  // The active one: up (1) or down (-1).
+void canvasLayerNew(App *app);               // Above the active one, and active.
+void canvasLayerDelete(App *app);
+void canvasLayerMove(App *app, int by);
+void canvasLayerToggle(App *app);            // Shown or hidden.
+void canvasLayerOpacity(App *app, int step);
+void canvasLayerRename(App *app);
+bool canvasLayerHidden(const App *app);      // The active one is.
+void appEditLayers(App *app);
+int appLayerRows(App *app, PanelRow *rows);
+void appLayerActivate(App *app, int id, int step);
+void canvasReload(App *app);  // Out of memory: the page is read again from its file.
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.

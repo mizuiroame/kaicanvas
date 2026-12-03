@@ -741,6 +741,7 @@ static void everyScene(void)
     canvasTouchScenes();
     v1Scenes();
     toolScenes();
+    layerScenes();
     canvasPadScenes();
     mouseScenes();
     pagesScenes();

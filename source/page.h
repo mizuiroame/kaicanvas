@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #include "ink.h"
+#include "layers.h"
 
 #define PAGE_HISTORY 500        // Operations that can be undone, per page.
 #define PAGE_ITEMS_MAX 50000
@@ -27,7 +28,8 @@ typedef enum {
 } Paper;
 typedef enum { SIZE_SCREEN, SIZE_A4, SIZE_LETTER, SIZE_COUNT } PageSize;  // SIZE_SCREEN: 16:9, the default.
 // OP_REPLACE (format 2 on): some items erased and others in their place, as one step (moved, cut, edited).
-typedef enum { OP_ADD = 1, OP_ERASE = 2, OP_REPLACE = 3 } OpKind;
+// OP_LAYERS (format 4 on): the page's layers as they were and as they became (added, removed, moved, changed).
+typedef enum { OP_ADD = 1, OP_ERASE = 2, OP_REPLACE = 3, OP_LAYERS = 4 } OpKind;
 
 typedef struct {
     int64_t id;
@@ -36,6 +38,7 @@ typedef struct {
     int count;
     int64_t *added;  // OP_REPLACE: the items put in their place.
     int added_count;
+    Layers *layers_before, *layers_after;  // OP_LAYERS.
 } PageOp;
 
 typedef struct {
@@ -43,6 +46,8 @@ typedef struct {
     int w, h;  // Units.
     Paper paper;
     bool guides_hidden;  // Not kept: drawn without the paper's lines, grid or dots.
+    Layers layers;       // Bottom first.
+    int32_t active_layer;  // Not kept: the one drawn on, erased, chosen from (always one of layers).
     InkItem *items;  // By id: oldest (at the bottom) first.
     int item_count, item_capacity;
     size_t point_count;
@@ -74,11 +79,21 @@ bool pageCanRedo(const Page *p);
 void pageTrim(Page *p);
 
 InkItem *pageFind(Page *p, int64_t id);
+// The layers become after, as one operation that undo takes back. False if there's no memory.
+bool pageSetLayers(Page *p, const Layers *after, int64_t op_id);
+// An id for a new layer: above every layer's and every item's (an erased layer's items keep theirs). -1: none left.
+int32_t pageNewLayerId(const Page *p);
+// The active layer's place in layers.
+int pageActiveIndex(const Page *p);
+// Shown, and on a layer that is shown (not removed, not hidden, not at 0 %).
+bool pageDrawn(const Page *p, const InkItem *item);
+// The item can be drawn over what's drawn now: its layer is at 100 % and nothing drawn is above it there.
+bool pageOnTop(const Page *p, const InkItem *item);
 static inline bool pageShows(const InkItem *item)
 {
     return item->deleted_op == 0 && !item->hidden;
 }
-// The items on the page that the eraser's path touches: up to max ids; how many.
+// The items of the active layer that the eraser's path touches: up to max ids; how many.
 int pageTouched(const Page *p, float x0, float y0, float x1, float y1, float radius, int64_t *ids, int max);
 // Items shown.
 int pageShown(const Page *p);

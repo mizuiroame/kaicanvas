@@ -18,6 +18,9 @@ language = 简体中文
 %d pictures saved in exports, the first one: %s
 已将 %d 张图片保存到 exports，第一张：%s
 
+%s (%d of %d)
+%s（%d / %d）
+
 %s (copy)
 %s（副本）
 
@@ -95,6 +98,12 @@ A copy of it, with its pages.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 按 A 立即查找，或安装已找到的版本（用 GitHub 的 SHA-256 校验）。
+
+A page can have 16 layers at most.
+每页最多可有 16 个图层。
+
+A page has one layer at least.
+每页至少有一个图层。
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 在笔记库后面放一张你自己的图片：把 JPEG 或 PNG 文件放进 KaiCanvas 的 Backgrounds 文件夹。
@@ -218,6 +227,9 @@ Delete for good
 
 Delete the chosen text
 删除所选文字
+
+Delete this layer
+删除此图层
 
 Delete this page
 删除此页
@@ -375,6 +387,15 @@ Language
 Language, colors, clock and background.
 语言、颜色、时钟和背景。
 
+Layer
+图层
+
+Layer %d
+图层 %d
+
+Layers
+图层
+
 Left
 左侧
 
@@ -423,6 +444,12 @@ Mouse speed
 Move "%s" to the trash?
 将“%s”移到回收站？
 
+Move it down
+下移
+
+Move it up
+上移
+
 Move to the trash
 移到回收站
 
@@ -431,6 +458,12 @@ Moves the page
 
 Moving the page is for drawing with the sticks.
 移动页面适合用摇杆绘图的人。
+
+Name
+名称
+
+New layer
+新建图层
 
 New notebook
 新建笔记本
@@ -497,6 +530,9 @@ Only %d pictures could be saved in exports, the first one: %s
 
 Only where it goes
 仅擦过的部分
+
+Opacity
+不透明度
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 开源（AGPL 3.0）  ·  作者 Mizuiro
@@ -615,6 +651,9 @@ Shapes
 Show the guides
 显示参考线
 
+Shown
+显示
+
 Size
 大小
 
@@ -683,6 +722,9 @@ The last strokes aren't saved yet. Make room on the SD card: it's tried again.
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 最后的笔迹尚未保存，将会丢失。退出 KaiCanvas？
+
+The layer's name
+图层名称
 
 The left stick's cursor.
 左摇杆的光标。
@@ -764,6 +806,9 @@ This is %s: A looks now
 
 This is the last page, and it's empty.
 这是最后一页，而且是空的。
+
+This layer is hidden: show it to draw on it.
+此图层已隐藏：显示后才能在上面绘画。
 
 This notebook has all the pages it can have.
 此笔记本的页数已达上限。

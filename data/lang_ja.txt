@@ -18,6 +18,9 @@ language = 日本語
 %d pictures saved in exports, the first one: %s
 %d 枚の画像を exports に保存しました。最初の画像: %s
 
+%s (%d of %d)
+%s（%d / %d）
+
 %s (copy)
 %s (コピー)
 
@@ -95,6 +98,12 @@ A copy of it, with its pages.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 A で今すぐ探すか、見つかったものをインストールします (GitHub の SHA-256 で確認)。
+
+A page can have 16 layers at most.
+1ページのレイヤーは16枚までです。
+
+A page has one layer at least.
+1ページには少なくとも1枚のレイヤーがあります。
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 ライブラリーの後ろに好きな画像を: KaiCanvas の Backgrounds フォルダに JPEG か PNG ファイルを入れてください。
@@ -218,6 +227,9 @@ Delete for good
 
 Delete the chosen text
 選んだテキストを削除
+
+Delete this layer
+このレイヤーを削除
 
 Delete this page
 このページを削除
@@ -375,6 +387,15 @@ Language
 Language, colors, clock and background.
 言語、色、時計、背景。
 
+Layer
+レイヤー
+
+Layer %d
+レイヤー %d
+
+Layers
+レイヤー
+
 Left
 左
 
@@ -423,6 +444,12 @@ Mouse speed
 Move "%s" to the trash?
 「%s」をゴミ箱に移動しますか？
 
+Move it down
+下へ移動
+
+Move it up
+上へ移動
+
 Move to the trash
 ゴミ箱に移動
 
@@ -431,6 +458,12 @@ Moves the page
 
 Moving the page is for drawing with the sticks.
 ページを動かす設定は、スティックで描く人向けです。
+
+Name
+名前
+
+New layer
+新しいレイヤー
 
 New notebook
 新しいノート
@@ -497,6 +530,9 @@ exports に保存できた画像は %d 枚だけです。最初の画像: %s
 
 Only where it goes
 なぞった部分だけ
+
+Opacity
+不透明度
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 オープンソース (AGPL 3.0)  ·  作者 Mizuiro
@@ -615,6 +651,9 @@ Shapes
 Show the guides
 ガイドを表示
 
+Shown
+表示
+
 Size
 サイズ
 
@@ -683,6 +722,9 @@ The last strokes aren't saved yet. Make room on the SD card: it's tried again.
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 最後の線が保存されておらず、失われます。KaiCanvas を終了しますか？
+
+The layer's name
+レイヤーの名前
 
 The left stick's cursor.
 左スティックのカーソルです。
@@ -764,6 +806,9 @@ This is %s: A looks now
 
 This is the last page, and it's empty.
 最後のページで、空です。
+
+This layer is hidden: show it to draw on it.
+このレイヤーは非表示です。描くには表示してください。
 
 This notebook has all the pages it can have.
 このノートのページ数は上限です。

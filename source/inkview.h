@@ -11,6 +11,23 @@
 #define PAPER_COLOR 0xFFFFFFu
 #define PAPER_POINTS_MAX 32768
 
+// A layer at opacity (percent) goes over what's under it as: under + (with it - under) * alpha / 255. Both
+// renderers draw the layer onto what's under, then mix the two.
+static inline unsigned inkLayerAlpha(unsigned opacity)
+{
+    return (opacity * 255 + 50) / 100;
+}
+
+// The page's layers' items in box, from the layer at index: true if it has any shown.
+static inline bool inkLayerHasItems(const Page *page, int index, InkBox box)
+{
+    int32_t id = page->layers.at[index].id;
+    for (int i = 0; i < page->item_count; i++)
+        if (page->items[i].layer == id && pageShows(&page->items[i]) && inkBoxMeets(page->items[i].box, box))
+            return true;
+    return false;
+}
+
 // Pixel = (unit - origin) * scale.
 typedef struct {
     float ox, oy, scale;

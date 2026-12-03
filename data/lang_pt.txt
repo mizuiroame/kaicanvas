@@ -18,6 +18,9 @@ language = Português (Brasil)
 %d pictures saved in exports, the first one: %s
 %d imagens salvas em exports, a primeira: %s
 
+%s (%d of %d)
+%s (%d de %d)
+
 %s (copy)
 %s (cópia)
 
@@ -95,6 +98,12 @@ Uma cópia dele, com suas páginas.
 
 A looks for one now, or installs the one found (checked against GitHub's SHA-256).
 A procura uma agora, ou instala a encontrada (conferida com o SHA-256 do GitHub).
+
+A page can have 16 layers at most.
+Uma página pode ter no máximo 16 camadas.
+
+A page has one layer at least.
+Uma página tem pelo menos uma camada.
 
 A picture of yours behind the library: put JPEG or PNG files in KaiCanvas' Backgrounds folder.
 Uma imagem sua atrás da biblioteca: coloque arquivos JPEG ou PNG na pasta Backgrounds do KaiCanvas.
@@ -218,6 +227,9 @@ Apagar para sempre
 
 Delete the chosen text
 Apagar o texto escolhido
+
+Delete this layer
+Apagar esta camada
 
 Delete this page
 Apagar esta página
@@ -375,6 +387,15 @@ Idioma
 Language, colors, clock and background.
 Idioma, cores, relógio e fundo.
 
+Layer
+Camada
+
+Layer %d
+Camada %d
+
+Layers
+Camadas
+
 Left
 Esquerda
 
@@ -423,6 +444,12 @@ Velocidade do mouse
 Move "%s" to the trash?
 Mover "%s" para a lixeira?
 
+Move it down
+Descê-la
+
+Move it up
+Subi-la
+
 Move to the trash
 Mover para a lixeira
 
@@ -431,6 +458,12 @@ Move a página
 
 Moving the page is for drawing with the sticks.
 Mover a página serve para desenhar com os direcionais.
+
+Name
+Nome
+
+New layer
+Nova camada
 
 New notebook
 Novo caderno
@@ -497,6 +530,9 @@ Só %d imagens puderam ser salvas em exports, a primeira: %s
 
 Only where it goes
 Só por onde passa
+
+Opacity
+Opacidade
 
 Open source (AGPL 3.0)  ·  by Mizuiro
 Código aberto (AGPL 3.0)  ·  por Mizuiro
@@ -615,6 +651,9 @@ Formas
 Show the guides
 Mostrar as guias
 
+Shown
+Visível
+
 Size
 Tamanho
 
@@ -683,6 +722,9 @@ Os últimos traços ainda não foram salvos. Libere espaço no cartão SD: tenta
 
 The last strokes aren't saved, and would be lost. Exit KaiCanvas?
 Os últimos traços não foram salvos e seriam perdidos. Sair do KaiCanvas?
+
+The layer's name
+O nome da camada
 
 The left stick's cursor.
 O cursor do direcional esquerdo.
@@ -764,6 +806,9 @@ Esta é a %s: A procura agora
 
 This is the last page, and it's empty.
 Esta é a última página, e está vazia.
+
+This layer is hidden: show it to draw on it.
+Esta camada está oculta: mostre-a para desenhar nela.
 
 This notebook has all the pages it can have.
 Este caderno já tem todas as páginas que pode ter.
