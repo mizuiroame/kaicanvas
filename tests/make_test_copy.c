@@ -2,8 +2,9 @@
 // Writes what a test copy on the console begins with: the settings in
 // Spanish, the switch that turns the measurements on, and two made-up notebooks
 // (one with pages of 500, 1500 and 3000 strokes), through the app's own saver.
-// With "en": the settings in English and no measurements (the 1.0 copy).
-//   make_test_copy <the copy's config folder> [en]
+// With "en": the settings in English and no measurements (the 1.0 copy). With "brushes": in English, measured,
+// and a notebook of brush strokes on four layers, for the GPU's speed (1500 and 3000 strokes a page).
+//   make_test_copy <the copy's config folder> [en|brushes]
 #include <math.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -12,6 +13,8 @@
 #include "fileio.h"
 #include "helpers.h"
 #include "inktools.h"
+#include "brush.h"
+#include "layers.h"
 #include "measure.h"
 #include "prefs.h"
 #include "saver.h"
@@ -103,7 +106,65 @@ static void smoothness(void)
     closeNotebook();
 }
 
-static void settings(const char *folder, bool english)
+// Four layers, the top one at 60 %: each a texture of its own on the GPU.
+static void fourLayers(int64_t page, int64_t *next)
+{
+    Layers before, after;
+    layersDefault(&before);
+    after = before;
+    for (int i = 0; i < 3; i++)
+        CHECK(layersInsertAbove(&after, i, i + 1));
+    after.at[3].opacity = 60;
+    CHECK(saverSetLayers(page, &before, &after, (*next)++, NOW));
+}
+
+// Handwriting with each brush in turn (the nib's radii as the app makes them), spread over the four layers.
+static void fillBrushes(int64_t page, int count, int64_t *next)
+{
+    static const InkKind KINDS[4] = {INK_PENCIL, INK_MARKER, INK_SOFT, INK_PEN};
+    for (int i = 0; i < count; i++, (*next)++) {
+        InkItem item = handwriting(*next, i, count);
+        if (item.kind == INK_PEN) {
+            item.kind = KINDS[i % 4];
+            bool wide = item.kind == INK_MARKER || item.kind == INK_SOFT;  // More for the GPU to fill.
+            for (int k = 0; wide && k < item.count; k++)
+                item.points[k].r *= 3;
+            item.width = wide ? item.width * 3 : item.width;
+            if (i % 4 == 3)
+                brushNib(item.points, item.count);
+            item.box = inkBoxOf(item.points, item.count);
+        }
+        item.layer = i / 3 % 4;
+        CHECK(saverAdd(page, &item, *next, NOW));
+        inkItemFree(&item);
+    }
+}
+
+static void brushes(void)
+{
+    static const int COUNTS[2] = {1500, 3000};
+    int w, h;
+    int64_t next = 1;
+    pageDimensions(SIZE_SCREEN, &w, &h);
+    create("Brushes, speed", PAPER_RULED);
+    CHECK(saverAddPage(2, 1, w, h, PAPER_RULED, NOW));
+    for (int i = 0; i < 2; i++) {
+        fourLayers(i + 1, &next);
+        fillBrushes(i + 1, COUNTS[i], &next);
+    }
+    CHECK(saverSetLastPage(1));
+    for (int i = 0; i < 2; i++) {
+        SaverResult r;
+        saverLoadPage(i + 1);
+        CHECK(waitFor(SAVER_PAGE, &r) && r.error == STORE_OK && pageShown(&r.page) == COUNTS[i] &&
+              r.page.layers.count == 4);
+        printf("brushes page %d: %d strokes on %d layers\n", i + 1, pageShown(&r.page), r.page.layers.count);
+        saverResultFree(&r);
+    }
+    closeNotebook();
+}
+
+static void settings(const char *folder, bool english, bool measured)
 {
     char path[512];
     Prefs p;
@@ -111,7 +172,7 @@ static void settings(const char *folder, bool english)
     snprintf(p.language, sizeof(p.language), english ? "en" : "es");
     snprintf(path, sizeof(path), "%s/settings.txt", folder);
     CHECK(prefsSave(&p, path));
-    if (english)
+    if (!measured)
         return;
     snprintf(path, sizeof(path), "%s/" MEASURE_SWITCH, folder);
     CHECK(fileReplace(path, "1\n", 2));
@@ -125,14 +186,18 @@ int main(int argc, char **argv)
     snprintf(notebooks, sizeof(notebooks), "%s/notebooks", argv[1]);
     mkdir(argv[1], 0777);
     srand((unsigned)time(NULL));
-    settings(argv[1], argc > 2 && !strcmp(argv[2], "en"));
+    bool with_brushes = argc > 2 && !strcmp(argv[2], "brushes");
+    bool english = argc > 2 && (!strcmp(argv[2], "en") || with_brushes);
+    settings(argv[1], english, !english || with_brushes);
     CHECK(saverStart(notebooks));
     smoothness();
     create("Prueba de escritura", PAPER_GRID);
     closeNotebook();
+    if (with_brushes)
+        brushes();
     SaverResult r;
     saverScan(false);
-    CHECK(waitFor(SAVER_LIST, &r) && r.list.count == 2);
+    CHECK(waitFor(SAVER_LIST, &r) && r.list.count == (with_brushes ? 3 : 2));
     for (int i = 0; i < r.list.count; i++)
         printf("%s: \"%s\", %d pages, error %d\n", r.list.entries[i].name, r.list.entries[i].title,
                r.list.entries[i].page_count, (int)r.list.entries[i].error);
