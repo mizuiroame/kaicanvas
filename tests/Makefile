@@ -81,9 +81,10 @@ perf: $(OBJDIR)/sqlite3.o
 
 # What the console's test copy begins with (make_test_copy.c), into COPY.
 COPY ?= build/testcopy
+COPY_ARGS ?=
 testcopy: $(OBJDIR)/sqlite3.o
 	$(CC) $(BASE) -O1 $(SAN) make_test_copy.c $(addprefix $(SRC)/,$(CORE) prefs.c inktools.c) $(OBJDIR)/sqlite3.o -o $(OBJDIR)/make_test_copy -pthread -lm -lz
-	mkdir -p $(COPY) && $(LIMIT) $(NOASLR) $(OBJDIR)/make_test_copy $(COPY)
+	mkdir -p $(COPY) && $(LIMIT) $(NOASLR) $(OBJDIR)/make_test_copy $(COPY) $(COPY_ARGS)
 
 clean:
 	rm -rf $(OBJDIR)

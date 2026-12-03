@@ -2,7 +2,8 @@
 // Writes what a test copy on the console begins with: the settings in
 // Spanish, the switch that turns the measurements on, and two made-up notebooks
 // (one with pages of 500, 1500 and 3000 strokes), through the app's own saver.
-//   make_test_copy <the copy's config folder>
+// With "en": the settings in English and no measurements (the 1.0 copy).
+//   make_test_copy <the copy's config folder> [en]
 #include <math.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -102,14 +103,16 @@ static void smoothness(void)
     closeNotebook();
 }
 
-static void settings(const char *folder)
+static void settings(const char *folder, bool english)
 {
     char path[512];
     Prefs p;
     prefsDefaults(&p);
-    snprintf(p.language, sizeof(p.language), "es");
+    snprintf(p.language, sizeof(p.language), english ? "en" : "es");
     snprintf(path, sizeof(path), "%s/settings.txt", folder);
     CHECK(prefsSave(&p, path));
+    if (english)
+        return;
     snprintf(path, sizeof(path), "%s/" MEASURE_SWITCH, folder);
     CHECK(fileReplace(path, "1\n", 2));
 }
@@ -122,7 +125,7 @@ int main(int argc, char **argv)
     snprintf(notebooks, sizeof(notebooks), "%s/notebooks", argv[1]);
     mkdir(argv[1], 0777);
     srand((unsigned)time(NULL));
-    settings(argv[1]);
+    settings(argv[1], argc > 2 && !strcmp(argv[2], "en"));
     CHECK(saverStart(notebooks));
     smoothness();
     create("Prueba de escritura", PAPER_GRID);
