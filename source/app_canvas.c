@@ -149,6 +149,7 @@ void canvasPage(App *app, SaverResult *r)
     pageFree(&c->page);
     c->page = r->page;
     c->page.guides_hidden = app->prefs.guides_hidden;
+    symmetryReset(app);
     pageInit(&r->page);
     placePage(app);
     c->cursor = (StickCursor){c->view.area_x + c->view.area_w / 2, c->view.area_y + c->view.area_h / 2, 0, 0};

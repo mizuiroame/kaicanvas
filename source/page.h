@@ -62,6 +62,8 @@ bool pageErase(Page *p, const int64_t *ids, int count, int64_t op_id);
 // Erases some items (on the page) and adds others (their ids above every other, growing; their points and
 // words become the page's) as one operation. False, with nothing changed and the items still the caller's, if
 // none of the erased is on the page or there's no room.
+// Adds several items as one operation (undone together). False as pageAdd.
+bool pageAddMany(Page *p, InkItem *items, int count, int64_t op_id);
 bool pageReplace(Page *p, const int64_t *erase, int erase_count, InkItem *add, int add_count, int64_t op_id);
 // Undoes the last operation, or redoes the last undone one: the area that changed. False if there's none.
 bool pageUndo(Page *p, InkBox *changed);

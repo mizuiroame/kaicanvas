@@ -126,6 +126,9 @@ Arrow
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 1 日 1 回、新しい KaiCanvas があるか GitHub に確認し、お知らせします。
 
+Axes to the middle
+軸を中央へ
+
 Back
 戻る
 
@@ -152,6 +155,9 @@ Blank
 
 Blue
 ブルー
+
+Both
+両方
 
 Brightness
 明るさ
@@ -308,6 +314,12 @@ High
 
 Highlighter
 蛍光ペン
+
+Horizontal
+横
+
+Horizontal axis
+横の軸
 
 How far the pointer goes.
 ポインターが動く距離です。
@@ -618,6 +630,9 @@ Strokes aren't being saved. It's tried again every few seconds.
 Strokes follow the hand's tremble less.
 線が手のふるえを拾いにくくなります。
 
+Symmetry
+対称
+
 Text
 テキスト
 
@@ -785,6 +800,12 @@ Up to date
 
 Update it in Brewstore.
 Brewstoreでアップデートしてください。
+
+Vertical
+縦
+
+Vertical axis
+縦の軸
 
 Where notebooks are, and how new ones begin.
 ノートの場所と、新しいノートの始まり方。

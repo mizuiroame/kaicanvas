@@ -76,6 +76,8 @@ void storeRollback(Store *s);
 // The same changes as page.h's, in the same order.
 bool storeAdd(Store *s, int64_t page, const InkItem *item, int64_t op);
 bool storeErase(Store *s, int64_t page, const int64_t *ids, int count, int64_t op);
+// Several items added as one operation (an add with their list: format 1).
+bool storeAddMany(Store *s, int64_t page, const InkItem *items, int count, int64_t op);
 bool storeReplace(Store *s, int64_t page, const int64_t *erase, int erase_count, const InkItem *add, int add_count,
                   int64_t op);
 // The notebook's format: 1, 2 (texts) or 3 (pixel art).

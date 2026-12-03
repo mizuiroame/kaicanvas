@@ -6,6 +6,7 @@
 #include "buttons.h"
 #include "previewkit.h"
 #include "shape.h"
+#include "symmetry.h"
 
 static void padHold(uint64_t pressed, uint64_t held, int lx, int ly, int frames)
 {
@@ -236,6 +237,37 @@ static void pixelsByTouchAndButtons(void)
     closePanel();
 }
 
+// Symmetry from the + menu by touch, a stroke and its mirror as one undo, then by buttons from the tools panel.
+static void symmetryByTouchAndButtons(void)
+{
+    tap(HIT_TOOL, TOOL_PEN);
+    press(HidNpadButton_Plus);
+    tap(HIT_MENU_ITEM, menuRowOf(MENU_SYMMETRY));
+    expect(g_app.panel == PANEL_TOOLS && g_app.tools_symmetry, "the menu's Symmetry: its page of the tools");
+    tap(HIT_ROW_STEP, 1);
+    expect(g_app.prefs.symmetry == SYMMETRY_VERTICAL, "a tap: vertical");
+    tap(HIT_ROW_STEP, panelRow("Vertical axis") * 2 + 1);
+    tap(HIT_ROW_STEP, panelRow("Vertical axis") * 2);
+    shot("24a-symmetry-panel");
+    closePanel();
+    int before = shownNow();
+    fingerStroke(700, 300, 800, 420, 0);
+    expect(shownNow() == before + 2, "a stroke and its mirror");
+    settle();
+    shot("24b-canvas-symmetry");
+    press(HidNpadButton_Y);
+    expect(shownNow() == before, "one Y takes both back");
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = panelRow("Symmetry");
+    press(HidNpadButton_A);
+    expect(g_app.tools_symmetry && g_app.rows_cursor == 0, "A on Symmetry: its page");
+    press(HidNpadButton_Right);
+    expect(g_app.prefs.symmetry == SYMMETRY_HORIZONTAL, "right: horizontal");
+    press(HidNpadButton_Right);
+    press(HidNpadButton_Right);
+    expect(g_app.prefs.symmetry == SYMMETRY_OFF, "and round to off");
+    closePanel();
+}
 
 
 
@@ -248,4 +280,5 @@ void toolScenes(void)
     guidesByTouchAndButtons();
     cutByTouchAndButtons();
     pixelsByTouchAndButtons();
+    symmetryByTouchAndButtons();
 }

@@ -394,6 +394,19 @@ bool storeAdd(Store *s, int64_t page, const InkItem *item, int64_t op)
     return forgetUndone(s, page) && insertItem(s, page, item) && addOp(s, page, op, OP_ADD, NULL, 0, &item->id, 1);
 }
 
+bool storeAddMany(Store *s, int64_t page, const InkItem *items, int count, int64_t op)
+{
+    int64_t *ids = count > 0 ? malloc((size_t)count * sizeof(*ids)) : NULL;
+    bool ok = ids && forgetUndone(s, page);
+    for (int i = 0; ok && i < count; i++) {
+        ids[i] = items[i].id;
+        ok = insertItem(s, page, &items[i]);
+    }
+    ok = ok && addOp(s, page, op, OP_ADD, NULL, 0, ids, count);
+    free(ids);
+    return ok;
+}
+
 // deleted_op of the items, where it's old.
 static bool markItems(Store *s, const int64_t *ids, int count, int64_t to, int64_t old)
 {

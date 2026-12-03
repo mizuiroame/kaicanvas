@@ -126,6 +126,9 @@ Arrow
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 하루에 한 번 GitHub에 새 KaiCanvas가 있는지 묻고 알려 줘요.
 
+Axes to the middle
+축을 가운데로
+
 Back
 뒤로
 
@@ -152,6 +155,9 @@ Blank
 
 Blue
 파란색
+
+Both
+둘 다
 
 Brightness
 밝기
@@ -308,6 +314,12 @@ High
 
 Highlighter
 형광펜
+
+Horizontal
+가로
+
+Horizontal axis
+가로 축
 
 How far the pointer goes.
 포인터가 움직이는 거리예요.
@@ -618,6 +630,9 @@ Strokes aren't being saved. It's tried again every few seconds.
 Strokes follow the hand's tremble less.
 선이 손 떨림을 덜 따라가요.
 
+Symmetry
+대칭
+
 Text
 텍스트
 
@@ -785,6 +800,12 @@ Up to date
 
 Update it in Brewstore.
 Brewstore에서 업데이트하세요.
+
+Vertical
+세로
+
+Vertical axis
+세로 축
 
 Where notebooks are, and how new ones begin.
 노트가 있는 곳과 새 노트의 시작 방식.

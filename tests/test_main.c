@@ -32,6 +32,7 @@ static const struct {
     {"guides", testGuides},
     {"cut", testCut},
     {"pixel", testPixel},
+    {"symmetry", testSymmetry},
 };
 
 static bool wanted(int argc, char **argv, const char *name)

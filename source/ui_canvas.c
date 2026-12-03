@@ -12,6 +12,7 @@
 #include "ui_buttons.h"
 #include "ui_common.h"
 #include "shape.h"
+#include "symmetry.h"
 
 #define DESK_COLOR GFX_RGB(0x2A, 0x2A, 0x30)
 #define TOOL_H 50
@@ -63,9 +64,16 @@ static void drawStroke(App *app, InkView view)
     canvasCutPieces(app, showPiece, &view);
     static InkPoint points[INK_POINTS_MAX + STROKE_TAIL_MAX];
     const Canvas *c = &app->canvas;
+    static InkPoint mirror[INK_POINTS_MAX + STROKE_TAIL_MAX];
     InkItem cells;
-    if (canvasPixelStroke(app, &cells))
+    if (canvasPixelStroke(app, &cells)) {
         inkItemShow(view, &cells);
+        for (int k = 0; canvasMirror(app, k, cells.points, cells.count, mirror); k++) {
+            InkItem copy = cells;
+            copy.points = mirror;
+            inkItemShow(view, &copy);
+        }
+    }
     if (c->stroke != STROKE_INK)
         return;
     int n = c->builder.count;
@@ -81,7 +89,33 @@ static void drawStroke(App *app, InkView view)
     Tool tool = (Tool)app->prefs.tool;
     if (tool == TOOL_SHAPE)
         n = canvasShape(app, points);
-    inkStrokeShow(view, tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN, toolColor(tool, *canvasColor(app)), points, n);
+    InkKind kind = tool == TOOL_MARKER ? INK_HIGHLIGHTER : INK_PEN;
+    inkStrokeShow(view, kind, toolColor(tool, *canvasColor(app)), points, n);
+    for (int k = 0; canvasMirror(app, k, points, n, mirror); k++)
+        inkStrokeShow(view, kind, toolColor(tool, *canvasColor(app)), mirror, n);
+}
+
+// Symmetry's axes over the page, dashed in the accent color: the screen's only, never in a picture or a PDF.
+static void drawAxes(App *app)
+{
+    const Canvas *c = &app->canvas;
+    Symmetry mode = (Symmetry)app->prefs.symmetry;
+    Tool tool = (Tool)app->prefs.tool;
+    if (mode == SYMMETRY_OFF || !(tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_SHAPE))
+        return;
+    for (int axis = 0; axis < 2; axis++) {
+        if (!(mode == SYMMETRY_BOTH || (axis == 0) == (mode == SYMMETRY_VERTICAL)))
+            continue;
+        float x0, y0, x1, y1;
+        viewportToScreen(&c->view, axis ? 0 : (float)c->axis_x, axis ? (float)c->axis_y : 0, &x0, &y0);
+        viewportToScreen(&c->view, axis ? (float)c->page.w : (float)c->axis_x, axis ? (float)c->axis_y : (float)c->page.h,
+                         &x1, &y1);
+        float length = axis ? x1 - x0 : y1 - y0;
+        for (float d = 0; d < length; d += 24) {
+            float e = d + 14 < length ? d + 14 : length;
+            gfxLine(axis ? x0 + d : x0, axis ? y0 : y0 + d, axis ? x0 + e : x0, axis ? y0 : y0 + e, 2.0f, COLOR_ACCENT);
+        }
+    }
 }
 
 // The chosen text's frame, and a text being moved where it goes.
@@ -121,6 +155,7 @@ static void drawPage(App *app)
     gfxSetClip(r[0], r[1], r[2], r[3]);
     tilesShow(&c->tiles, &c->page, view, detail, area, settled, nowNs, TILE_BUDGET_NS);
     drawStroke(app, view);
+    drawAxes(app);
     drawTextTool(app, view);
     gfxResetClip();
 }

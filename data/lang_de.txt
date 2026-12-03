@@ -126,6 +126,9 @@ Pfeil
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Fragt GitHub einmal am Tag, ob es ein neueres KaiCanvas gibt, und sagt es dir.
 
+Axes to the middle
+Achsen in die Mitte
+
 Back
 Zurück
 
@@ -152,6 +155,9 @@ Leer
 
 Blue
 Blau
+
+Both
+Beide
 
 Brightness
 Helligkeit
@@ -308,6 +314,12 @@ Hoch
 
 Highlighter
 Textmarker
+
+Horizontal
+Waagerecht
+
+Horizontal axis
+Waagerechte Achse
 
 How far the pointer goes.
 Wie weit der Zeiger sich bewegt.
@@ -618,6 +630,9 @@ Striche werden nicht gespeichert. Alle paar Sekunden wird es erneut versucht.
 Strokes follow the hand's tremble less.
 Striche folgen dem Zittern der Hand weniger.
 
+Symmetry
+Symmetrie
+
 Text
 Text
 
@@ -785,6 +800,12 @@ Aktuell
 
 Update it in Brewstore.
 Aktualisiere es in Brewstore.
+
+Vertical
+Senkrecht
+
+Vertical axis
+Senkrechte Achse
 
 Where notebooks are, and how new ones begin.
 Wo die Notizbücher liegen und wie neue beginnen.

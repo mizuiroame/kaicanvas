@@ -7,6 +7,7 @@
 #include "app.h"
 #include "hsv.h"
 #include "shape.h"
+#include "symmetry.h"
 #include "buttons.h"
 #include "inkview.h"
 #include "keyboard_system.h"
@@ -21,7 +22,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_ERASES,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -237,15 +238,45 @@ void appEditColor(App *app)
     openToolsOn(app, R_HUE);
 }
 
+void appEditSymmetry(App *app)
+{
+    appOpenPanel(app, PANEL_TOOLS);
+    app->tools_symmetry = true;
+    app->rows_cursor = 0;
+}
+
 void appEditPaper(App *app)
 {
     openToolsOn(app, R_PAGE_PAPER);
+}
+
+// The axis' place, as a share of the page.
+static PanelRow axisRow(int id, const char *label, int32_t at, int32_t size)
+{
+    return number(id, label, "%.0f%%", 100.0 * at / (size > 0 ? size : 1), NULL);
+}
+
+static int symmetryRows(App *app, PanelRow *rows)
+{
+    Symmetry mode = (Symmetry)app->prefs.symmetry;
+    const Canvas *c = &app->canvas;
+    int n = 0;
+    rows[n++] = named(R_SYM_MODE, ROW_STEP, N_("Symmetry"), symmetryName(mode), NULL);
+    if (mode == SYMMETRY_VERTICAL || mode == SYMMETRY_BOTH)
+        rows[n++] = axisRow(R_SYM_X, N_("Vertical axis"), c->axis_x, c->page.w);
+    if (mode == SYMMETRY_HORIZONTAL || mode == SYMMETRY_BOTH)
+        rows[n++] = axisRow(R_SYM_Y, N_("Horizontal axis"), c->axis_y, c->page.h);
+    if (mode != SYMMETRY_OFF)
+        rows[n++] = row(R_SYM_MIDDLE, ROW_ACTION, N_("Axes to the middle"), NULL);
+    return n;
 }
 
 static int toolRows(App *app, PanelRow *rows)
 {
     Tool tool = (Tool)app->prefs.tool;
     int n = 0;
+    if (app->tools_symmetry)
+        return symmetryRows(app, rows);
     rows[n++] = named(R_TOOL, ROW_STEP, N_("Tool"), toolName(tool), NULL);
     if (tool == TOOL_SHAPE)
         rows[n++] = named(R_SHAPE, ROW_STEP, N_("Shape"), shapeName((ShapeKind)app->prefs.shape), NULL);
@@ -266,6 +297,8 @@ static int toolRows(App *app, PanelRow *rows)
         rows[n++] = row(R_TEXT_EDIT, ROW_ACTION, N_("Edit the chosen text"), NULL);
         rows[n++] = row(R_TEXT_DELETE, ROW_ACTION, N_("Delete the chosen text"), NULL);
     }
+    if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_SHAPE)
+        rows[n++] = named(R_SYMMETRY, ROW_ACTION, N_("Symmetry"), symmetryName((Symmetry)app->prefs.symmetry), NULL);
     rows[n++] = named(R_PAGE_PAPER, ROW_STEP, N_("This page's paper"), paperName(app->canvas.page.paper), NULL);
     rows[n++] = row(R_ZOOM_FIT, ROW_ACTION, N_("Fit the page to the screen"), NULL);
     return n;
@@ -311,7 +344,7 @@ const char *appPanelTitle(App *app)
     case PANEL_NEW:
         return T("New notebook");
     case PANEL_TOOLS:
-        return T("Tools and page");
+        return app->tools_symmetry ? T("Symmetry") : T("Tools and page");
     default:
         return T(PAGES[app->settings_page]);
     }
@@ -499,6 +532,19 @@ static void doTool(App *app, int id, int step)
         break;
     case R_ERASES:
         app->prefs.eraser_cuts = !app->prefs.eraser_cuts;
+        break;
+    case R_SYMMETRY:
+        appEditSymmetry(app);
+        break;
+    case R_SYM_MODE:
+        app->prefs.symmetry = wrap(app->prefs.symmetry, step, SYMMETRY_COUNT);
+        break;
+    case R_SYM_X:
+    case R_SYM_Y:
+        symmetryStep(app, id == R_SYM_X, step);
+        break;
+    case R_SYM_MIDDLE:
+        symmetryReset(app);
         break;
     case R_SHAPE:
         app->prefs.shape = wrap(app->prefs.shape, step, SHAPE_COUNT);

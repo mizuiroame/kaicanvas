@@ -76,6 +76,7 @@ void saverSetExportGuides(bool shown);
 // Changes, as page.h's, to the open notebook. False only if there's no memory for them.
 bool saverAdd(int64_t page, const InkItem *item, int64_t op, int64_t now);
 bool saverErase(int64_t page, const int64_t *ids, int count, int64_t op, int64_t now);
+// With erase_count 0: the items added as one operation.
 bool saverReplace(int64_t page, const int64_t *erase, int erase_count, const InkItem *add, int add_count,
                   int64_t op, int64_t now);
 bool saverUndo(int64_t page, int64_t op, int64_t now);

@@ -66,6 +66,7 @@ typedef enum {
     MENU_PDF_NOTEBOOK,
     MENU_PAGE_PAPER,
     MENU_GUIDES,
+    MENU_SYMMETRY,
     MENU_LIBRARY,
     MENU_SETTINGS,
     MENU_EXIT,
@@ -127,6 +128,7 @@ typedef struct {
     float erase_x, erase_y; // and where it was, units.
     InkPoint *cut_path;     // Where the eraser that cuts went in this stroke, units.
     int cut_count, cut_capacity;
+    int32_t axis_x, axis_y; // Symmetry's axes, units (app_symmetry.c).
     InkPoint *pixels;       // The pixel pen's cells in this stroke (app_pixel.c),
     int pixel_count;
     float pixel_x, pixel_y; // and where it was, units.
@@ -181,6 +183,7 @@ typedef struct {
 
     // Panels.
     int settings_page, settings_cursor, rows_cursor;
+    bool tools_symmetry;  // The tools panel shows its Symmetry page.
     char new_title[STORE_TITLE_MAX];
     PickKind pick;
     int pick_cursor, pick_count;
@@ -305,6 +308,16 @@ void pixelCancel(App *app);
 bool pixelShape(App *app, const InkPoint *points, int count);
 // The cells of the pixel stroke being drawn, as an item (its points the canvas'); false if there's none.
 bool canvasPixelStroke(const App *app, InkItem *out);
+// Symmetry (app_symmetry.c): the axes to the page's middle (on cells' edges on a pixel paper).
+void symmetryReset(App *app);
+// Moves an axis (the vertical one, or the horizontal) a step: a cell, or 1/32 of the page.
+void symmetryStep(App *app, bool vertical, int step);
+// The points across the mode's mirror k into out; false if the mode has no mirror k.
+bool canvasMirror(const App *app, int k, const InkPoint *in, int count, InkPoint *out);
+// With symmetry on: item (owned) and its mirrors kept as one operation; true. False if off or a text (item untouched).
+bool symmetryKeep(App *app, InkItem *item);
+// The tools panel on its Symmetry page (the + menu's "Symmetry").
+void appEditSymmetry(App *app);
 bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.

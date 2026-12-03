@@ -249,6 +249,24 @@ static void setState(Page *p, const int64_t *ids, int count, int64_t state, InkB
     }
 }
 
+bool pageAddMany(Page *p, InkItem *items, int count, int64_t op_id)
+{
+    if (count < 1 || !fitsAll(p, items, count) || !roomForItems(p, count) || !roomForOp(p))
+        return false;
+    int64_t *ids = malloc((size_t)count * sizeof(*ids));
+    if (!ids)
+        return false;
+    forgetUndone(p);
+    for (int i = 0; i < count; i++) {
+        items[i].deleted_op = 0;
+        items[i].hidden = false;
+        ids[i] = items[i].id;
+        appendItem(p, items[i]);
+    }
+    appendOp(p, (PageOp){op_id, OP_ADD, ids, count, NULL, 0});
+    return true;
+}
+
 // Puts the operation's items in the state they have before it (undo) or after it.
 static void apply(Page *p, const PageOp *op, bool undo, InkBox *changed)
 {

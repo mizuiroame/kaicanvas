@@ -125,6 +125,9 @@ Flecha
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Pregunta a GitHub una vez al día si hay un KaiCanvas más nuevo, y te avisa.
 
+Axes to the middle
+Ejes al centro
+
 Back
 Atrás
 
@@ -151,6 +154,9 @@ En blanco
 
 Blue
 Azul
+
+Both
+Ambas
 
 Brightness
 Brillo
@@ -307,6 +313,12 @@ Alto
 
 Highlighter
 Resaltador
+
+Horizontal
+Horizontal
+
+Horizontal axis
+Eje horizontal
 
 How far the pointer goes.
 Cuánto avanza el puntero.
@@ -617,6 +629,9 @@ Los trazos no se están guardando. Se intenta otra vez cada pocos segundos.
 Strokes follow the hand's tremble less.
 Los trazos siguen menos el temblor de la mano.
 
+Symmetry
+Simetría
+
 Text
 Texto
 
@@ -784,6 +799,12 @@ Al día
 
 Update it in Brewstore.
 Actualízalo en Brewstore.
+
+Vertical
+Vertical
+
+Vertical axis
+Eje vertical
 
 Where notebooks are, and how new ones begin.
 Dónde están los cuadernos y cómo empiezan los nuevos.

@@ -52,6 +52,8 @@ static bool keepInk(App *app)
         reloadPage(app);
         return false;
     }
+    if (symmetryKeep(app, &kept))
+        return true;
     if (!pageAdd(&c->page, kept, c->info.next_op)) {
         inkItemFree(&kept);
         appNotice(app, NOTICE_ERROR, T("This page is full: go on in another."));
@@ -141,6 +143,8 @@ static void measured(App *app, InkItem *item)
 bool canvasAddItem(App *app, InkItem *item)
 {
     Canvas *c = &app->canvas;
+    if (symmetryKeep(app, item))
+        return true;
     measured(app, item);
     InkItem saved = *item;
     if (!pageAdd(&c->page, *item, c->info.next_op)) {
@@ -167,7 +171,9 @@ bool canvasReplace(App *app, const int64_t *erase, int erase_count, InkItem *add
         const InkItem *item = pageFind(&c->page, erase[i]);
         changed = item ? inkBoxJoin(changed, item->box) : changed;
     }
-    if (!pageReplace(&c->page, erase, erase_count, add, add_count, c->info.next_op)) {
+    bool done = erase_count > 0 ? pageReplace(&c->page, erase, erase_count, add, add_count, c->info.next_op)
+                                : pageAddMany(&c->page, add, add_count, c->info.next_op);
+    if (!done) {
         for (int i = 0; i < add_count; i++)
             inkItemFree(&add[i]);
         return false;
@@ -175,8 +181,9 @@ bool canvasReplace(App *app, const int64_t *erase, int erase_count, InkItem *add
     const PageOp *op = &c->page.ops[c->page.op_count - 1];
     InkItem *kept = malloc((size_t)add_count * sizeof(*kept));
     for (int i = 0; kept && i < add_count; i++)
-        kept[i] = *pageFind(&c->page, op->added[i]);  // The page's: the saver copies them.
-    if (!kept || !saverReplace(c->page.id, op->items, op->count, kept, add_count, c->info.next_op, appNow()))
+        kept[i] = *pageFind(&c->page, erase_count > 0 ? op->added[i] : op->items[i]);  // The page's: the saver copies.
+    if (!kept || !saverReplace(c->page.id, op->items, erase_count > 0 ? op->count : 0, kept, add_count, c->info.next_op,
+                               appNow()))
         reloadPage(app);
     free(kept);
     c->info.next_op++;

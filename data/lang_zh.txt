@@ -126,6 +126,9 @@ Arrow
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 每天询问 GitHub 一次是否有更新的 KaiCanvas，并告诉你。
 
+Axes to the middle
+轴回到中间
+
 Back
 返回
 
@@ -152,6 +155,9 @@ Blank
 
 Blue
 蓝色
+
+Both
+两者
 
 Brightness
 亮度
@@ -308,6 +314,12 @@ High
 
 Highlighter
 荧光笔
+
+Horizontal
+水平
+
+Horizontal axis
+水平轴
 
 How far the pointer goes.
 指针移动的距离。
@@ -618,6 +630,9 @@ Strokes aren't being saved. It's tried again every few seconds.
 Strokes follow the hand's tremble less.
 笔迹较少跟随手的抖动。
 
+Symmetry
+对称
+
 Text
 文字
 
@@ -785,6 +800,12 @@ Up to date
 
 Update it in Brewstore.
 请在 Brewstore 中更新。
+
+Vertical
+竖直
+
+Vertical axis
+竖直轴
 
 Where notebooks are, and how new ones begin.
 笔记本的位置，以及新笔记本的初始设置。

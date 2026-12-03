@@ -126,6 +126,9 @@ Flèche
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Demande à GitHub une fois par jour s'il existe un KaiCanvas plus récent, et vous le dit.
 
+Axes to the middle
+Axes au milieu
+
 Back
 Retour
 
@@ -152,6 +155,9 @@ Vierge
 
 Blue
 Bleu
+
+Both
+Les deux
 
 Brightness
 Luminosité
@@ -308,6 +314,12 @@ Fort
 
 Highlighter
 Surligneur
+
+Horizontal
+Horizontale
+
+Horizontal axis
+Axe horizontal
 
 How far the pointer goes.
 La distance que parcourt le pointeur.
@@ -618,6 +630,9 @@ Les traits ne sont pas enregistrés. Nouvel essai toutes les quelques secondes.
 Strokes follow the hand's tremble less.
 Les traits suivent moins le tremblement de la main.
 
+Symmetry
+Symétrie
+
 Text
 Texte
 
@@ -785,6 +800,12 @@ Up to date
 
 Update it in Brewstore.
 Mettez-la à jour dans Brewstore.
+
+Vertical
+Verticale
+
+Vertical axis
+Axe vertical
 
 Where notebooks are, and how new ones begin.
 Où sont les carnets, et comment les nouveaux commencent.

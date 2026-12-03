@@ -114,6 +114,7 @@ void appOpenPanel(App *app, Panel panel)
         app->rows_cursor = 3;  // Create.
     } else if (panel == PANEL_OPTIONS || panel == PANEL_TOOLS) {
         app->rows_cursor = 0;
+        app->tools_symmetry = false;
     }
     app->panel = panel;
     kineticStop(&app->kinetic);

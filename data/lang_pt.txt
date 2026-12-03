@@ -126,6 +126,9 @@ Seta
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Pergunta ao GitHub uma vez por dia se há um KaiCanvas mais novo, e avisa você.
 
+Axes to the middle
+Eixos ao centro
+
 Back
 Voltar
 
@@ -152,6 +155,9 @@ Em branco
 
 Blue
 Azul
+
+Both
+Ambas
 
 Brightness
 Brilho
@@ -308,6 +314,12 @@ Alto
 
 Highlighter
 Marca-texto
+
+Horizontal
+Horizontal
+
+Horizontal axis
+Eixo horizontal
 
 How far the pointer goes.
 O quanto o ponteiro anda.
@@ -618,6 +630,9 @@ Os traços não estão sendo salvos. Tenta-se de novo a cada poucos segundos.
 Strokes follow the hand's tremble less.
 Os traços seguem menos o tremor da mão.
 
+Symmetry
+Simetria
+
 Text
 Texto
 
@@ -785,6 +800,12 @@ Atualizado
 
 Update it in Brewstore.
 Atualize no Brewstore.
+
+Vertical
+Vertical
+
+Vertical axis
+Eixo vertical
 
 Where notebooks are, and how new ones begin.
 Onde estão os cadernos, e como os novos começam.

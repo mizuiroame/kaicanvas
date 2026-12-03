@@ -126,6 +126,9 @@ Freccia
 Asks GitHub once a day whether there's a newer KaiCanvas, and says so.
 Chiede a GitHub una volta al giorno se c'è un KaiCanvas più recente, e te lo dice.
 
+Axes to the middle
+Assi al centro
+
 Back
 Indietro
 
@@ -152,6 +155,9 @@ Bianca
 
 Blue
 Blu
+
+Both
+Entrambe
 
 Brightness
 Luminosità
@@ -308,6 +314,12 @@ Alta
 
 Highlighter
 Evidenziatore
+
+Horizontal
+Orizzontale
+
+Horizontal axis
+Asse orizzontale
 
 How far the pointer goes.
 Quanto si sposta il puntatore.
@@ -618,6 +630,9 @@ I tratti non vengono salvati. Si riprova ogni pochi secondi.
 Strokes follow the hand's tremble less.
 I tratti seguono meno il tremolio della mano.
 
+Symmetry
+Simmetria
+
 Text
 Testo
 
@@ -785,6 +800,12 @@ Aggiornato
 
 Update it in Brewstore.
 Aggiornalo in Brewstore.
+
+Vertical
+Verticale
+
+Vertical axis
+Asse verticale
 
 Where notebooks are, and how new ones begin.
 Dove sono i quaderni, e come iniziano quelli nuovi.
