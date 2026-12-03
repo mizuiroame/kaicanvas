@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 // Kept in settings.txt by number: new ones go last.
-typedef enum { TOOL_PEN, TOOL_MARKER, TOOL_ERASER, TOOL_HAND, TOOL_TEXT, TOOL_SHAPE, TOOL_COUNT } Tool;
+typedef enum { TOOL_PEN, TOOL_MARKER, TOOL_ERASER, TOOL_HAND, TOOL_TEXT, TOOL_SHAPE, TOOL_LASSO, TOOL_COUNT } Tool;
 
 #define TOOL_COLORS 8
 #define TOOL_WIDTHS 8

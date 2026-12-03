@@ -87,6 +87,9 @@ Saiu a %s: A procura de novo
 [B] Back  [+] Menu
 [B] Voltar  [+] Menu
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] Escolher, arrastar  [^v<>] Mover  [Y] Desfazer  [X] Refazer  [L][R] Páginas  [-] Ferramentas  [B] Voltar  [+] Menu
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Traçar  [Y] Desfazer  [X] Refazer  [L][R] Páginas  [^v] Espessura  [<>] Cor  [-] Ferramentas  [B] Voltar  [+] Menu
 
@@ -189,6 +192,9 @@ Não abre
 Cancel
 Cancelar
 
+Choose everything on this layer
+Escolher tudo nesta camada
+
 Clear this page
 Limpar esta página
 
@@ -242,6 +248,9 @@ Apagar esta página
 
 Delete this page and all it has? It can't be undone.
 Apagar esta página e tudo o que ela tem? Não dá para desfazer.
+
+Delete what's chosen
+Apagar o escolhido
 
 Display
 Tela
@@ -392,6 +401,9 @@ Idioma
 
 Language, colors, clock and background.
 Idioma, cores, relógio e fundo.
+
+Lasso
+Laço
 
 Layer
 Camada
@@ -806,6 +818,9 @@ Não há memória suficiente.
 
 There isn't enough memory: the page is read again.
 Não há memória suficiente: a página é lida de novo.
+
+There's nothing on this layer to choose.
+Não há nada para escolher nesta camada.
 
 There's nothing to redo on this page.
 Não há nada para refazer nesta página.

@@ -12,6 +12,7 @@
 #include "ui_buttons.h"
 #include "ui_common.h"
 #include "brush.h"
+#include "lasso.h"
 #include "shape.h"
 #include "symmetry.h"
 
@@ -140,6 +141,45 @@ static void drawTextTool(App *app, InkView view)
         gfxLine(corners[i][0], corners[i][1], corners[i + 1][0], corners[i + 1][1], 2.0f, COLOR_ACCENT);
 }
 
+static void drawFrame(float x0, float y0, float x1, float y1)
+{
+    const float corners[5][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}, {x0, y0}};
+    for (int i = 0; i < 4; i++)
+        gfxLine(corners[i][0], corners[i][1], corners[i + 1][0], corners[i + 1][1], 2.0f, COLOR_ACCENT);
+}
+
+// The lasso being drawn; what it chose, framed with the handle that scales it, and drawn where it's dragged.
+static void drawLasso(App *app, InkView view)
+{
+    enum { LIVE_MAX = 400 };  // More chosen than this: only their frame moves while dragged.
+    Canvas *c = &app->canvas;
+    const Viewport *v = &c->view;
+    for (int i = 0; i + 1 < c->lasso_count; i++)
+        gfxLine(v->x + (float)c->lasso[i].x * v->scale, v->y + (float)c->lasso[i].y * v->scale,
+                v->x + (float)c->lasso[i + 1].x * v->scale, v->y + (float)c->lasso[i + 1].y * v->scale, 2.0f,
+                COLOR_ACCENT);
+    if (app->prefs.tool != TOOL_LASSO || lassoChosen(app) == 0)
+        return;
+    float ox = 0, oy = 0, s = 1, dx = 0, dy = 0;
+    if (lassoShown(app, &ox, &oy, &s, &dx, &dy) && c->chosen_count <= LIVE_MAX) {
+        InkView moved = lassoView(view, ox, oy, s, dx, dy);
+        for (int i = 0; i < c->chosen_count; i++) {
+            InkItem shown = *pageFind(&c->page, c->chosen[i]);
+            shown.hidden = false;
+            inkItemShow(moved, &shown);
+        }
+    }
+    InkBox b = lassoBox(app);
+    float x0 = v->x + ((float)b.x0 + dx) * v->scale - 4, y0 = v->y + ((float)b.y0 + dy) * v->scale - 4;
+    float x1 = v->x + ((float)b.x0 + (float)(b.x1 - b.x0) * s + dx) * v->scale + 4;
+    float y1 = v->y + ((float)b.y0 + (float)(b.y1 - b.y0) * s + dy) * v->scale + 4;
+    drawFrame(x0, y0, x1, y1);
+    if (lassoCanScale(app)) {
+        gfxFillRect((int)x1 - 9, (int)y1 - 9, 18, 18, COLOR_ACCENT);
+        gfxFillRect((int)x1 - 5, (int)y1 - 5, 10, 10, COLOR_TEXT);
+    }
+}
+
 static void drawPage(App *app)
 {
     Canvas *c = &app->canvas;
@@ -160,6 +200,7 @@ static void drawPage(App *app)
     drawStroke(app, view);
     drawAxes(app);
     drawTextTool(app, view);
+    drawLasso(app, view);
     gfxResetClip();
 }
 
@@ -167,7 +208,7 @@ static void drawPage(App *app)
 static void drawCursorAt(const App *app, float x, float y)
 {
     float r = 8;
-    if (app->prefs.tool != TOOL_HAND)  // As big as what it draws.
+    if (app->prefs.tool != TOOL_HAND && app->prefs.tool != TOOL_LASSO)  // As big as what it draws.
         r = fmaxf((float)toolWidth((Tool)app->prefs.tool, *canvasWidth((App *)app)) / 2 * app->canvas.view.scale, 2);
     gfxArc(x, y, r + 1.5f, 3.0f, 0, 6.2832f, GFX_RGB(0xFF, 0xFF, 0xFF));
     gfxArc(x, y, r + 1.5f, 1.5f, 0, 6.2832f, GFX_RGB(0x10, 0x10, 0x14));
@@ -326,6 +367,14 @@ static void drawShapeIcon(float cx, float cy, Color color)
     gfxArc(cx + 5, cy + 5, 7.0f, 2.5f, 0, 6.2832f, color);
 }
 
+// A dashed loop with its tail.
+static void drawLassoIcon(float cx, float cy, Color color)
+{
+    for (int i = 0; i < 12; i += 2)
+        gfxArc(cx, cy - 3, 10.0f, 2.5f, (float)i * 0.5236f, (float)(i + 1) * 0.5236f, color);
+    gfxLine(cx - 5, cy + 6, cx - 9, cy + 14, 2.5f, color);
+}
+
 static void drawCurvedArrow(float cx, float cy, bool left, Color color)
 {
     float side = left ? -1.0f : 1.0f;
@@ -337,7 +386,8 @@ static void drawCurvedArrow(float cx, float cy, bool left, Color color)
 static void drawTools(App *app, int x, int *y)
 {
     static void (*const ICONS[TOOL_COUNT])(float, float, Color) = {drawPenIcon, drawMarkerIcon, drawEraserIcon,
-                                                                  drawHandIcon, drawTextIcon, drawShapeIcon};
+                                                                  drawHandIcon, drawTextIcon, drawShapeIcon,
+                                                                  drawLassoIcon};
     // Two columns, as the colors: the pen and the highlighter first.
     int half = UI_TOOLBAR_W / 2;
     for (int i = 0; i < TOOL_COUNT; i++) {
@@ -370,7 +420,7 @@ static void drawColors(App *app, int x, int *y)
 static void drawWidth(App *app, int x, int *y)
 {
     Tool tool = (Tool)app->prefs.tool;
-    if (tool == TOOL_HAND)
+    if (tool == TOOL_HAND || tool == TOOL_LASSO)
         return;
     float cx = x + UI_TOOLBAR_W / 2.0f, cy = *y + 18.0f;
     float r = fminf(fmaxf((float)toolWidth(tool, *canvasWidth(app)) / 128.0f * 1.2f, 1.2f), 13);
@@ -456,6 +506,8 @@ void uiDrawCanvas(App *app, uint64_t now_ns)
                     GFX_HEIGHT - UI_STRIP_H, COLOR_BG);
     if (app->prefs.canvas_help && app->panel == PANEL_NONE)
         uiDrawFooter(!canvasReady(app) ? T("[B] Back  [+] Menu")
+                     : app->prefs.tool == TOOL_LASSO
+                         ? T("[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu")
                      : app->prefs.tool == TOOL_TEXT
                          ? T("[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu")
                          : T("[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu"));

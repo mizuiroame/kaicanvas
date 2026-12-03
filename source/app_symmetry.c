@@ -25,7 +25,7 @@ void symmetryReset(App *app)
 {
     Canvas *c = &app->canvas;
     int side = pixelSide(&c->page);
-    int32_t w = side ? side * pixelAcross(c->page.paper) : c->page.w, h = side ? side * pixelRows(&c->page) : c->page.h;
+    int32_t w = side ? side * pixelColumns(&c->page) : c->page.w, h = side ? side * pixelRows(&c->page) : c->page.h;
     c->axis_x = snapped(&c->page, w / 2, w);
     c->axis_y = snapped(&c->page, h / 2, h);
 }

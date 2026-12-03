@@ -86,6 +86,9 @@ Salió la %s: A vuelve a buscar
 [B] Back  [+] Menu
 [B] Atrás  [+] Menú
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] Elegir, arrastrar  [^v<>] Moverlo  [Y] Deshacer  [X] Rehacer  [L][R] Páginas  [-] Panel  [B] Atrás  [+] Menú
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Trazar  [Y] Deshacer  [X] Rehacer  [L][R] Páginas  [^v] Grosor  [<>] Color  [-] Panel  [B] Atrás  [+] Menú
 
@@ -188,6 +191,9 @@ No se puede abrir
 Cancel
 Cancelar
 
+Choose everything on this layer
+Elegir todo en esta capa
+
 Clear this page
 Limpiar esta página
 
@@ -241,6 +247,9 @@ Borrar esta página
 
 Delete this page and all it has? It can't be undone.
 ¿Borrar esta página y todo lo que tiene? No se puede deshacer.
+
+Delete what's chosen
+Borrar lo elegido
 
 Display
 Pantalla
@@ -391,6 +400,9 @@ Idioma
 
 Language, colors, clock and background.
 Idioma, colores, reloj y fondo.
+
+Lasso
+Lazo
 
 Layer
 Capa
@@ -805,6 +817,9 @@ No hay memoria suficiente.
 
 There isn't enough memory: the page is read again.
 No hay memoria suficiente: la página se lee otra vez.
+
+There's nothing on this layer to choose.
+No hay nada que elegir en esta capa.
 
 There's nothing to redo on this page.
 No hay nada que rehacer en esta página.

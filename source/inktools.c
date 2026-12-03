@@ -28,7 +28,7 @@ static int inRange(int i, int count)
 const char *toolName(Tool tool)
 {
     static const char *const NAMES[TOOL_COUNT] = {N_("Pen"), N_("Highlighter"), N_("Eraser"), N_("Hand"),
-                                                             N_("Text"), N_("Shapes")};
+                                                             N_("Text"), N_("Shapes"), N_("Lasso")};
     return NAMES[inRange((int)tool, TOOL_COUNT)];
 }
 

@@ -270,7 +270,96 @@ static void symmetryByTouchAndButtons(void)
     closePanel();
 }
 
+// The lasso: drawn around by a finger, moved and scaled by touch; everything chosen, nudged, dragged by the
+// stick and deleted by buttons; each change one Y.
+static void lassoLoop(float x0, float y0, float x1, float y1)
+{
+    const float corners[5][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}, {x0, y0 + 2}};
+    for (int k = 0; k < 4; k++)
+        for (int i = 0; i <= 15; i++) {
+            float t = (float)i / 15;
+            touchAt(1, corners[k][0] + (corners[k + 1][0] - corners[k][0]) * t,
+                    corners[k][1] + (corners[k + 1][1] - corners[k][1]) * t, 0, 0);
+        }
+    liftFinger();
+}
 
+static void lassoByTouch(void)
+{
+    tap(HIT_TOOL, TOOL_LASSO);
+    expect(g_app.prefs.tool == TOOL_LASSO, "the lasso's button");
+    lassoLoop(560, 200, 1240, 580);
+    int chosen = lassoChosen(&g_app);
+    expect(chosen > 0, "a loop by a finger chooses what it goes around");
+    settle();
+    shot("27a-canvas-lasso");
+    InkBox was = lassoBox(&g_app);
+    int ops = g_app.canvas.page.op_position;
+    float cx = screenX((was.x0 + was.x1) / 2), cy = screenY((was.y0 + was.y1) / 2);
+    fingerStroke(cx, cy, cx + 80, cy + 40, 0);
+    InkBox moved = lassoBox(&g_app);
+    expect(moved.x0 > was.x0 && moved.y0 > was.y0 && lassoChosen(&g_app) == chosen && g_app.canvas.page.op_position == ops + 1,
+           "dragged from inside: moved, as one step");
+    if (lassoCanScale(&g_app)) {
+        float hx = screenX(moved.x1), hy = screenY(moved.y1);
+        fingerStroke(hx, hy, hx + 60, hy + 60, 0);
+        expect(lassoBox(&g_app).x1 - lassoBox(&g_app).x0 > moved.x1 - moved.x0, "the corner's handle makes it bigger");
+        settle();
+        shot("27b-canvas-lasso-scaled");
+        press(HidNpadButton_Y);
+    }
+    press(HidNpadButton_Y);
+    expect(g_app.canvas.page.op_position == ops && lassoChosen(&g_app) == 0, "Y takes the move back");
+    tap(HIT_TOOLS, 0);
+    int all = panelRow("Choose everything on this layer");
+    expect(all >= 0 && panelRow("Width") < 0 && panelRow("Color") < 0, "the lasso's tools: everything, no width or color");
+    tap(HIT_ROW, all);
+    chosen = lassoChosen(&g_app);
+    expect(g_app.panel == PANEL_NONE && chosen > 0, "a tap on it chooses everything on the layer");
+    tap(HIT_TOOLS, 0);
+    int del = panelRow("Delete what's chosen");
+    expect(del >= 0, "with something chosen, the tools can delete it");
+    shot("27c-lasso-tools");
+    int before = shownNow();
+    tap(HIT_ROW, del);
+    expect(shownNow() == before - chosen && g_app.panel == PANEL_NONE, "a tap on it deletes what's chosen");
+    press(HidNpadButton_Y);
+    expect(shownNow() == before, "Y puts it back");
+}
+
+static void lassoByButtons(void)
+{
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = panelRow("Choose everything on this layer");
+    press(HidNpadButton_A);
+    int chosen = lassoChosen(&g_app);
+    expect(g_app.panel == PANEL_NONE && chosen > 0, "A on it chooses everything");
+    InkBox was = lassoBox(&g_app);
+    press(HidNpadButton_Right);
+    press(HidNpadButton_Down);
+    expect(lassoBox(&g_app).x0 > was.x0 && lassoBox(&g_app).y0 > was.y0, "the d-pad moves what's chosen");
+    InkBox moved = lassoBox(&g_app);
+    g_app.canvas.cursor.x = screenX((moved.x0 + moved.x1) / 2), g_app.canvas.cursor.y = screenY((moved.y0 + moved.y1) / 2);
+    padHold(0, 0, 0, 0, 2);
+    padHold(HidNpadButton_ZR, HidNpadButton_ZR, -20000, 0, 20);
+    padHold(0, 0, 0, 0, 2);
+    expect(lassoBox(&g_app).x0 < moved.x0, "ZR and the stick drag it");
+    press(HidNpadButton_Y);
+    press(HidNpadButton_Y);
+    press(HidNpadButton_Y);
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = panelRow("Choose everything on this layer");
+    press(HidNpadButton_A);
+    int before = shownNow();
+    press(HidNpadButton_Minus);
+    g_app.rows_cursor = panelRow("Delete what's chosen");
+    press(HidNpadButton_A);
+    expect(shownNow() < before, "A on Delete what's chosen");
+    press(HidNpadButton_Y);
+    expect(shownNow() == before, "and Y");
+    tap(HIT_TOOL, TOOL_PEN);
+    expect(lassoChosen(&g_app) == 0, "another tool lets go of what's chosen");
+}
 
 void toolScenes(void)
 {
@@ -282,4 +371,6 @@ void toolScenes(void)
     cutByTouchAndButtons();
     pixelsByTouchAndButtons();
     symmetryByTouchAndButtons();
+    lassoByTouch();
+    lassoByButtons();
 }

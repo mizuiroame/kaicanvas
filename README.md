@@ -29,6 +29,9 @@ The notes in these pictures are made up, and drawn by a program.
 - **Shapes**: lines, rectangles, ellipses and arrows.
 - **Layers**: up to 16 per page, each with a name, shown or hidden, and an opacity.
 - **Symmetry**: a vertical axis, a horizontal one or both, that you can move.
+- **Lasso**: draw around strokes, texts or cells of a layer to choose them, then move
+  them, make them bigger or smaller with the corner's handle, or delete them; one undo
+  takes each change back. On pixel paper cells move by whole cells.
 - **Pixel art**: pixel paper 8, 16, 32 or 64 cells across, where the pen and the
   highlighter fill whole cells; it's saved also as a PNG at one pixel per cell.
 - **Notebooks with pages**: screen size (16:9), A4 or Letter, on blank, ruled, grid,
@@ -57,7 +60,7 @@ The notes in these pictures are made up, and drawn by a program.
 - **No palm rejection**: the screen can't tell a stylus from a finger and feels no
   pressure. KaiCanvas leaves out touches that come after a stroke began, and
   Settings can keep the bottom of the canvas for your hand; that's all.
-- **No pictures on a page, lasso selection or infinite canvas** yet.
+- **No pictures on a page or infinite canvas** yet.
 - **The Joy-Con mouse is new** and hardly tried: it's off until you turn it on.
 
 ## Install
@@ -88,7 +91,7 @@ of its own (never another file). Your notebooks never leave the console. See
 | Screen | Buttons |
 |---|---|
 | Library | **A** open · **X** options · **Y** new · **−** sort · **ZL/ZR** tabs · **+** menu |
-| Canvas | **Left stick** cursor · hold **ZR** or **A** to draw (with the left stick pressed in, a straight line) · **right stick** move the page · **ZL + right stick** zoom · **right stick pressed** fit · **Y/X** undo, redo · **L/R** pages · **↑/↓** width · **←/→** color · **−** tools · **B** back |
+| Canvas | **Left stick** cursor · hold **ZR** or **A** to draw (with the left stick pressed in, a straight line) · **right stick** move the page · **ZL + right stick** zoom · **right stick pressed** fit · **Y/X** undo, redo · **L/R** pages · **↑/↓** width · **←/→** color (with the lasso, the d-pad moves what's chosen) · **−** tools · **B** back |
 
 By touch: one finger draws, two move and zoom, and every button is on the screen.
 **R** after the last page adds one.

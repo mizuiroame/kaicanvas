@@ -16,7 +16,8 @@
 int pixelAcross(Paper paper);
 // The side of the page's cells, units (even); 0 if its paper isn't a pixel paper.
 int pixelSide(const Page *page);
-// How many cells down the page fits whole.
+// How many cells across and down the page fits whole.
+int pixelColumns(const Page *page);
 int pixelRows(const Page *page);
 // The cell under (x, y), units, as an item's point; false if it's off the page's cells.
 bool pixelCellAt(const Page *page, float x, float y, InkPoint *out);

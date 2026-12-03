@@ -28,6 +28,7 @@ void testPaper(void);
 void testGuides(void);
 void testCut(void);
 void testPixel(void);
+void testLasso(void);
 void testSymmetry(void);
 void testLayers(void);
 void testBrush(void);

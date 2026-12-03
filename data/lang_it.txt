@@ -87,6 +87,9 @@ language = Italiano
 [B] Back  [+] Menu
 [B] Indietro  [+] Menu
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] Scegli, trascina  [^v<>] Sposta  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [-] Strumenti  [B] Indietro  [+] Menu
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Traccia  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Spessore  [<>] Colore  [-] Strumenti  [B] Indietro  [+] Menu
 
@@ -189,6 +192,9 @@ Non si può aprire
 Cancel
 Annulla
 
+Choose everything on this layer
+Scegli tutto su questo livello
+
 Clear this page
 Svuota questa pagina
 
@@ -242,6 +248,9 @@ Elimina questa pagina
 
 Delete this page and all it has? It can't be undone.
 Eliminare questa pagina e tutto ciò che contiene? Non si può annullare.
+
+Delete what's chosen
+Elimina la selezione
 
 Display
 Schermo
@@ -392,6 +401,9 @@ Lingua
 
 Language, colors, clock and background.
 Lingua, colori, orologio e sfondo.
+
+Lasso
+Lazo
 
 Layer
 Livello
@@ -806,6 +818,9 @@ Non c'è abbastanza memoria.
 
 There isn't enough memory: the page is read again.
 Non c'è abbastanza memoria: la pagina viene riletta.
+
+There's nothing on this layer to choose.
+Non c'è niente da scegliere su questo livello.
 
 There's nothing to redo on this page.
 Non c'è nulla da ripetere in questa pagina.

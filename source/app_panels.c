@@ -24,7 +24,7 @@ enum {
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
     R_TITLE, R_CREATE,
-    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_LAYERS, R_BRUSH,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_LAYERS, R_BRUSH, R_LASSO_ALL, R_LASSO_DELETE,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -293,12 +293,17 @@ static int toolRows(App *app, PanelRow *rows)
                           custom ? N_("Custom") : COLOR_NAMES[tool == TOOL_MARKER][*canvasColor(app)], NULL);
         n += colorRows(app, rows + n);
     }
-    if (tool != TOOL_HAND)
+    if (tool != TOOL_HAND && tool != TOOL_LASSO)
         rows[n++] = number(R_WIDTH, tool == TOOL_TEXT ? N_("Size") : N_("Width"), "%g pt",
                            toolWidth(tool, *canvasWidth(app)) / 64.0, NULL);
     if (tool == TOOL_ERASER)
         rows[n++] = named(R_ERASES, ROW_STEP, N_("Erases"),
                           app->prefs.eraser_cuts ? N_("Only where it goes") : N_("Whole strokes"), NULL);
+    if (tool == TOOL_LASSO) {
+        rows[n++] = row(R_LASSO_ALL, ROW_ACTION, N_("Choose everything on this layer"), NULL);
+        if (lassoChosen(app))
+            rows[n++] = row(R_LASSO_DELETE, ROW_ACTION, N_("Delete what's chosen"), NULL);
+    }
     if (tool == TOOL_TEXT && textChosen(app)) {
         rows[n++] = row(R_TEXT_EDIT, ROW_ACTION, N_("Edit the chosen text"), NULL);
         rows[n++] = row(R_TEXT_DELETE, ROW_ACTION, N_("Delete the chosen text"), NULL);
@@ -571,6 +576,14 @@ static void doTool(App *app, int id, int step)
     case R_TEXT_DELETE:
         app->panel = PANEL_NONE;
         textDelete(app);
+        break;
+    case R_LASSO_ALL:
+        app->panel = PANEL_NONE;
+        lassoChooseAll(app);
+        break;
+    case R_LASSO_DELETE:
+        app->panel = PANEL_NONE;
+        lassoDelete(app);
         break;
     default:
         app->panel = PANEL_NONE;

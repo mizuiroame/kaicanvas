@@ -87,6 +87,9 @@ language = Deutsch
 [B] Back  [+] Menu
 [B] Zurück  [+] Menü
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] Wählen, ziehen  [^v<>] Verschieben  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [-] Werkzeuge  [B] Zurück  [+] Menü
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Zeichnen  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [^v] Breite  [<>] Farbe  [-] Werkzeuge  [B] Zurück  [+] Menü
 
@@ -189,6 +192,9 @@ Lässt sich nicht öffnen
 Cancel
 Abbrechen
 
+Choose everything on this layer
+Alles auf dieser Ebene wählen
+
 Clear this page
 Diese Seite leeren
 
@@ -242,6 +248,9 @@ Diese Seite löschen
 
 Delete this page and all it has? It can't be undone.
 Diese Seite mit allem darauf löschen? Das lässt sich nicht rückgängig machen.
+
+Delete what's chosen
+Auswahl löschen
 
 Display
 Anzeige
@@ -392,6 +401,9 @@ Sprache
 
 Language, colors, clock and background.
 Sprache, Farben, Uhr und Hintergrund.
+
+Lasso
+Lasso
 
 Layer
 Ebene
@@ -806,6 +818,9 @@ Es ist nicht genug Speicher frei.
 
 There isn't enough memory: the page is read again.
 Nicht genug Speicher: die Seite wird neu gelesen.
+
+There's nothing on this layer to choose.
+Auf dieser Ebene gibt es nichts zu wählen.
 
 There's nothing to redo on this page.
 Auf dieser Seite gibt es nichts zu wiederholen.

@@ -37,6 +37,8 @@ static void forgetNotebook(Canvas *c)
     c->stroke = STROKE_NONE;
     c->erasing_count = 0;
     c->text_id = c->text_hit = 0;
+    c->chosen_count = c->lasso_count = 0;
+    c->lasso_mode = LASSO_NONE;
     c->opening = c->loading = false;
 }
 
@@ -54,6 +56,10 @@ void canvasFree(Canvas *c)
     c->pixels = NULL;
     c->pixel_count = 0;
     c->cut_count = c->cut_capacity = 0;
+    free(c->lasso);
+    free(c->chosen);
+    c->lasso = NULL, c->chosen = NULL;
+    c->lasso_count = c->lasso_capacity = c->chosen_count = c->chosen_capacity = 0;
 }
 
 bool canvasReady(const App *app)
@@ -99,6 +105,7 @@ static void loadPage(App *app, int index)
     measureWrite();
     c->page_index = index;
     c->text_id = 0;
+    c->chosen_count = 0;
     c->loading = true;
     pageFree(&c->page);
     tilesForget(&c->tiles);
@@ -338,6 +345,8 @@ void canvasSetTool(App *app, Tool tool)
     drawEnd(app);
     if (tool != TOOL_TEXT)
         app->canvas.text_id = 0;
+    if (tool != TOOL_LASSO)
+        lassoClear(app);
     app->prefs.tool = (int)tool;
 }
 
@@ -392,6 +401,7 @@ void canvasZoom(App *app, float factor, float x, float y)
 
 static void pressedButtons(App *app, uint64_t pressed)
 {
+    static const uint64_t DPAD = HidNpadButton_Up | HidNpadButton_Down | HidNpadButton_Left | HidNpadButton_Right;
     Canvas *c = &app->canvas;
     if (pressed & HidNpadButton_B)
         canvasLeave(app);
@@ -405,6 +415,9 @@ static void pressedButtons(App *app, uint64_t pressed)
         canvasGoTo(app, c->page_index - 1);
     else if (pressed & HidNpadButton_R)
         canvasNext(app);
+    else if (app->prefs.tool == TOOL_LASSO && (pressed & DPAD))  // Moves what's chosen.
+        lassoNudge(app, (pressed & HidNpadButton_Right ? 1 : 0) - (pressed & HidNpadButton_Left ? 1 : 0),
+                   (pressed & HidNpadButton_Down ? 1 : 0) - (pressed & HidNpadButton_Up ? 1 : 0));
     else if (pressed & (HidNpadButton_Up | HidNpadButton_Down))
         canvasStepWidth(app, pressed & HidNpadButton_Up ? 1 : -1);
     else if (pressed & (HidNpadButton_Left | HidNpadButton_Right))

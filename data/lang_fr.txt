@@ -87,6 +87,9 @@ La %s est sortie : A cherche à nouveau
 [B] Back  [+] Menu
 [B] Retour  [+] Menu
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] Choisir, glisser  [^v<>] Déplacer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [-] Outils  [B] Retour  [+] Menu
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] Tracer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Épaisseur  [<>] Couleur  [-] Outils  [B] Retour  [+] Menu
 
@@ -189,6 +192,9 @@ Impossible à ouvrir
 Cancel
 Annuler
 
+Choose everything on this layer
+Tout choisir sur ce calque
+
 Clear this page
 Effacer cette page
 
@@ -242,6 +248,9 @@ Supprimer cette page
 
 Delete this page and all it has? It can't be undone.
 Supprimer cette page et tout son contenu ? Cela ne peut pas être annulé.
+
+Delete what's chosen
+Supprimer la sélection
 
 Display
 Affichage
@@ -392,6 +401,9 @@ Langue
 
 Language, colors, clock and background.
 Langue, couleurs, horloge et fond.
+
+Lasso
+Lasso
 
 Layer
 Calque
@@ -806,6 +818,9 @@ Il n'y a pas assez de mémoire.
 
 There isn't enough memory: the page is read again.
 Pas assez de mémoire : la page est relue.
+
+There's nothing on this layer to choose.
+Il n'y a rien à choisir sur ce calque.
 
 There's nothing to redo on this page.
 Rien à rétablir sur cette page.

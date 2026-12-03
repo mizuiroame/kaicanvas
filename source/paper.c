@@ -54,7 +54,7 @@ static void dots(Pieces *p, InkBox b)
 // The cells' edges.
 static void pixelGrid(Pieces *p, const Page *page, InkBox b)
 {
-    int side = pixelSide(page), w = side * pixelAcross(page->paper), h = side * pixelRows(page);
+    int side = pixelSide(page), w = side * pixelColumns(page), h = side * pixelRows(page);
     for (int y = firstStep(b.y0, 0, side); y < b.y1 && y <= h; y += side)
         piece(p, 0, y, w, y, LINE_RADIUS);
     for (int x = firstStep(b.x0, 0, side); x < b.x1 && x <= w; x += side)

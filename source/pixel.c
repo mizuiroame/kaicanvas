@@ -27,6 +27,11 @@ int pixelSide(const Page *page)
     return side > 2 * INK_RADIUS_MAX ? 2 * INK_RADIUS_MAX : side;
 }
 
+int pixelColumns(const Page *page)
+{
+    return pixelSide(page) ? pixelAcross(page->paper) : 0;
+}
+
 int pixelRows(const Page *page)
 {
     int side = pixelSide(page);
@@ -39,7 +44,7 @@ bool pixelCellAt(const Page *page, float x, float y, InkPoint *out)
     if (!side || x < 0 || y < 0)
         return false;
     int col = (int)(x / (float)side), row = (int)(y / (float)side);
-    if (col >= pixelAcross(page->paper) || row >= pixelRows(page))
+    if (col >= pixelColumns(page) || row >= pixelRows(page))
         return false;
     *out = (InkPoint){col * side + side / 2, row * side + side / 2, (uint16_t)(side / 2)};
     return true;

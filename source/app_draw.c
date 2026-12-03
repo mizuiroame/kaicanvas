@@ -400,6 +400,9 @@ void drawBegin(App *app, float x, float y, DrawBy by)
     } else if (app->prefs.tool == TOOL_TEXT) {
         c->stroke = STROKE_TEXT;
         textBegin(app, px, py);
+    } else if (app->prefs.tool == TOOL_LASSO) {
+        c->stroke = STROKE_LASSO;
+        lassoBegin(app, px, py);
     } else if ((app->prefs.tool == TOOL_PEN || app->prefs.tool == TOOL_MARKER) && pixelSide(&c->page)) {
         if (pixelBegin(app, px, py))
             c->stroke = STROKE_PIXELS;
@@ -419,6 +422,8 @@ void drawMove(App *app, float x, float y)
         eraseTo(app, px, py);
     } else if (c->stroke == STROKE_TEXT) {
         textMove(app, px, py);
+    } else if (c->stroke == STROKE_LASSO) {
+        lassoMove(app, px, py);
     } else if (c->stroke == STROKE_PIXELS) {
         pixelMove(app, px, py);
     } else if (c->stroke == STROKE_PANNING) {
@@ -438,6 +443,8 @@ void drawEnd(App *app)
         endErasing(app);
     else if (was == STROKE_TEXT)
         textEnd(app);
+    else if (was == STROKE_LASSO)
+        lassoEnd(app);
     else if (was == STROKE_PIXELS)
         pixelEnd(app);
 }
@@ -451,6 +458,8 @@ void drawCancel(App *app)
         cancelErasing(c);
     else if (c->stroke == STROKE_TEXT)
         textCancel(app);
+    else if (c->stroke == STROKE_LASSO)
+        lassoCancel(app);
     else if (c->stroke == STROKE_PIXELS)
         pixelCancel(app);
     c->stroke = STROKE_NONE;

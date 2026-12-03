@@ -87,6 +87,9 @@ language = 日本語
 [B] Back  [+] Menu
 [B] 戻る  [+] メニュー
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] 選ぶ・ドラッグ  [^v<>] 動かす  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [-] ツール  [B] 戻る  [+] メニュー
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] 描く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] 太さ  [<>] 色  [-] ツール  [B] 戻る  [+] メニュー
 
@@ -189,6 +192,9 @@ Can't be opened
 Cancel
 キャンセル
 
+Choose everything on this layer
+このレイヤーのすべてを選ぶ
+
 Clear this page
 このページを消去
 
@@ -242,6 +248,9 @@ Delete this page
 
 Delete this page and all it has? It can't be undone.
 このページと中身をすべて削除しますか？元に戻せません。
+
+Delete what's chosen
+選んだものを削除
 
 Display
 画面
@@ -392,6 +401,9 @@ Language
 
 Language, colors, clock and background.
 言語、色、時計、背景。
+
+Lasso
+なげなわ
 
 Layer
 レイヤー
@@ -806,6 +818,9 @@ There isn't enough memory.
 
 There isn't enough memory: the page is read again.
 メモリーが足りません: ページを読み込み直します。
+
+There's nothing on this layer to choose.
+このレイヤーには選べるものがありません。
 
 There's nothing to redo on this page.
 このページにやり直す操作はありません。

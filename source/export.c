@@ -174,7 +174,7 @@ unsigned char *exportPixelsPng(const Page *page, size_t *size)
         return NULL;
     Page bare = *page;
     bare.guides_hidden = true;
-    return pngOf(&bare, pixelAcross(page->paper), pixelRows(page), 1.0f / (float)side, size);
+    return pngOf(&bare, pixelColumns(page), pixelRows(page), 1.0f / (float)side, size);
 }
 
 bool exportPixels(const Page *page, const char *path)

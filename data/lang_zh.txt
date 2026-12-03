@@ -87,6 +87,9 @@ language = 简体中文
 [B] Back  [+] Menu
 [B] 返回  [+] 菜单
 
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
+[ZR] 选择、拖动  [^v<>] 移动  [Y] 撤销  [X] 重做  [L][R] 翻页  [-] 工具  [B] 返回  [+] 菜单
+
 [ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
 [ZR] 绘制  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 粗细  [<>] 颜色  [-] 工具  [B] 返回  [+] 菜单
 
@@ -189,6 +192,9 @@ Can't be opened
 Cancel
 取消
 
+Choose everything on this layer
+选择此图层上的全部内容
+
 Clear this page
 清空此页
 
@@ -242,6 +248,9 @@ Delete this page
 
 Delete this page and all it has? It can't be undone.
 删除此页及其所有内容？无法撤销。
+
+Delete what's chosen
+删除所选内容
 
 Display
 显示
@@ -392,6 +401,9 @@ Language
 
 Language, colors, clock and background.
 语言、颜色、时钟和背景。
+
+Lasso
+套索
 
 Layer
 图层
@@ -806,6 +818,9 @@ There isn't enough memory.
 
 There isn't enough memory: the page is read again.
 内存不足：将重新读取页面。
+
+There's nothing on this layer to choose.
+此图层上没有可选择的内容。
 
 There's nothing to redo on this page.
 此页没有可重做的操作。

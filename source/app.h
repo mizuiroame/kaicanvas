@@ -104,7 +104,8 @@ typedef struct {
 } Notebook;
 
 typedef enum { DRAW_BY_FINGER, DRAW_BY_PAD, DRAW_BY_MOUSE } DrawBy;
-typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING, STROKE_TEXT, STROKE_PIXELS } StrokeState;
+typedef enum { STROKE_NONE, STROKE_INK, STROKE_ERASING, STROKE_PANNING, STROKE_TEXT, STROKE_PIXELS, STROKE_LASSO } StrokeState;
+typedef enum { LASSO_NONE, LASSO_DRAWING, LASSO_MOVING, LASSO_SCALING } LassoMode;
 
 typedef struct {
     // The notebook open.
@@ -141,6 +142,13 @@ typedef struct {
     float text_x, text_y;   // Where it came down, and how far it went since, units.
     float text_dx, text_dy;
     bool text_moved;
+    // The lasso (app_lasso.c).
+    InkPoint *lasso;        // The path being drawn around, units.
+    int lasso_count, lasso_capacity;
+    int64_t *chosen;        // What it chose (on the active layer).
+    int chosen_count, chosen_capacity;
+    LassoMode lasso_mode;
+    float lasso_x, lasso_y, lasso_dx, lasso_dy, lasso_scale;  // Where a drag began, how far, how much bigger.
 } Canvas;
 
 // The Joy-Con mouse (app_mouse.c).
@@ -339,6 +347,21 @@ bool canvasAddItem(App *app, InkItem *item);
 // Some items erased and others in their place as one operation (ids and texts' boxes set here; the page takes
 // the added items, or they're freed if it can't). False if nothing changed.
 bool canvasReplace(App *app, const int64_t *erase, int erase_count, InkItem *add, int add_count);
+// The lasso (app_lasso.c): page units. Moves and scales are one replacing operation each, undone as one.
+void lassoBegin(App *app, float x, float y);
+void lassoMove(App *app, float x, float y);
+void lassoEnd(App *app);
+void lassoCancel(App *app);
+void lassoClear(App *app);   // Nothing chosen.
+void lassoDelete(App *app);  // What's chosen, erased.
+void lassoChooseAll(App *app);  // Everything shown on the active layer.
+// What's chosen moved by steps (-1, 0, 1) of 10 layout pixels, or of a cell on pixel paper (the d-pad).
+void lassoNudge(App *app, int x, int y);
+int lassoChosen(App *app);    // How many are chosen.
+InkBox lassoBox(App *app);    // Their box, as they are on the page.
+bool lassoCanScale(App *app); // Cells of a pixel paper only move.
+// While what's chosen is dragged: the scale around (ox, oy), then the move, to show them with (lasso.h).
+bool lassoShown(App *app, float *ox, float *oy, float *scale, float *dx, float *dy);
 // The text tool (app_text.c): page units.
 void textBegin(App *app, float x, float y);
 void textMove(App *app, float x, float y);
