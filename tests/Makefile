@@ -11,7 +11,7 @@ SAN     := -fsanitize=address,undefined -fno-omit-frame-pointer
 # SQLite as on the console: KaiCanvas' own VFS (kvfs.c), no threads, temporary tables in memory.
 SQLITE_FLAGS := -DSQLITE_OS_OTHER=1 -DSQLITE_THREADSAFE=0 -DSQLITE_TEMP_STORE=3 -DSQLITE_OMIT_LOAD_EXTENSION \
                 -DSQLITE_OMIT_WAL -DSQLITE_DEFAULT_MEMSTATUS=0
-BASE    := -DKAICANVAS_VERSION=\"1.0.0\" -std=gnu11 -g -Wall -Wextra -fwrapv -pthread -I$(SRC) -I$(TP) -I$(TP)/sqlite
+BASE    := -DKAICANVAS_VERSION=\"1.1.0\" -std=gnu11 -g -Wall -Wextra -fwrapv -pthread -I$(SRC) -I$(TP) -I$(TP)/sqlite
 CFLAGS  := $(BASE) -O1 $(SAN)
 OBJDIR  := build
 
