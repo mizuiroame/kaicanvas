@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "app.h"
+#include "buttons.h"
 #include "cutdisk.h"
 #include "fileio.h"
 #include "helpers.h"
@@ -257,12 +258,17 @@ static void inPanel(void)
     appPanelActivate(&g_app, rowOf("Layer"), -1);
     CHECK(p->active_layer == 0);
     appPanelActivate(&g_app, rowOf("Layer"), 1);
+    appPanelBack(&g_app);  // From the + menu: back to it, on Layers.
+    CHECK(g_app.panel == PANEL_MENU && g_app.menu_page == MENU_TOP && !g_app.tools_layers);
     g_app.panel = PANEL_NONE;
-    appOpenPanel(&g_app, PANEL_TOOLS);
-    CHECK(!g_app.tools_layers && rowOf("Layers") > 0);
-    appPanelActivate(&g_app, rowOf("Layers"), 0);
-    CHECK(g_app.tools_layers);
+    appOpenPanel(&g_app, PANEL_TOOLS);  // The tool's panel has no layers now: the strip has them.
+    CHECK(!g_app.tools_layers && rowOf("Layers") < 0);
     g_app.panel = PANEL_NONE;
+    HitRegion chip = {.kind = HIT_LAYER, .arg = LAYER_HIT_PANEL};
+    appTapped(&g_app, &chip);
+    CHECK(g_app.panel == PANEL_TOOLS && g_app.tools_layers);
+    appPanelBack(&g_app);  // From the strip: it closes.
+    CHECK(g_app.panel == PANEL_NONE);
 }
 
 static void drawing(void)
@@ -295,6 +301,46 @@ static void drawing(void)
     for (int i = 2; i < LAYERS_MAX; i++)
         canvasUndo(&g_app);
     CHECK(g_app.canvas.page.layers.count == 2 && settled());
+}
+
+static void zlPress(uint64_t button)
+{
+    PadInput pad = {.pressed = button, .held = button | HidNpadButton_ZL, .seconds = 1.0f / 60};
+    g_now += 16666667;
+    appHandlePad(&g_app, &pad, g_now);
+}
+
+// One press or tap each: ZL with the d-pad, and the strip's layer buttons. Each change is one undo.
+static void quick(void)
+{
+    Page *p = &g_app.canvas.page;
+    int count = p->layers.count;
+    int32_t was = p->active_layer;
+    zlPress(HidNpadButton_Right);
+    CHECK(p->layers.count == count + 1 && p->active_layer != was);
+    int32_t added = p->active_layer;
+    zlPress(HidNpadButton_Down);
+    CHECK(p->active_layer != added);
+    zlPress(HidNpadButton_Up);
+    CHECK(p->active_layer == added && g_app.zl_held);
+    zlPress(HidNpadButton_Left);
+    CHECK(canvasLayerHidden(&g_app));
+    HitRegion tap = {.kind = HIT_LAYER, .arg = LAYER_HIT_SHOWN};
+    appTapped(&g_app, &tap);
+    CHECK(!canvasLayerHidden(&g_app));
+    tap.arg = LAYER_HIT_DOWN;
+    appTapped(&g_app, &tap);
+    CHECK(p->active_layer != added);
+    tap.arg = LAYER_HIT_UP;
+    appTapped(&g_app, &tap);
+    CHECK(p->active_layer == added);
+    tap.arg = LAYER_HIT_NEW;
+    appTapped(&g_app, &tap);
+    CHECK(p->layers.count == count + 2);
+    for (int i = 0; i < 4; i++)
+        canvasUndo(&g_app);
+    CHECK(p->layers.count == count && settled());
+    p->active_layer = was;
 }
 
 // What the app saved opens as it was; a PDF has the faded layer as a group.
@@ -333,6 +379,7 @@ static void inApp(void)
     CHECK(settled());
     inPanel();
     drawing();
+    quick();
     char name[LIBRARY_NAME_MAX];
     snprintf(name, sizeof(name), "%s", g_app.canvas.name);
     CHECK(settled() && appFree(&g_app));

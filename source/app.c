@@ -109,15 +109,14 @@ void appOpenPanel(App *app, Panel panel)
         drawEnd(app);
     if (panel == PANEL_TOOLS && !canvasReady(app))
         return;
-    if (panel == PANEL_NEW) {
-        snprintf(app->new_title, sizeof(app->new_title), T("Notebook %d"), app->book_count + 1);
-        app->rows_cursor = 3;  // Create.
-    } else if (panel == PANEL_OPTIONS || panel == PANEL_TOOLS) {
+    if (panel == PANEL_OPTIONS || panel == PANEL_TOOLS) {
         app->rows_cursor = 0;
-        app->tools_symmetry = false;
-        app->tools_layers = false;
+        app->tools_symmetry = app->tools_layers = app->tools_paper = false;
+        app->tools_from = FROM_NONE;
     }
     app->panel = panel;
+    if (panel == PANEL_NEW)
+        appNewOpen(app);
     kineticStop(&app->kinetic);
 }
 
@@ -227,6 +226,7 @@ void appHandlePad(App *app, const PadInput *input, uint64_t now_ns)
     const PadInput without_mouse = mousePad(*input, app->mouse.on ? mouseSides() : 0), *pad = &without_mouse;
     app->now_ns = now_ns;
     uint64_t pressed = pad->pressed;
+    app->zl_held = (pad->held & HidNpadButton_ZL) != 0;
     if (pressed & ~BUTTONS_STICKS)
         kineticStop(&app->kinetic);
     if (app->panel != PANEL_NONE || app->view != VIEW_CANVAS)
@@ -253,7 +253,9 @@ void appHandlePad(App *app, const PadInput *input, uint64_t now_ns)
     case PANEL_NONE:
         break;
     }
-    if (pressed & HidNpadButton_Plus)
+    if ((pressed & HidNpadButton_Plus) && app->view == VIEW_CANVAS && (pad->held & HidNpadButton_ZL))
+        appOpenExport(app);
+    else if (pressed & HidNpadButton_Plus)
         appOpenMenu(app);
     else if (app->view == VIEW_CANVAS)
         canvasPad(app, pad);

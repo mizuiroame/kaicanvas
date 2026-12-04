@@ -55,6 +55,7 @@ void saverFlush(void);
 // The library. now: Unix seconds.
 void saverScan(bool trash);
 void saverCreate(const char *title, PageSize size, Paper paper, int64_t now);  // SAVER_OPENED follows.
+void saverCreateSized(const char *title, int w, int h, Paper paper, int64_t now);  // Units, as storeCreateSized.
 void saverTrash(const char *name);
 void saverUntrash(const char *name);
 void saverDelete(const char *name);

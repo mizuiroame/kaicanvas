@@ -17,7 +17,8 @@
 // notebook stays at 1 until it gets one of those, so older versions keep opening it; then it becomes 2 in the
 // same transaction, and they say it's from a newer version (STORE_NEWER) instead of misreading it.
 // 3: pixel art; 4: layers (meta 'layers <page>', items.layer, OP_LAYERS); 5: the brushes' kinds (brush.h).
-// 6 (1.1): pixel papers whose cells have a size in pixels (PAPER_PX8 on).
+// 6 (1.1): pixel papers whose cells have a size in pixels (PAPER_PX8 to PAPER_PX24, and PAPER_CELLS_BASE + the
+// size: pixel.h). Pages of any size need none: every version reads w and h from PAGE_SIZE_MIN to PAGE_SIZE_MAX.
 #define STORE_SCHEMA_VERSION 6
 #define STORE_FORMAT_FIRST 1
 #define THUMB_MAX 256  // A thumbnail's longest side.
@@ -59,6 +60,9 @@ typedef struct Store Store;
 
 // A new notebook with one page. The file must not exist.
 Store *storeCreate(const char *path, const char *title, PageSize size, Paper paper, int64_t now, StoreError *error);
+// The same with a page of w x h units (PAGE_SIZE_MIN to PAGE_SIZE_MAX).
+Store *storeCreateSized(const char *path, const char *title, int w, int h, Paper paper, int64_t now,
+                        StoreError *error);
 // check: the whole file's integrity too (for a notebook about to be used).
 Store *storeOpen(const char *path, bool check, StoreError *error);
 void storeClose(Store *s);

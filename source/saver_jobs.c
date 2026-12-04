@@ -203,7 +203,7 @@ static void createNotebook(const Job *j)
     StoreError error = STORE_IO;
     libraryMakeFolders(g_folder);
     if (libraryNewName(g_folder, name) && libraryPath(g_folder, name, path, sizeof(path)))
-        g_store = storeCreate(path, j->title, j->size, j->paper, j->now, &error);
+        g_store = storeCreateSized(path, j->title, j->w, j->h, j->paper, j->now, &error);
     if (g_store) {
         snprintf(g_name, sizeof(g_name), "%s", name);
         g_thumb_stale = true;
@@ -454,10 +454,18 @@ void saverScan(bool trash)
 
 void saverCreate(const char *title, PageSize size, Paper paper, int64_t now)
 {
+    int w, h;
+    pageDimensions(size, &w, &h);
+    saverCreateSized(title, w, h, paper, now);
+}
+
+void saverCreateSized(const char *title, int w, int h, Paper paper, int64_t now)
+{
     Job *j = newJob(JOB_CREATE, 0, 0, now);
     if (j) {
         snprintf(j->title, sizeof(j->title), "%s", title);
-        j->size = size;
+        j->w = w;
+        j->h = h;
         j->paper = paper;
     }
     saverPush(j);

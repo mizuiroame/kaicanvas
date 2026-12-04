@@ -36,7 +36,7 @@ static void settingsFile(void)
     prefsDefaults(&q);
     prefsDefaults(&p);
     CHECK(prefsLoad(&q, FOLDER "/settings.txt") && q.smoothing == p.smoothing && q.accent == 0 &&
-          !strcmp(q.language, "en") && q.speed_width && !q.clock_24h && q.new_size == SIZE_LETTER);
+          !strcmp(q.language, "en") && q.speed_width && !q.clock_24h && q.new_w == INK_PT(612) && q.new_h == INK_PT(792));
     char big[70000];
     memset(big, 'x', sizeof(big));
     fileReplace(FOLDER "/settings.txt", big, sizeof(big));

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "app.h"
+#include "gfx.h"
 
 // The library's list (layout pixels).
 #define UI_LIST_TOP 112
@@ -17,6 +18,8 @@
 void uiDraw(App *app, uint64_t now_ns);
 void uiDrawLibrary(App *app);
 void uiDrawCanvas(App *app, uint64_t now_ns);
+void uiDrawStrip(App *app);  // The canvas' top (ui_strip.c).
+void uiMinusPlus(float cx, float cy, float half, bool plus, Color color);
 // The mouse's pointer, over everything.
 void uiDrawPointer(const App *app);
 void uiDrawRowsPanel(App *app);

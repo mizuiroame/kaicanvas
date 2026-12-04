@@ -190,7 +190,8 @@ static bool exportedPixels(char *out, size_t size)
         struct dirent *e;
         while (d && !found && (e = readdir(d))) {
             snprintf(out, size, PICTURES "/%s", e->d_name);
-            found = strstr(e->d_name, " pixels.png") != NULL;
+            size_t n = strlen(e->d_name);  // Not the file being written next to it, before its rename.
+            found = n > 11 && !strcmp(e->d_name + n - 11, " pixels.png");
         }
         if (d)
             closedir(d);

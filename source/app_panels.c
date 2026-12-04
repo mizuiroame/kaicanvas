@@ -19,12 +19,12 @@
 
 enum {
     R_OPEN_LIBRARY, R_OPEN_DRAWING, R_OPEN_DISPLAY, R_OPEN_ABOUT,
-    R_FOLDER, R_PICTURES, R_PAPER, R_SIZE, R_BACKUPS,
+    R_FOLDER, R_PICTURES, R_BACKUPS,
     R_SMOOTHING, R_SPEED_WIDTH, R_HAND, R_FINGER, R_CURSOR, R_MOUSE, R_MOUSE_SPEED,
     R_LANGUAGE, R_ACCENT, R_BACKGROUND, R_BLUR, R_CLOCK, R_TOOLBAR, R_HELP,
     R_RENAME, R_DUPLICATE, R_TRASH, R_RESTORE, R_DELETE, R_INFO,
-    R_TITLE, R_CREATE,
-    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_PAGE_PAPER, R_ZOOM_FIT, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X, R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_LAYERS, R_BRUSH, R_LASSO_ALL, R_LASSO_DELETE,
+    R_EXPORT_GUIDES, R_TOOL, R_COLOR, R_WIDTH, R_TEXT_EDIT, R_TEXT_DELETE, R_SHAPE, R_SYMMETRY, R_SYM_MODE, R_SYM_X,
+    R_SYM_Y, R_SYM_MIDDLE, R_ERASES, R_BRUSH, R_LASSO_ALL, R_LASSO_DELETE,
     R_CREDITS, R_UPDATE_AUTO, R_UPDATE_NOW, R_HUE, R_SATURATION, R_BRIGHTNESS, R_ORIGINAL,
 };
 
@@ -32,12 +32,6 @@ static const char *const COLOR_NAMES[2][TOOL_COLORS] = {
     {N_("Black"), N_("Blue"), N_("Red"), N_("Green"), N_("Orange"), N_("Purple"), N_("Brown"), N_("Gray")},
     {N_("Yellow"), N_("Green"), N_("Light blue"), N_("Pink"), N_("Orange"), N_("Purple"), N_("Red"), N_("Gray")},
 };
-
-const char *pageSizeName(PageSize size)
-{
-    static const char *const NAMES[SIZE_COUNT] = {N_("Screen (16:9)"), N_("A4"), N_("Letter")};
-    return NAMES[size >= 0 && size < SIZE_COUNT ? (int)size : 0];
-}
 
 static PanelRow row(int id, RowKind kind, const char *label, const char *help)
 {
@@ -75,7 +69,7 @@ static const char *yesNo(bool on)
 
 static int mainRows(PanelRow *rows)
 {
-    rows[0] = row(R_OPEN_LIBRARY, ROW_OPEN, N_("Library"), N_("Where notebooks are, and how new ones begin."));
+    rows[0] = row(R_OPEN_LIBRARY, ROW_OPEN, N_("Library"), N_("Where notebooks and pictures are, and the backups."));
     rows[1] = row(R_OPEN_DRAWING, ROW_OPEN, N_("Drawing"), N_("How strokes are made, and the hand and the sticks."));
     rows[2] = row(R_OPEN_DISPLAY, ROW_OPEN, N_("Display"), N_("Language, colors, clock and background."));
     rows[3] = plain(R_OPEN_ABOUT, ROW_OPEN, N_("About"), "KaiCanvas " KAICANVAS_VERSION,
@@ -99,18 +93,14 @@ static int libraryRows(const App *app, PanelRow *rows)
     char pictures[sizeof(rows[0].value)];  // Too long to show: none.
     if (!exportFolder(app->notebooks, pictures, sizeof(pictures)))
         pictures[0] = 0;
-    rows[0] = named(R_SIZE, ROW_STEP, N_("New page size"), pageSizeName(app->prefs.new_size),
-                    N_("The pages of new notebooks."));
-    rows[1] = named(R_PAPER, ROW_STEP, N_("New paper"), paperName(app->prefs.new_paper),
-                    N_("The paper of new notebooks. Each page can have another."));
-    rows[2] = plain(R_FOLDER, ROW_INFO, N_("Folder"), app->notebooks, N_("Copy this folder to your PC now and then."));
-    rows[3] = plain(R_PICTURES, ROW_INFO, N_("Pictures"), pictures,
-                    N_("Pages saved as pictures (PNG) with the + menu, on the canvas."));
-    rows[4] = named(R_BACKUPS, ROW_INFO, N_("Backups"), N_("3, a day apart"),
+    rows[0] = plain(R_FOLDER, ROW_INFO, N_("Folder"), app->notebooks, N_("Copy this folder to your PC now and then."));
+    rows[1] = plain(R_PICTURES, ROW_INFO, N_("Pictures"), pictures,
+                    N_("Pages saved as pictures and PDFs with Export, on the canvas."));
+    rows[2] = named(R_BACKUPS, ROW_INFO, N_("Backups"), N_("3, a day apart"),
                     N_("Made when a notebook is opened, beside it. If it's ever damaged, one can be restored."));
-    rows[5] = named(R_EXPORT_GUIDES, ROW_STEP, N_("Guides in pictures and PDFs"), yesNo(app->prefs.export_guides),
-                    N_("The paper's lines, grid or dots in what's saved with the + menu."));
-    return 6;
+    rows[3] = named(R_EXPORT_GUIDES, ROW_STEP, N_("Guides in pictures and PDFs"), yesNo(app->prefs.export_guides),
+                    N_("The paper's lines, grid or dots in what's saved with Export."));
+    return 4;
 }
 
 static int drawingRows(const App *app, PanelRow *rows)
@@ -181,15 +171,6 @@ static int optionRows(App *app, PanelRow *rows)
     return n;
 }
 
-static int newRows(const App *app, PanelRow *rows)
-{
-    rows[0] = plain(R_TITLE, ROW_PICK, N_("Title"), app->new_title, N_("Any letters: the file's own name is a plain one."));
-    rows[1] = named(R_SIZE, ROW_STEP, N_("Page size"), pageSizeName(app->prefs.new_size), NULL);
-    rows[2] = named(R_PAPER, ROW_STEP, N_("Paper"), paperName(app->prefs.new_paper), NULL);
-    rows[3] = row(R_CREATE, ROW_ACTION, N_("Create"), NULL);
-    return 4;
-}
-
 static int wrap(int v, int step, int count);
 
 // The chosen color as hue, saturation and brightness, and its original back if it was changed.
@@ -249,7 +230,9 @@ void appEditSymmetry(App *app)
 
 void appEditPaper(App *app)
 {
-    openToolsOn(app, R_PAGE_PAPER);
+    appOpenPanel(app, PANEL_TOOLS);
+    app->tools_paper = true;
+    app->rows_cursor = 0;
 }
 
 // The axis' place, as a share of the page.
@@ -281,6 +264,8 @@ static int toolRows(App *app, PanelRow *rows)
         return symmetryRows(app, rows);
     if (app->tools_layers)
         return appLayerRows(app, rows);
+    if (app->tools_paper)
+        return appPaperRows(app, rows);
     rows[n++] = named(R_TOOL, ROW_STEP, N_("Tool"), toolName(tool), NULL);
     if (tool == TOOL_PEN && !pixelSide(&app->canvas.page))  // On pixel paper the pen fills cells.
         rows[n++] = named(R_BRUSH, ROW_STEP, N_("Brush"), brushName((Brush)app->prefs.brush), NULL);
@@ -309,12 +294,7 @@ static int toolRows(App *app, PanelRow *rows)
         rows[n++] = row(R_TEXT_DELETE, ROW_ACTION, N_("Delete the chosen text"), NULL);
     }
     if (tool == TOOL_PEN || tool == TOOL_MARKER || tool == TOOL_SHAPE)
-        rows[n++] = named(R_SYMMETRY, ROW_ACTION, N_("Symmetry"), symmetryName((Symmetry)app->prefs.symmetry), NULL);
-    char layer[LAYER_NAME_MAX];
-    layerTitle(&app->canvas.page.layers.at[pageActiveIndex(&app->canvas.page)], layer, sizeof(layer));
-    rows[n++] = plain(R_LAYERS, ROW_ACTION, N_("Layers"), layer, NULL);
-    rows[n++] = named(R_PAGE_PAPER, ROW_STEP, N_("This page's paper"), paperName(app->canvas.page.paper), NULL);
-    rows[n++] = row(R_ZOOM_FIT, ROW_ACTION, N_("Fit the page to the screen"), NULL);
+        rows[n++] = named(R_SYMMETRY, ROW_OPEN, N_("Symmetry"), symmetryName((Symmetry)app->prefs.symmetry), NULL);
     return n;
 }
 
@@ -324,7 +304,7 @@ int appPanelRows(App *app, PanelRow *rows)
     case PANEL_OPTIONS:
         return optionRows(app, rows);
     case PANEL_NEW:
-        return newRows(app, rows);
+        return appNewRows(app, rows);
     case PANEL_TOOLS:
         return toolRows(app, rows);
     default:
@@ -358,7 +338,10 @@ const char *appPanelTitle(App *app)
     case PANEL_NEW:
         return T("New notebook");
     case PANEL_TOOLS:
-        return app->tools_symmetry ? T("Symmetry") : app->tools_layers ? T("Layers") : T("Tools and page");
+        return app->tools_symmetry ? T("Symmetry")
+               : app->tools_layers ? T("Layers")
+               : app->tools_paper  ? T("This page's paper")
+                                   : T(toolName((Tool)app->prefs.tool));
     default:
         return T(PAGES[app->settings_page]);
     }
@@ -506,20 +489,6 @@ static void doOption(App *app, int id)
             appMenuChosen(app, AS_MENU[i].item);  // The same, with its question.
 }
 
-static void typeTitle(App *app)
-{
-    char title[STORE_TITLE_MAX];
-    if (systemKeyboardInput(T("The notebook's title"), app->new_title, title, sizeof(title), STORE_TITLE_MAX / 4) ==
-            SYSTEM_KEYBOARD_OK && title[0])
-        snprintf(app->new_title, sizeof(app->new_title), "%s", title);
-}
-
-void appNewNotebook(App *app)
-{
-    saverCreate(app->new_title, app->prefs.new_size, app->prefs.new_paper, appNow());
-    canvasOpen(app, "");
-}
-
 static void doTool(App *app, int id, int step)
 {
     switch (id) {
@@ -541,9 +510,6 @@ static void doTool(App *app, int id, int step)
     case R_WIDTH:
         canvasStepWidth(app, step);
         break;
-    case R_PAGE_PAPER:
-        canvasSetPaper(app, (Paper)wrap((int)app->canvas.page.paper, step, PAPER_COUNT));
-        break;
     case R_ERASES:
         app->prefs.eraser_cuts = !app->prefs.eraser_cuts;
         break;
@@ -552,9 +518,7 @@ static void doTool(App *app, int id, int step)
         break;
     case R_SYMMETRY:
         appEditSymmetry(app);
-        break;
-    case R_LAYERS:
-        appEditLayers(app);
+        app->tools_from = FROM_TOOLS;
         break;
     case R_SYM_MODE:
         app->prefs.symmetry = wrap(app->prefs.symmetry, step, SYMMETRY_COUNT);
@@ -581,13 +545,9 @@ static void doTool(App *app, int id, int step)
         app->panel = PANEL_NONE;
         lassoChooseAll(app);
         break;
-    case R_LASSO_DELETE:
+    default:  // R_LASSO_DELETE.
         app->panel = PANEL_NONE;
         lassoDelete(app);
-        break;
-    default:
-        app->panel = PANEL_NONE;
-        canvasZoom(app, 0, 0, 0);
         break;
     }
 }
@@ -607,10 +567,6 @@ static void doSetting(App *app, int id, int step)
         app->prefs.update_check = !app->prefs.update_check;
     } else if (id == R_UPDATE_NOW) {
         appUpdatesActivate(app);
-    } else if (id == R_SIZE) {
-        app->prefs.new_size = (PageSize)wrap((int)app->prefs.new_size, step, SIZE_COUNT);
-    } else if (id == R_PAPER) {
-        app->prefs.new_paper = (Paper)wrap((int)app->prefs.new_paper, step, PAPER_COUNT);
     } else if (id >= R_SMOOTHING && id <= R_MOUSE_SPEED) {
         setDrawing(app, id, step);
     } else if (id >= R_LANGUAGE && id <= R_HELP) {
@@ -632,29 +588,52 @@ void appPanelActivate(App *app, int index, int dir)
 {
     PanelRow rows[PANEL_ROWS_MAX];
     int n = appPanelRows(app, rows);
-    if (index < 0 || index >= n || (dir && rows[index].kind != ROW_STEP))
+    RowKind kind = index >= 0 && index < n ? rows[index].kind : ROW_INFO;
+    bool stepped = kind == ROW_STEP || kind == ROW_NUMBER;
+    if (index < 0 || index >= n || (dir && !stepped))
         return;
-    int id = rows[index].id, step = dir ? dir : 1;
+    int id = rows[index].id, step = kind == ROW_NUMBER ? dir : dir ? dir : 1;  // A number: 0 types it.
     if (app->panel == PANEL_TOOLS && app->tools_layers)
         appLayerActivate(app, id, step);
+    else if (app->panel == PANEL_TOOLS && app->tools_paper)
+        appPaperActivate(app, id, step);
     else if (app->panel == PANEL_TOOLS)
         doTool(app, id, step);
     else if (app->panel == PANEL_OPTIONS)
         doOption(app, id);
-    else if (id == R_TITLE)
-        typeTitle(app);
-    else if (id == R_CREATE)
-        appNewNotebook(app);
+    else if (app->panel == PANEL_NEW)
+        appNewActivate(app, id, step);
     else
         doSetting(app, id, step);
-    if (rows[index].kind == ROW_STEP && index == *appPanelCursor(app))
+    if (stepped && index == *appPanelCursor(app))
         keepCursorOn(app, id);
-    if (rows[index].kind == ROW_STEP)
+    if (stepped)
         appSaveSettings(app);
+}
+
+// A page of the tools panel: back to where it was opened from.
+static void toolsBack(App *app)
+{
+    bool symmetry = app->tools_symmetry;
+    app->tools_symmetry = app->tools_layers = app->tools_paper = false;
+    if (app->tools_from == FROM_MENU) {
+        appMenuReturn(app);
+    } else if (app->tools_from == FROM_TOOLS) {
+        app->tools_from = FROM_NONE;
+        app->rows_cursor = 0;
+        if (symmetry)
+            keepCursorOn(app, R_SYMMETRY);
+    } else {
+        app->panel = PANEL_NONE;
+    }
 }
 
 void appPanelBack(App *app)
 {
+    if (app->panel == PANEL_TOOLS && (app->tools_symmetry || app->tools_layers || app->tools_paper)) {
+        toolsBack(app);
+        return;
+    }
     if (app->panel == PANEL_SETTINGS && app->settings_page == SET_CREDITS) {
         app->settings_page = SET_ABOUT;
         app->settings_cursor = 0;  // Credits' row.

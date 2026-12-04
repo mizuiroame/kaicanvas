@@ -36,6 +36,8 @@ static const struct {
     {"layers", testLayers},
     {"brush", testBrush},
     {"lasso", testLasso},
+    {"pagesize", testPageSize},
+    {"menus", testMenus},
 };
 
 static bool wanted(int argc, char **argv, const char *name)

@@ -45,7 +45,6 @@ typedef struct Job {
     int item_count;
     int position, w, h;
     Paper paper;
-    PageSize size;
     bool trash;
     bool guides;  // Exports: the paper's guides drawn.
     Layers *layers;  // JOB_LAYERS: before and after.

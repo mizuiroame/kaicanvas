@@ -32,8 +32,40 @@ int pixelCellPixels(Paper paper)
     case PAPER_PX24:
         return 24;
     default:
-        return 0;
+        return paper >= PAPER_CELLS_BASE + PIXEL_CELL_MIN && paper <= PAPER_CELLS_BASE + PIXEL_CELL_MAX
+                   ? (int)paper - PAPER_CELLS_BASE
+                   : 0;
     }
+}
+
+Paper paperCells(int px)
+{
+    static const Paper FIXED[4] = {PAPER_PX8, PAPER_PX12, PAPER_PX16, PAPER_PX24};
+    px = px < PIXEL_CELL_MIN ? PIXEL_CELL_MIN : px > PIXEL_CELL_MAX ? PIXEL_CELL_MAX : px;
+    for (int i = 0; i < 4; i++)
+        if (pixelCellPixels(FIXED[i]) == px)
+            return FIXED[i];
+    return (Paper)(PAPER_CELLS_BASE + px);
+}
+
+bool paperValid(long long value)
+{
+    return (value >= 0 && value < PAPER_COUNT) ||
+           (value >= PAPER_CELLS_BASE + PIXEL_CELL_MIN && value <= PAPER_CELLS_BASE + PIXEL_CELL_MAX);
+}
+
+Paper paperStep(Paper paper, int step)
+{
+    int px = pixelCellPixels(paper), at = (int)paper;
+    if (px && paper >= PAPER_COUNT) {  // Cells of another size: between the fixed ones by size.
+        at = PAPER_PX8;
+        while (at < PAPER_COUNT && pixelCellPixels((Paper)at) < px)
+            at++;
+        if (step > 0)
+            return (Paper)(at % PAPER_COUNT);
+        return (Paper)(at - 1);
+    }
+    return (Paper)((at + step % PAPER_COUNT + PAPER_COUNT) % PAPER_COUNT);
 }
 
 int pixelSide(const Page *page)

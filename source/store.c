@@ -206,10 +206,8 @@ Store *storeOpen(const char *path, bool check, StoreError *error)
     return s;
 }
 
-static bool fillNew(Store *s, const char *title, PageSize size, Paper paper, int64_t now)
+static bool fillNew(Store *s, const char *title, int w, int h, Paper paper, int64_t now)
 {
-    int w, h;
-    pageDimensions(size, &w, &h);
     char pragmas[96];
     snprintf(pragmas, sizeof(pragmas), "PRAGMA application_id=%d; PRAGMA user_version=%d", APPLICATION_ID,
              STORE_FORMAT_FIRST);
@@ -228,13 +226,23 @@ static bool fillNew(Store *s, const char *title, PageSize size, Paper paper, int
 
 Store *storeCreate(const char *path, const char *title, PageSize size, Paper paper, int64_t now, StoreError *error)
 {
+    int w, h;
+    pageDimensions(size, &w, &h);
+    return storeCreateSized(path, title, w, h, paper, now, error);
+}
+
+Store *storeCreateSized(const char *path, const char *title, int w, int h, Paper paper, int64_t now,
+                        StoreError *error)
+{
     *error = STORE_IO;
+    if (w < PAGE_SIZE_MIN || w > PAGE_SIZE_MAX || h < PAGE_SIZE_MIN || h > PAGE_SIZE_MAX)
+        return NULL;
     if (fileExists(path))
         return NULL;
     Store *s = openFile(path, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, error);
     if (!s)
         return NULL;
-    if (fillNew(s, title, size, paper, now)) {
+    if (fillNew(s, title, w, h, paper, now)) {
         *error = STORE_OK;
         return s;
     }

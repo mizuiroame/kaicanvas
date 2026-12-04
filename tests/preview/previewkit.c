@@ -283,7 +283,7 @@ void newNotebook(const char *title)
     g_preview_typed = title;
     press(HidNpadButton_A);
     expect(!strcmp(g_app.new_title, title), "A on the title types it");
-    g_app.rows_cursor = 3;
+    g_app.rows_cursor = panelRow("Create");
     press(HidNpadButton_A);
     settle();
     expect(g_app.view == VIEW_CANVAS && canvasReady(&g_app), "Create opens the canvas");

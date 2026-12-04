@@ -70,7 +70,7 @@ static bool readPageInfo(sqlite3_stmt *st, PageInfo *p)
     int64_t w = sqlite3_column_int64(st, 1), h = sqlite3_column_int64(st, 2), paper = sqlite3_column_int64(st, 3);
     p->id = sqlite3_column_int64(st, 0);
     p->w = (int)w, p->h = (int)h;
-    p->paper = paper >= 0 && paper < PAPER_COUNT ? (Paper)paper : PAPER_PLAIN;
+    p->paper = paperValid(paper) ? (Paper)paper : PAPER_PLAIN;
     return p->id > 0 && w >= PAGE_SIZE_MIN && w <= PAGE_SIZE_MAX && h >= PAGE_SIZE_MIN && h <= PAGE_SIZE_MAX;
 }
 
@@ -597,10 +597,10 @@ static bool runNumbers(Store *s, const char *sql, const int64_t *v, int count)
     return storeRun(s, st);
 }
 
-// A paper of format 6 on (cells of a size in pixels): older versions would read it as blank.
+// A paper of format 6 on (cells of a size in pixels, any of them): older versions would read it as blank.
 static bool paperFormat(Store *s, Paper paper)
 {
-    return paper < PAPER_PX8 || storeNeedFormat(s, 6);
+    return !pixelCellPixels(paper) || storeNeedFormat(s, 6);
 }
 
 bool storeAddPage(Store *s, int64_t id, int position, int w, int h, Paper paper)

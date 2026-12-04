@@ -69,6 +69,20 @@ static void drawStep(int i, const char *shown, int vw, int x, int ry, int w)
     uiHitAdd(x + 14 + half, ry, w - 28 - half, ROW_H - 4, HIT_ROW_STEP, i * 2 + 1);
 }
 
+// A number: the arrows step it, a tap anywhere else in the row types it.
+static void drawNumber(int i, const char *shown, int vw, int x, int ry, int w)
+{
+    int right = x + w - 34, mid = ry + (ROW_H - 4) / 2;
+    uiHitAdd(x + 14, ry, w - 28, ROW_H - 4, HIT_ROW, i);
+    gfxFillTriangleRight(right - 10, mid - 8, 10, 16, COLOR_DIM);
+    gfxSetClip(right - 22 - vw, ry, vw, ROW_H);
+    fontDrawMiddle(FONT_BOLD, 20, right - 22 - vw, (float)mid, shown, COLOR_ACCENT);
+    gfxResetClip();
+    gfxFillTriangleLeft(right - 42 - vw, mid - 8, 10, 16, COLOR_DIM);
+    uiHitAdd(right - 64 - vw, ry, 40, ROW_H - 4, HIT_ROW_STEP, i * 2);
+    uiHitAdd(right - 20, ry, 34, ROW_H - 4, HIT_ROW_STEP, i * 2 + 1);
+}
+
 static void drawRow(const PanelRow *r, int i, bool on, int x, int y, int w)
 {
     int ry = y + ROWS_TOP + i * ROW_H;
@@ -84,6 +98,10 @@ static void drawRow(const PanelRow *r, int i, bool on, int x, int y, int w)
     vw = vw > room ? room : vw;
     if (r->kind == ROW_STEP) {
         drawStep(i, shown, vw, x, ry, w);
+        return;
+    }
+    if (r->kind == ROW_NUMBER) {
+        drawNumber(i, shown, vw, x, ry, w);
         return;
     }
     int arrow = r->kind == ROW_OPEN ? 22 : 0;
@@ -109,7 +127,14 @@ static void drawRowHelp(const App *app, const PanelRow *rows, int n, int cursor,
                         COLOR_FAINT);
 }
 
-static const char *rowsHelp(const App *app, bool about)
+static bool hasParent(const App *app)
+{
+    bool tools_page = app->tools_symmetry || app->tools_layers || app->tools_paper;
+    return (app->panel == PANEL_SETTINGS && app->settings_page != SET_MAIN) ||
+           (app->panel == PANEL_TOOLS && tools_page && app->tools_from != FROM_NONE);
+}
+
+static const char *rowsHelp(const App *app, bool about, bool number)
 {
     bool main_page = app->panel == PANEL_SETTINGS && app->settings_page == SET_MAIN;
     if (about)
@@ -118,7 +143,9 @@ static const char *rowsHelp(const App *app, bool about)
         return T("[A] Open  [B] Close");
     if (app->panel == PANEL_OPTIONS)
         return T("[A] Choose  [B] Close");
-    if (app->panel == PANEL_SETTINGS)
+    if (number)
+        return hasParent(app) ? T("[<>] Change  [A] Type  [B] Back") : T("[<>] Change  [A] Type  [B] Close");
+    if (hasParent(app))
         return T("[<>] Change  [A] Choose  [B] Back");
     return T("[<>] Change  [A] Choose  [B] Close");
 }
@@ -138,7 +165,7 @@ void uiDrawRowsPanel(App *app)
     gfxFillRoundRect(x, y, w, h, PANEL_RADIUS, COLOR_SURFACE);
     uiHitAdd(x, y, w, h, HIT_ROW, -1);
     int tx = x + 28;
-    if (app->panel == PANEL_SETTINGS && !main_page)
+    if (hasParent(app))
         tx += uiDrawPanelBack(x, y);
     fontDrawClipped(FONT_BOLD, 22, tx, y + 27, x + w - 28 - tx, appPanelTitle(app), COLOR_TEXT);
     if (about)
@@ -146,7 +173,7 @@ void uiDrawRowsPanel(App *app)
     for (int i = 0; i < n; i++)
         drawRow(&rows[i], i, i == cursor, x, y, w);
     drawRowHelp(app, rows, n, cursor, x, y, w, h);
-    uiDrawFooter(rowsHelp(app, about));
+    uiDrawFooter(rowsHelp(app, about, cursor < n && rows[cursor].kind == ROW_NUMBER));
 }
 
 void uiDrawPick(App *app)

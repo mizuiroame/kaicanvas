@@ -16,6 +16,7 @@
 #include "font.h"
 #include "lang.h"
 #include "languages.h"
+#include "pagesize.h"
 #include "previewkit.h"
 #include "theme.h"
 #include "update_host.h"
@@ -50,10 +51,10 @@ static void libraryScenes(void)
     tap(HIT_BOOK, 0);
     expect(g_app.panel == PANEL_NEW, "a tap on New opens it");
     shot("02-new-notebook");
-    tap(HIT_ROW_STEP, 1 * 2 + 1);
-    expect(g_app.prefs.new_size == SIZE_A4, "the right half steps the page size");
-    tap(HIT_ROW_STEP, 1 * 2);
-    expect(g_app.prefs.new_size == SIZE_SCREEN, "the left half steps it back");
+    tap(HIT_ROW_STEP, panelRow("Format") * 2 + 1);
+    expect(g_app.prefs.new_w == pageFormatAt(1)->w, "the right half steps the format");
+    tap(HIT_ROW_STEP, panelRow("Format") * 2);
+    expect(g_app.prefs.new_w == pageFormatAt(0)->w, "the left half steps it back");
     press(HidNpadButton_B);
     expect(g_app.panel == PANEL_NONE, "B closes it");
     tap(HIT_BOOK, 0);
@@ -242,6 +243,12 @@ int menuRowOf(MenuItem item)
 // An item of a group of the + menu, chosen by touch or by buttons.
 void menuPick(MenuItem group, MenuItem item, bool by_touch)
 {
+    for (int i = 0; i < 1000 && by_touch && g_app.notices.count; i++) {  // A notice over a row would take its tap.
+        g_now += FRAME_NS;
+        NoticeView shown[NOTICE_STACK + 1];
+        appUpdate(&g_app, g_now);
+        noticeVisible(&g_app.notices, g_now, shown);
+    }
     press(HidNpadButton_Plus);
     MenuItem pages[2] = {group, item};
     for (int k = 0; k < 2; k++) {
@@ -276,21 +283,39 @@ static void pagesScenes(void)
     press(HidNpadButton_Minus);
     expect(g_app.panel == PANEL_TOOLS, "- opens the tools");
     shot("15-canvas-tools");
+    press(HidNpadButton_Minus);
     Paper paper = g_app.canvas.page.paper;
-    int paper_row = panelRow("This page's paper");
-    g_app.rows_cursor = paper_row;
+    menuPick(MENU_GROUP_PAGE, MENU_PAGE_PAPER, false);
+    expect(g_app.panel == PANEL_TOOLS && g_app.tools_paper, "+ > Page > This page's paper");
+    g_app.rows_cursor = panelRow("Paper");
     press(HidNpadButton_Right);
     expect(g_app.canvas.page.paper == (paper + 1) % PAPER_COUNT, "Right changes the paper");
     press(HidNpadButton_StickRLeft);
     expect(g_app.canvas.page.paper == paper, "the right stick's left, as the d-pad's, in a panel");
     press(HidNpadButton_StickRRight);
     expect(g_app.canvas.page.paper == (paper + 1) % PAPER_COUNT, "and its right");
-    press(HidNpadButton_Minus);
+    shot("15b-paper-page");
+    press(HidNpadButton_B);
+    expect(g_app.panel == PANEL_MENU && g_app.menu_page == MENU_GROUP_PAGE, "B: back to the Page group");
+    press(HidNpadButton_B);
+    press(HidNpadButton_B);
+    expect(g_app.panel == PANEL_NONE, "and out");
     shot("16-canvas-grid");
-    tap(HIT_TOOLS, 0);
-    expect(g_app.panel == PANEL_TOOLS, "the three dots open them too");
-    tap(HIT_ROW_STEP, panelRow("This page's paper") * 2);  // Up one on pixels: no Brush row.
+    menuPick(MENU_GROUP_PAGE, MENU_PAGE_PAPER, true);
+    tap(HIT_ROW_STEP, panelRow("Paper") * 2);
     expect(g_app.canvas.page.paper == paper, "the left half changes it back");
+    tap(HIT_PANEL_BACK, -2);
+    expect(g_app.panel == PANEL_MENU && g_app.menu_page == MENU_GROUP_PAGE, "its Back pill: the Page group");
+    tap(HIT_PANEL_BACK, -2);
+    draw();
+    const HitRegion *out = uiHitFind(1260, 400);
+    expect(out && out->kind == HIT_OVERLAY_OUT, "the right edge is outside the menu");
+    touchAt(1, 1260, 400, 0, 0);
+    g_now += 60000000;
+    liftFinger();
+    expect(g_app.panel == PANEL_NONE, "a tap outside closes the menu");
+    tap(HIT_TOOLS, 0);
+    expect(g_app.panel == PANEL_TOOLS, "the three dots open the tool's panel");
     tap(HIT_ROW_STEP, 1);
     expect(g_app.prefs.tool == TOOL_MARKER, "the tool");
     tap(HIT_ROW_STEP, 0);
@@ -349,56 +374,32 @@ static bool exists(const char *path)
 // A page, and then every page, saved as pictures from the + menu.
 static void exportScenes(void)
 {
-    menuPick(MENU_GROUP_PAGE, MENU_EXPORT_PAGE, true);
+    tap(HIT_EXPORT, 0);
+    expect(g_app.panel == PANEL_MENU && g_app.menu_page == MENU_GROUP_EXPORT, "the strip's Export: its group");
+    shot("24a-export-from-strip");
+    tap(HIT_MENU_ITEM, menuRowOf(MENU_EXPORT_PAGE));
     expect(g_app.panel == PANEL_NONE, "the menu closes");
     expect(noticeSays("Saved as a picture in exports: %s", "Fisica_ ondas p1.png"), "a page saved");
     expect(exists("home/exports/Fisica_ ondas p1.png"), "its file, with a plain name");
     shotWithNotices("24-exported");
-    menuPick(MENU_GROUP_NOTEBOOK, MENU_EXPORT_NOTEBOOK, false);
+    PadInput zl_plus = {.pressed = HidNpadButton_Plus, .held = HidNpadButton_Plus | HidNpadButton_ZL, .seconds = 1.0f / 60};
+    frame(&zl_plus);
+    expect(g_app.panel == PANEL_MENU && g_app.menu_page == MENU_GROUP_EXPORT, "ZL and +: Export");
+    g_app.menu_cursor = menuRowOf(MENU_EXPORT_NOTEBOOK);
+    press(HidNpadButton_A);
     expect(noticeSays("%d pictures saved in exports, the first one: %s", 2, "Fisica_ ondas p1 (2).png"), "every page saved");
     expect(exists("home/exports/Fisica_ ondas p1 (2).png") && exists("home/exports/Fisica_ ondas p2.png"),
            "next to the first, none replaced");
-    menuPick(MENU_GROUP_PAGE, MENU_PDF_PAGE, true);
+    menuPick(MENU_GROUP_EXPORT, MENU_PDF_PAGE, true);
     expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas p1.pdf"), "a page as a PDF, by touch");
     expect(exists("home/exports/Fisica_ ondas p1.pdf"), "its file");
-    menuPick(MENU_GROUP_NOTEBOOK, MENU_PDF_NOTEBOOK, false);
+    menuPick(MENU_GROUP_EXPORT, MENU_PDF_NOTEBOOK, false);
     expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas.pdf"), "the notebook as a PDF, by buttons");
     shotWithNotices("24b-exported-pdf");
-    menuPick(MENU_GROUP_NOTEBOOK, MENU_PDF_NOTEBOOK, true);
+    menuPick(MENU_GROUP_EXPORT, MENU_PDF_NOTEBOOK, true);
     expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas (2).pdf"), "again: next to it, by touch");
-    menuPick(MENU_GROUP_PAGE, MENU_PDF_PAGE, false);
+    menuPick(MENU_GROUP_EXPORT, MENU_PDF_PAGE, false);
     expect(noticeSays("Saved as a PDF in exports: %s", "Fisica_ ondas p1 (2).pdf"), "a page, by buttons");
-}
-
-static void menuScenes(void)
-{
-    press(HidNpadButton_Plus);
-    expect(g_app.panel == PANEL_MENU, "+ opens the menu");
-    shot("20-menu-canvas");
-    MenuItem rows[MENU_COUNT];
-    int n = appMenuRows(&g_app, rows);
-    for (int i = 0; i < n; i++) {
-        if (!appMenuIsGroup(rows[i]))
-            continue;
-        tap(HIT_MENU_ITEM, i);
-        expect(g_app.menu_page == rows[i], "a group opens its page");
-        shot(rows[i] == MENU_GROUP_PAGE ? "21-menu-page" : "22-menu-notebook");
-        if (i % 2)
-            tap(HIT_PANEL_BACK, -2);
-        else
-            press(HidNpadButton_B);
-        expect(g_app.menu_page == MENU_TOP && g_app.menu_cursor == i, "and Back comes back to it");
-    }
-    press(HidNpadButton_Plus);
-    expect(g_app.panel == PANEL_EXIT, "+ again asks to exit");
-    shot("23-exit");
-    tap(HIT_EXIT_ITEM, 1);
-    expect(g_app.panel == PANEL_NONE && !g_app.quit, "Cancel");
-    tap(HIT_MENU_BUTTON, -2);
-    expect(g_app.panel == PANEL_MENU, "the three lines open the menu");
-    press(HidNpadButton_B);
-    expect(g_app.panel == PANEL_NONE, "B closes it");
-    exportScenes();
 }
 
 static void settingsPage(int row, const char *name, bool by_touch)
@@ -552,7 +553,7 @@ static void manyNotebooks(void)
                                          "Mapa", "Lista", "Cálculo", "Historia", "Química", "Dibujos", "Bocetos", "Viaje",
                                          "Recetas", "Poemas"};
     for (size_t i = 0; i < sizeof(TITLES) / sizeof(TITLES[0]); i++) {
-        g_app.prefs.new_size = (PageSize)(i % SIZE_COUNT);
+        pageDimensions((PageSize)(i % SIZE_COUNT), &g_app.prefs.new_w, &g_app.prefs.new_h);
         g_app.prefs.new_paper = (Paper)(i % PAPER_COUNT);
         newNotebook(TITLES[i]);
         fingerStroke(500, 250 + (float)i * 10, 760, 300, 40);
@@ -746,6 +747,7 @@ static void everyScene(void)
     mouseScenes();
     pagesScenes();
     menuScenes();
+    exportScenes();
     settingsScenes();
     spanishScenes();
     backToLibrary();
@@ -754,6 +756,7 @@ static void everyScene(void)
     damagedNotebook();
     impatient();
     tvScene();
+    sizeScenes();
 }
 
 int main(int argc, char **argv)

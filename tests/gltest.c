@@ -16,6 +16,7 @@
 #include "font_regular_ttf.h"
 #include "inkcpu.h"
 #include "inktext.h"
+#include "pagesize.h"
 #include "pixel.h"
 #include "tiles.h"
 
@@ -313,6 +314,33 @@ static void brushes(void)
     pageFree(&page);
 }
 
+// Pages of any size: tall, narrow, square, and cells of sizes not in the old list, by every paper.
+static void sizes(void)
+{
+    static const struct {
+        int w, h;
+        Paper paper;
+        const char *name;
+    } SIZES[] = {{918, 1600, PAPER_RULED, "918 x 1600 ruled"},   {144, 2048, PAPER_GRID, "144 x 2048 grid"},
+                 {2048, 144, PAPER_DOTS, "2048 x 144 dots"},     {1000, 1000, PAPER_PLAIN, "1000 x 1000 plain"},
+                 {918, 1600, 0, "918 x 1600 cells of 17"},       {1280, 1152, 0, "1280 x 1152 cells of 8"},
+                 {333, 777, 0, "333 x 777 cells of 4"},          {2048, 2048, 0, "2048 x 2048 cells of 256"}};
+    static const int CELLS[] = {0, 0, 0, 0, 17, 8, 4, 256};
+    for (size_t i = 0; i < sizeof(SIZES) / sizeof(SIZES[0]); i++) {
+        Page page = busyPage(CELLS[i] ? paperCells(CELLS[i]) : SIZES[i].paper, 200, 40);
+        page.w = pageUnits(SIZES[i].w), page.h = pageUnits(SIZES[i].h);
+        char name[80];
+        snprintf(name, sizeof(name), "%s, whole page", SIZES[i].name);
+        float whole = 512.0f / (float)(page.w > page.h ? page.w : page.h);
+        tileAt(name, (InkView){0, 0, whole}, &page);
+        snprintf(name, sizeof(name), "%s, 1080p", SIZES[i].name);
+        tileAt(name, (InkView){page.w / 3.0f, page.h / 3.0f, 1920.0f / (float)page.w}, &page);
+        snprintf(name, sizeof(name), "%s, 8x", SIZES[i].name);
+        tileAt(name, (InkView){page.w / 2.0f + 0.5f, page.h / 2.0f + 0.25f, 8 * 1920.0f / (float)page.w}, &page);
+        pageFree(&page);
+    }
+}
+
 int main(void)
 {
     if (!setup()) {
@@ -324,6 +352,7 @@ int main(void)
     tiles();
     texts();
     pixels();
+    sizes();
     layers();
     brushes();
     addedToTile();

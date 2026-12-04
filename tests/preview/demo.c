@@ -49,7 +49,7 @@ static void formula(float x, float y, float size)
 // The pictures of docs/screenshots: a page of made-up notes, in English.
 void demoScenes(void)
 {
-    g_app.prefs.new_size = SIZE_SCREEN;
+    pageDimensions(SIZE_SCREEN, &g_app.prefs.new_w, &g_app.prefs.new_h);
     g_app.prefs.new_paper = PAPER_GRID;
     newNotebook("Waves");
     canvasSetTool(&g_app, TOOL_PEN);
@@ -89,7 +89,7 @@ void demoScenes(void)
     settle();
     static const char *const TITLES[] = {"Linear algebra", "Sketches", "Shopping", "Lab diary", "Ideas", "Map"};
     for (int i = 0; i < 6; i++) {
-        g_app.prefs.new_size = (PageSize)(i % SIZE_COUNT);
+        pageDimensions((PageSize)(i % SIZE_COUNT), &g_app.prefs.new_w, &g_app.prefs.new_h);
         g_app.prefs.new_paper = (Paper)((i + 1) % PAPER_COUNT);
         newNotebook(TITLES[i]);
         float middle = g_app.canvas.view.area_x + g_app.canvas.view.area_w / 2;

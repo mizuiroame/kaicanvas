@@ -54,6 +54,12 @@ language = Italiano
 [<>] Change  [A] Choose  [B] Close
 [<>] Cambia  [A] Scegli  [B] Chiudi
 
+[<>] Change  [A] Type  [B] Back
+[<>] Cambia  [A] Scrivi  [B] Indietro
+
+[<>] Change  [A] Type  [B] Close
+[<>] Cambia  [A] Scrivi  [B] Chiudi
+
 [A] Choose  [B] Back
 [A] Scegli  [B] Indietro
 
@@ -87,14 +93,17 @@ language = Italiano
 [B] Back  [+] Menu
 [B] Indietro  [+] Menu
 
-[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
-[ZR] Scegli, trascina  [^v<>] Sposta  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [-] Strumenti  [B] Indietro  [+] Menu
+[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom
+[ZL] Tenuto  [^v] Livello  [<] Mostra, nascondi  [>] Nuovo livello  [R] Nuova pagina  [-] Livelli  [+] Esporta  [RS] Zoom
 
-[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Traccia  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Spessore  [<>] Colore  [-] Strumenti  [B] Indietro  [+] Menu
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu
+[ZR] Scegli, trascina  [^v<>] Sposta  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [-] Strumento  [ZL] Altro  [+] Menu
 
-[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Scrivi  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Dimensione  [<>] Colore  [-] Strumenti  [B] Indietro  [+] Menu
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] Traccia  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Spessore  [<>] Colore  [-] Strumento  [ZL] Altro  [+] Menu
+
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] Scrivi  [Y] Annulla  [X] Ripeti  [L][R] Pagine  [^v] Dimensione  [<>] Colore  [-] Strumento  [ZL] Altro  [+] Menu
 
 A copy of it, with its pages.
 Una sua copia, con le sue pagine.
@@ -120,6 +129,9 @@ Informazioni
 Accent color
 Colore d'accento
 
+Across and down: one pixel each in the picture of the cells.
+In larghezza e in altezza: un pixel ciascuna nell'immagine delle celle.
+
 Add a page after this one
 Aggiungi una pagina dopo questa
 
@@ -131,6 +143,9 @@ Ambra
 
 Any letters: the file's own name is a plain one.
 Qualsiasi lettera: il file stesso riceve un nome semplice.
+
+Any size from 4 to 256 pixels: A types it, left and right change it by one.
+Qualsiasi dimensione da 4 a 256 pixel: A la scrive, sinistra e destra la cambiano di uno.
 
 Arrow
 Freccia
@@ -191,6 +206,18 @@ Non si può aprire
 
 Cancel
 Annulla
+
+Cell size
+Dimensione delle celle
+
+Cell size in pixels
+Dimensione delle celle in pixel
+
+Cells
+Celle
+
+Changing the width changes the height too, and the other way round.
+Cambiando la larghezza cambia anche l'altezza, e viceversa.
 
 Choose everything on this layer
 Scegli tutto su questo livello
@@ -270,6 +297,9 @@ Disegna
 Duplicate
 Duplica
 
+Each page can have another. On pixel paper the pen fills whole cells.
+Ogni pagina può averne un'altra. Sulla carta a pixel la penna riempie celle intere.
+
 Edit the chosen text
 Modifica il testo scelto
 
@@ -281,6 +311,9 @@ Gomma
 
 Erases
 Cancella
+
+Every page as a picture (PNG)
+Ogni pagina come immagine (PNG)
 
 Everything is saved now.
 Ora è tutto salvato.
@@ -294,6 +327,9 @@ Esci da KaiCanvas
 Exit KaiCanvas?
 Uscire da KaiCanvas?
 
+Export
+Esporta
+
 File
 File
 
@@ -302,6 +338,12 @@ Adatta la pagina allo schermo
 
 Folder
 Cartella
+
+Format
+Formato
+
+From 144 to 2048 pixels of the page's picture: A types it, left and right change it.
+Da 144 a 2048 pixel dell'immagine della pagina: A la scrive, sinistra e destra la cambiano.
 
 From a newer KaiCanvas
 Da un KaiCanvas più recente
@@ -329,6 +371,9 @@ Mano
 
 Hand zone
 Zona della mano
+
+Height in pixels
+Altezza in pixel
 
 Help on the canvas
 Aiuto sotto la pagina
@@ -395,6 +440,9 @@ La lingua di KaiCanvas.
 
 KaiCanvas' version, updates, credits and licenses.
 Versione di KaiCanvas, aggiornamenti, riconoscimenti e licenze.
+
+Keep proportion
+Mantieni le proporzioni
 
 Language
 Lingua
@@ -489,12 +537,6 @@ Nuovo livello
 New notebook
 Nuovo quaderno
 
-New page size
-Formato dei nuovi
-
-New paper
-Carta dei nuovi
-
 New version
 Nuova versione
 
@@ -567,14 +609,20 @@ Colore originale
 Page
 Pagina
 
+Page height
+Altezza della pagina
+
 Page size
 Formato pagina
+
+Page width
+Larghezza della pagina
 
 Pages
 Pagine
 
-Pages saved as pictures (PNG) with the + menu, on the canvas.
-Le pagine salvate come immagine (PNG) con il menu +, in un quaderno aperto.
+Pages saved as pictures and PDFs with Export, on the canvas.
+Pagine salvate come immagini e PDF con Esporta, sulla tela.
 
 Paper
 Carta
@@ -585,11 +633,29 @@ Penna
 Pencil
 Matita
 
+Phone 9:16
+Telefono 9:16
+
 Pictures
 Immagini
 
 Pink
 Rosa
+
+Pixel art 128 x 128
+Pixel art 128 x 128
+
+Pixel art 16 x 16
+Pixel art 16 x 16
+
+Pixel art 160 x 144
+Pixel art 160 x 144
+
+Pixel art 32 x 32
+Pixel art 32 x 32
+
+Pixel art 64 x 64
+Pixel art 64 x 64
 
 Pixels, 16 across
 Pixel, 16 in larghezza
@@ -603,17 +669,8 @@ Pixel, 64 in larghezza
 Pixels, 8 across
 Pixel, 8 in larghezza
 
-Pixels, cells of 12 px
-Pixel, celle da 12 px
-
-Pixels, cells of 16 px
-Pixel, celle da 16 px
-
-Pixels, cells of 24 px
-Pixel, celle da 24 px
-
-Pixels, cells of 8 px
-Pixel, celle da 8 px
+Pixels, cells of %d px
+Pixel, celle da %d px
 
 Purple
 Viola
@@ -630,11 +687,11 @@ Rettangolo
 Red
 Rosso
 
-Redo
-Ripeti
-
 Rename
 Rinomina
+
+Rename the notebook
+Rinomina il quaderno
 
 Restore the backup
 Ripristina il backup
@@ -648,18 +705,6 @@ A righe
 Saturation
 Saturazione
 
-Save every page as a picture
-Salva ogni pagina come immagine
-
-Save it as a PDF
-Salvala come PDF
-
-Save it as a picture
-Salvala come immagine
-
-Save the notebook as a PDF
-Salva il quaderno come PDF
-
 Saved
 Salvato
 
@@ -672,8 +717,11 @@ Salvata come immagine in exports: %s
 Saving...
 Salvataggio...
 
-Screen (16:9)
-Schermo (16:9)
+Screen 16:9
+Schermo 16:9
+
+Screen 4:3
+Schermo 4:3
 
 Settings
 Impostazioni
@@ -693,11 +741,17 @@ Visibile
 Size
 Dimensione
 
+Sizes to start from. Width and height can be any others.
+Dimensioni da cui partire. Larghezza e altezza possono essere qualsiasi.
+
 Smoothing
 Levigatura
 
 Soft brush
 Pennello morbido
+
+Square 1:1
+Quadrato 1:1
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 I tratti si levigano come fa perfect-freehand (Stephen Ruiz, MIT). Quaderni: SQLite (pubblico dominio). Immagini e lettere: stb_image e stb_truetype (pubblico dominio).
@@ -786,14 +840,8 @@ Il quaderno non c'è più, o non si può aprire.
 The notebook's title
 Il titolo del quaderno
 
-The pages of new notebooks.
-Le pagine dei quaderni nuovi.
-
-The paper of new notebooks. Each page can have another.
-La carta dei quaderni nuovi. Ogni pagina può averne un'altra.
-
-The paper's lines, grid or dots in what's saved with the + menu.
-Le righe, la griglia o i punti della carta in ciò che si salva con il menu +.
+The paper's lines, grid or dots in what's saved with Export.
+Le righe, la griglia o i punti della carta in ciò che si salva con Esporta.
 
 The PDF couldn't be written to the SD card.
 Impossibile scrivere il PDF sulla scheda SD.
@@ -824,6 +872,9 @@ L'ora, in alto a destra.
 
 The trash is empty.
 Il cestino è vuoto.
+
+The whole notebook as a PDF
+L'intero quaderno come PDF
 
 There isn't enough memory.
 Non c'è abbastanza memoria.
@@ -858,6 +909,12 @@ Questo quaderno ha tutte le pagine che può avere.
 This notebook is damaged. Restore its last backup? The damaged file is kept.
 Questo quaderno è danneggiato. Ripristinare il suo ultimo backup? Il file danneggiato si conserva.
 
+This page as a PDF
+Questa pagina come PDF
+
+This page as a picture (PNG)
+Questa pagina come immagine (PNG)
+
 This page is full: go on in another.
 Questa pagina è piena: continua in un'altra.
 
@@ -873,14 +930,11 @@ Strumento
 Toolbar
 Barra degli strumenti
 
-Tools and page
-Strumenti e pagina
-
 Trash
 Cestino
 
-Undo
-Annulla
+Type a whole number from %d to %d.
+Scrivi un numero intero da %d a %d.
 
 Up to date
 Aggiornato
@@ -894,8 +948,11 @@ Verticale
 Vertical axis
 Asse verticale
 
-Where notebooks are, and how new ones begin.
-Dove sono i quaderni, e come iniziano quelli nuovi.
+View
+Vista
+
+Where notebooks and pictures are, and the backups.
+Dove sono i quaderni e le immagini, e i backup.
 
 Who made KaiCanvas, and its licenses.
 Chi ha fatto KaiCanvas, e le sue licenze.
@@ -905,6 +962,9 @@ Tratti interi
 
 Width
 Spessore
+
+Width in pixels
+Larghezza in pixel
 
 Yellow
 Giallo

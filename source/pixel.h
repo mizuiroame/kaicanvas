@@ -13,6 +13,19 @@
 
 #define PIXEL_CELLS_MAX 8192  // Of one item: a longer stroke goes on as another.
 #define PIXEL_UNITS_PER_PX (INK_PT(1) / 2)  // A pixel of the page's picture (2 a point, export.h's EXPORT_SCALE).
+// Cells of any size: PAPER_CELLS_BASE + their side in pixels, from PIXEL_CELL_MIN to PIXEL_CELL_MAX (format 6, as
+// PAPER_PX8 to PAPER_PX24, which are still the papers of 8, 12, 16 and 24 pixels).
+#define PAPER_CELLS_BASE 256
+#define PIXEL_CELL_MIN 4
+#define PIXEL_CELL_MAX 256
+
+// The paper of cells of px pixels (within the limits): PAPER_PX8 to PAPER_PX24 for theirs.
+Paper paperCells(int px);
+// A paper KaiCanvas knows (a saved number may be anything).
+bool paperValid(long long value);
+// The next paper (step 1) or the one before (-1) in the list the panels go through: blank, ruled, grid, dots,
+// the pixels across, then the cells of 8, 12, 16 and 24 pixels. Cells of another size sit by their size.
+Paper paperStep(Paper paper, int step);
 
 // Cells across the page on this paper, if it's chosen so; 0 if it isn't a pixel paper or its cells have a size.
 int pixelAcross(Paper paper);

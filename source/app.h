@@ -49,14 +49,14 @@ typedef enum {
     MENU_TOP,  // Not a row: the menu's own page.
     MENU_GROUP_NOTEBOOK,
     MENU_GROUP_PAGE,
+    MENU_GROUP_EXPORT,  // The canvas': pictures and PDFs (also the strip's Export).
+    MENU_GROUP_VIEW,    // The canvas': guides, symmetry, fit.
     MENU_NEW,
     MENU_RENAME,
     MENU_DUPLICATE,
     MENU_TRASH,
     MENU_RESTORE,
     MENU_DELETE,
-    MENU_UNDO,
-    MENU_REDO,
     MENU_ADD_PAGE,
     MENU_CLEAR_PAGE,
     MENU_DELETE_PAGE,
@@ -66,6 +66,7 @@ typedef enum {
     MENU_PDF_NOTEBOOK,
     MENU_PAGE_PAPER,
     MENU_GUIDES,
+    MENU_FIT,
     MENU_SYMMETRY,
     MENU_LAYERS,
     MENU_LIBRARY,
@@ -73,6 +74,9 @@ typedef enum {
     MENU_EXIT,
     MENU_COUNT,
 } MenuItem;
+
+// Where a page of the tools panel was opened from: Back goes there (none: it closes).
+typedef enum { FROM_NONE, FROM_TOOLS, FROM_MENU } PanelFrom;
 
 typedef enum { SET_MAIN, SET_LIBRARY, SET_DRAWING, SET_DISPLAY, SET_ABOUT, SET_CREDITS } SettingsPage;
 
@@ -83,6 +87,7 @@ typedef enum {
     ROW_PICK,    // A value chosen with A (the keyboard, or a list).
     ROW_ACTION,  // Does something.
     ROW_INFO,    // Only shows a value.
+    ROW_NUMBER,  // A number: left and right step it, A (or a tap off its arrows) types it.
 } RowKind;
 
 typedef struct {
@@ -171,6 +176,7 @@ typedef struct {
     Kinetic kinetic;
     bool touching_canvas, touching_ui;  // Where the fingers now down began.
     bool quit;
+    bool zl_held;  // The canvas' help line shows what ZL and another button do.
     uint64_t now_ns;
 
     View view;
@@ -193,7 +199,13 @@ typedef struct {
     // Panels.
     int settings_page, settings_cursor, rows_cursor;
     bool tools_symmetry;  // The tools panel shows its Symmetry page,
-    bool tools_layers;    // or its Layers page.
+    bool tools_layers;    // or its Layers page,
+    bool tools_paper;     // or This page's paper.
+    PanelFrom tools_from;   // Where that page came from,
+    MenuItem from_menu;     // and the + menu's page and row, if from there.
+    int from_menu_cursor;
+    bool menu_direct;       // The + menu opened on a group (the strip's Export): Back closes it.
+    int new_ratio_w, new_ratio_h;  // The New notebook panel's proportion kept (units).
     char new_title[STORE_TITLE_MAX];
     PickKind pick;
     int pick_cursor, pick_count;
@@ -302,8 +314,18 @@ InkKind canvasInkKind(const App *app);  // What the pen or highlighter draws now
 void canvasSetCustom(App *app, int value);
 // The tools panel, on the hue of the chosen color (a tap on the chosen swatch).
 void appEditColor(App *app);
-// The tools panel, on this page's paper (the + menu's "This page's paper").
+// This page's paper: a page of the tools panel (the + menu's Page > "This page's paper").
 void appEditPaper(App *app);
+int appPaperRows(App *app, PanelRow *rows);
+void appPaperActivate(App *app, int id, int step);
+// The New notebook panel (app_new.c).
+void appNewOpen(App *app);
+int appNewRows(App *app, PanelRow *rows);
+void appNewActivate(App *app, int id, int step);
+// A number typed with the system keyboard, from lo to hi; false (with a notice if it wasn't one) otherwise.
+bool appTypeNumber(App *app, const char *title, int now, int lo, int hi, int *out);
+// The + menu on its Export group (the strip's Export, ZL and +).
+void appOpenExport(App *app);
 // Hides the paper's guides while drawing, or shows them again (kept in settings).
 void canvasToggleGuides(App *app);
 // Each piece left of what the eraser that cuts is going over (for drawing them until it's lifted).
@@ -340,6 +362,8 @@ void canvasLayerOpacity(App *app, int step);
 void canvasLayerRename(App *app);
 bool canvasLayerHidden(const App *app);      // The active one is.
 void appEditLayers(App *app);
+// The layer drawn on, from the strip or ZL and the d-pad: above (1) or below (-1); it lets go of what the lasso chose.
+void canvasLayerStep(App *app, int step);
 int appLayerRows(App *app, PanelRow *rows);
 void appLayerActivate(App *app, int id, int step);
 void canvasReload(App *app);  // Out of memory: the page is read again from its file.
@@ -379,6 +403,8 @@ const InkItem *textMoving(App *app, float *dx, float *dy);
 void appOpenMenu(App *app);
 int appMenuRows(const App *app, MenuItem *out);
 bool appMenuIsGroup(MenuItem item);
+bool appMenuOpensPage(MenuItem item);  // A group, or a panel's page: drawn with an arrow.
+void appMenuReturn(App *app);          // Back to the + menu's page and row a tools page came from.
 void appMenuButtons(App *app, uint64_t pressed);
 void appMenuChosen(App *app, MenuItem item);
 void appMenuBack(App *app);
@@ -394,4 +420,3 @@ void appPanelButtons(App *app, uint64_t pressed);
 void appPickButtons(App *app, uint64_t pressed);
 void appPickChoose(App *app, int index);
 void appNewNotebook(App *app);
-const char *pageSizeName(PageSize size);

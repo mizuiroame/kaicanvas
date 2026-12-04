@@ -54,6 +54,12 @@ language = Deutsch
 [<>] Change  [A] Choose  [B] Close
 [<>] Ändern  [A] Wählen  [B] Schließen
 
+[<>] Change  [A] Type  [B] Back
+[<>] Ändern  [A] Eingeben  [B] Zurück
+
+[<>] Change  [A] Type  [B] Close
+[<>] Ändern  [A] Eingeben  [B] Schließen
+
 [A] Choose  [B] Back
 [A] Wählen  [B] Zurück
 
@@ -87,14 +93,17 @@ language = Deutsch
 [B] Back  [+] Menu
 [B] Zurück  [+] Menü
 
-[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
-[ZR] Wählen, ziehen  [^v<>] Verschieben  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [-] Werkzeuge  [B] Zurück  [+] Menü
+[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom
+[ZL] Gedrückt  [^v] Ebene  [<] Ein-, ausblenden  [>] Neue Ebene  [R] Neue Seite  [-] Ebenen  [+] Exportieren  [RS] Zoom
 
-[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Zeichnen  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [^v] Breite  [<>] Farbe  [-] Werkzeuge  [B] Zurück  [+] Menü
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu
+[ZR] Wählen, ziehen  [^v<>] Verschieben  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [-] Werkzeug  [ZL] Mehr  [+] Menü
 
-[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Schreiben  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [^v] Größe  [<>] Farbe  [-] Werkzeuge  [B] Zurück  [+] Menü
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] Zeichnen  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [^v] Breite  [<>] Farbe  [-] Werkzeug  [ZL] Mehr  [+] Menü
+
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] Schreiben  [Y] Rückgängig  [X] Wiederholen  [L][R] Seiten  [^v] Größe  [<>] Farbe  [-] Werkzeug  [ZL] Mehr  [+] Menü
 
 A copy of it, with its pages.
 Eine Kopie davon, mit seinen Seiten.
@@ -120,6 +129,9 @@ Info
 Accent color
 Akzentfarbe
 
+Across and down: one pixel each in the picture of the cells.
+Quer und hoch: je ein Pixel im Bild der Zellen.
+
 Add a page after this one
 Seite danach einfügen
 
@@ -131,6 +143,9 @@ Bernstein
 
 Any letters: the file's own name is a plain one.
 Beliebige Zeichen: die Datei selbst bekommt einen einfachen Namen.
+
+Any size from 4 to 256 pixels: A types it, left and right change it by one.
+Jede Größe von 4 bis 256 Pixeln: A gibt sie ein, links und rechts ändern sie um eins.
 
 Arrow
 Pfeil
@@ -191,6 +206,18 @@ Lässt sich nicht öffnen
 
 Cancel
 Abbrechen
+
+Cell size
+Zellgröße
+
+Cell size in pixels
+Zellgröße in Pixeln
+
+Cells
+Zellen
+
+Changing the width changes the height too, and the other way round.
+Ändert sich die Breite, ändert sich auch die Höhe, und umgekehrt.
 
 Choose everything on this layer
 Alles auf dieser Ebene wählen
@@ -270,6 +297,9 @@ Zeichnet
 Duplicate
 Duplizieren
 
+Each page can have another. On pixel paper the pen fills whole cells.
+Jede Seite kann ein anderes haben. Auf Pixelpapier füllt der Stift ganze Zellen.
+
 Edit the chosen text
 Gewählten Text bearbeiten
 
@@ -281,6 +311,9 @@ Radierer
 
 Erases
 Radiert
+
+Every page as a picture (PNG)
+Jede Seite als Bild (PNG)
 
 Everything is saved now.
 Jetzt ist alles gespeichert.
@@ -294,6 +327,9 @@ KaiCanvas beenden
 Exit KaiCanvas?
 KaiCanvas beenden?
 
+Export
+Exportieren
+
 File
 Datei
 
@@ -302,6 +338,12 @@ Seite an den Bildschirm anpassen
 
 Folder
 Ordner
+
+Format
+Format
+
+From 144 to 2048 pixels of the page's picture: A types it, left and right change it.
+Von 144 bis 2048 Pixeln im Bild der Seite: A gibt sie ein, links und rechts ändern sie.
 
 From a newer KaiCanvas
 Von einem neueren KaiCanvas
@@ -329,6 +371,9 @@ Hand
 
 Hand zone
 Handbereich
+
+Height in pixels
+Höhe in Pixeln
 
 Help on the canvas
 Hilfe unter der Seite
@@ -395,6 +440,9 @@ Die Sprache von KaiCanvas.
 
 KaiCanvas' version, updates, credits and licenses.
 Version von KaiCanvas, Updates, Mitwirkende und Lizenzen.
+
+Keep proportion
+Seitenverhältnis halten
 
 Language
 Sprache
@@ -489,12 +537,6 @@ Neue Ebene
 New notebook
 Neues Notizbuch
 
-New page size
-Seitengröße für neue
-
-New paper
-Papier für neue
-
 New version
 Neue Version
 
@@ -567,14 +609,20 @@ Ursprüngliche Farbe
 Page
 Seite
 
+Page height
+Seitenhöhe
+
 Page size
 Seitengröße
+
+Page width
+Seitenbreite
 
 Pages
 Seiten
 
-Pages saved as pictures (PNG) with the + menu, on the canvas.
-Seiten, die im offenen Notizbuch mit dem Menü + als Bild (PNG) gespeichert wurden.
+Pages saved as pictures and PDFs with Export, on the canvas.
+Mit Exportieren auf der Leinwand als Bilder und PDFs gespeicherte Seiten.
 
 Paper
 Papier
@@ -585,11 +633,29 @@ Stift
 Pencil
 Bleistift
 
+Phone 9:16
+Handy 9:16
+
 Pictures
 Bilder
 
 Pink
 Rosa
+
+Pixel art 128 x 128
+Pixel-Art 128 x 128
+
+Pixel art 16 x 16
+Pixel-Art 16 x 16
+
+Pixel art 160 x 144
+Pixel-Art 160 x 144
+
+Pixel art 32 x 32
+Pixel-Art 32 x 32
+
+Pixel art 64 x 64
+Pixel-Art 64 x 64
 
 Pixels, 16 across
 Pixel, 16 breit
@@ -603,17 +669,8 @@ Pixel, 64 breit
 Pixels, 8 across
 Pixel, 8 breit
 
-Pixels, cells of 12 px
-Pixel, Zellen von 12 px
-
-Pixels, cells of 16 px
-Pixel, Zellen von 16 px
-
-Pixels, cells of 24 px
-Pixel, Zellen von 24 px
-
-Pixels, cells of 8 px
-Pixel, Zellen von 8 px
+Pixels, cells of %d px
+Pixel, Zellen von %d px
 
 Purple
 Lila
@@ -630,11 +687,11 @@ Rechteck
 Red
 Rot
 
-Redo
-Wiederholen
-
 Rename
 Umbenennen
+
+Rename the notebook
+Heft umbenennen
 
 Restore the backup
 Sicherung wiederherstellen
@@ -648,18 +705,6 @@ Liniert
 Saturation
 Sättigung
 
-Save every page as a picture
-Jede Seite als Bild speichern
-
-Save it as a PDF
-Als PDF speichern
-
-Save it as a picture
-Als Bild speichern
-
-Save the notebook as a PDF
-Heft als PDF speichern
-
 Saved
 Gespeichert
 
@@ -672,8 +717,11 @@ Als Bild in exports gespeichert: %s
 Saving...
 Speichern...
 
-Screen (16:9)
-Bildschirm (16:9)
+Screen 16:9
+Bildschirm 16:9
+
+Screen 4:3
+Bildschirm 4:3
 
 Settings
 Einstellungen
@@ -693,11 +741,17 @@ Sichtbar
 Size
 Größe
 
+Sizes to start from. Width and height can be any others.
+Größen zum Anfangen. Breite und Höhe können beliebig sein.
+
 Smoothing
 Glättung
 
 Soft brush
 Weicher Pinsel
+
+Square 1:1
+Quadrat 1:1
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 Striche werden wie bei perfect-freehand geglättet (Stephen Ruiz, MIT). Notizbücher: SQLite (gemeinfrei). Bilder und Schrift: stb_image und stb_truetype (gemeinfrei).
@@ -786,14 +840,8 @@ Das Notizbuch ist nicht mehr da oder lässt sich nicht öffnen.
 The notebook's title
 Der Titel des Notizbuchs
 
-The pages of new notebooks.
-Die Seiten neuer Notizbücher.
-
-The paper of new notebooks. Each page can have another.
-Das Papier neuer Notizbücher. Jede Seite kann ein anderes haben.
-
-The paper's lines, grid or dots in what's saved with the + menu.
-Die Linien, Kästchen oder Punkte des Papiers in dem, was mit dem +-Menü gespeichert wird.
+The paper's lines, grid or dots in what's saved with Export.
+Linien, Raster oder Punkte des Papiers in dem, was mit Exportieren gespeichert wird.
 
 The PDF couldn't be written to the SD card.
 Das PDF konnte nicht auf die SD-Karte geschrieben werden.
@@ -824,6 +872,9 @@ Die Uhrzeit oben rechts.
 
 The trash is empty.
 Der Papierkorb ist leer.
+
+The whole notebook as a PDF
+Das ganze Heft als PDF
 
 There isn't enough memory.
 Es ist nicht genug Speicher frei.
@@ -858,6 +909,12 @@ Dieses Notizbuch hat alle Seiten, die es haben kann.
 This notebook is damaged. Restore its last backup? The damaged file is kept.
 Dieses Notizbuch ist beschädigt. Seine letzte Sicherung wiederherstellen? Die beschädigte Datei bleibt erhalten.
 
+This page as a PDF
+Diese Seite als PDF
+
+This page as a picture (PNG)
+Diese Seite als Bild (PNG)
+
 This page is full: go on in another.
 Diese Seite ist voll: mach auf einer anderen weiter.
 
@@ -873,14 +930,11 @@ Werkzeug
 Toolbar
 Werkzeugleiste
 
-Tools and page
-Werkzeuge und Seite
-
 Trash
 Papierkorb
 
-Undo
-Rückgängig
+Type a whole number from %d to %d.
+Gib eine ganze Zahl von %d bis %d ein.
 
 Up to date
 Aktuell
@@ -894,8 +948,11 @@ Senkrecht
 Vertical axis
 Senkrechte Achse
 
-Where notebooks are, and how new ones begin.
-Wo die Notizbücher liegen und wie neue beginnen.
+View
+Ansicht
+
+Where notebooks and pictures are, and the backups.
+Wo Hefte und Bilder liegen, und die Sicherungen.
 
 Who made KaiCanvas, and its licenses.
 Wer KaiCanvas gemacht hat, und seine Lizenzen.
@@ -905,6 +962,9 @@ Ganze Striche
 
 Width
 Breite
+
+Width in pixels
+Breite in Pixeln
 
 Yellow
 Gelb

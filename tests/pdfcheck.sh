@@ -20,4 +20,10 @@ python3 "$(dirname "$0")/pdfcompare.py" "$dir/poppler.ppm" "$dir/sample.png"
 # The brushes (test_brush.c): the pencil's grain and the soft brush's edge are approximated there (pdf_private.h).
 pdftoppm -r 144 -singlefile "$dir/brushes.pdf" "$dir/brushes"
 python3 "$(dirname "$0")/pdfcompare.py" "$dir/brushes.ppm" "$dir/brushes.png"
+# Pages of sizes of one's own (test_pagesize.c): a tall one on cells of 17 px, a narrow one on a grid.
+for page in sized_cells sized_grid; do
+    qpdf --check "$dir/$page.pdf"
+    pdftoppm -r 144 -singlefile "$dir/$page.pdf" "$dir/$page"
+    python3 "$(dirname "$0")/pdfcompare.py" "$dir/$page.ppm" "$dir/$page.png"
+done
 echo "pdfcheck: all good"

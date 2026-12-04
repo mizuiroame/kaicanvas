@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "prefs.h"
+#include "pagesize.h"
 #include "brush.h"
 #include "shape.h"
 #include "symmetry.h"
@@ -27,8 +28,8 @@ typedef struct {
 static void numbersOf(Prefs *p, Number out[NUMBERS])
 {
     const Number list[NUMBERS] = {
-        {"new_size", (int *)&p->new_size, NULL, SIZE_COUNT - 1},
-        {"new_paper", (int *)&p->new_paper, NULL, PAPER_COUNT - 1},
+        {"new_w", &p->new_w, NULL, PAGE_SIZE_MAX},
+        {"new_paper", (int *)&p->new_paper, NULL, PAPER_CELLS_BASE + PIXEL_CELL_MAX},
         {"sort_by_name", NULL, &p->sort_by_name, 1},
         {"smoothing", &p->smoothing, NULL, PREFS_SMOOTHING_STEPS - 1},
         {"speed_width", NULL, &p->speed_width, 1},
@@ -50,7 +51,7 @@ static void numbersOf(Prefs *p, Number out[NUMBERS])
     memcpy(out, list, sizeof(list));
 }
 
-#define EXTRAS 11
+#define EXTRAS 13
 
 static void extrasOf(Prefs *p, Number out[EXTRAS])
 {
@@ -65,6 +66,8 @@ static void extrasOf(Prefs *p, Number out[EXTRAS])
     out[8] = (Number){"eraser_cuts", NULL, &p->eraser_cuts, 1};
     out[9] = (Number){"symmetry", &p->symmetry, NULL, SYMMETRY_COUNT - 1};
     out[10] = (Number){"brush", &p->brush, NULL, BRUSH_COUNT - 1};
+    out[11] = (Number){"new_h", &p->new_h, NULL, PAGE_SIZE_MAX};
+    out[12] = (Number){"new_keep", NULL, &p->new_keep, 1};
 }
 
 // The palette's colors changed by hand (inktools.h's TOOL_CUSTOM | 0xRRGGBB, or 0).
@@ -92,7 +95,7 @@ static void allOf(Prefs *p, Number out[ALL])
 void prefsDefaults(Prefs *p)
 {
     memset(p, 0, sizeof(*p));
-    p->new_size = SIZE_SCREEN;
+    pageDimensions(SIZE_SCREEN, &p->new_w, &p->new_h);
     p->new_paper = PAPER_PLAIN;  // Blank: the owner didn't find it.
     p->smoothing = 2;
     p->speed_width = true;
@@ -142,6 +145,24 @@ static void setNumber(const Number *list, int count, const char *key, const char
     }
 }
 
+static void oldSize(Prefs *p, const char *value)
+{
+    char *end;
+    long v = strtol(value, &end, 10);
+    if (end != value && !*end && v >= 0 && v < SIZE_COUNT)
+        pageDimensions((PageSize)v, &p->new_w, &p->new_h);
+}
+
+// What was read that can't be: the default instead.
+static void sanitize(Prefs *p)
+{
+    if (p->new_w < pageUnits(PAGE_PX_MIN) || p->new_w > pageUnits(PAGE_PX_MAX) || p->new_h < pageUnits(PAGE_PX_MIN) ||
+        p->new_h > pageUnits(PAGE_PX_MAX))
+        pageDimensions(SIZE_SCREEN, &p->new_w, &p->new_h);
+    if (!paperValid(p->new_paper))
+        p->new_paper = PAPER_PLAIN;
+}
+
 static void setLine(Prefs *p, char *line)
 {
     char *eq = strchr(line, '=');
@@ -159,6 +180,8 @@ static void setLine(Prefs *p, char *line)
         p->update_checked = strtoll(value, NULL, 10);
     else if (!strcmp(key, "update_tag"))
         text(value, p->update_tag, sizeof(p->update_tag));
+    else if (!strcmp(key, "new_size"))  // KaiCanvas 1.0's: one of three sizes.
+        oldSize(p, value);
     else
         setNumber(numbers, ALL, key, value);
 }
@@ -175,6 +198,7 @@ bool prefsLoad(Prefs *p, const char *file)
     for (char *line; (line = strsep(&rest, "\n")) != NULL;)
         setLine(p, line);
     free(data);
+    sanitize(p);
     return true;
 }
 

@@ -19,7 +19,6 @@
 #define DESK_COLOR GFX_RGB(0x2A, 0x2A, 0x30)
 #define TOOL_H 50
 #define SWATCH 30
-#define STRIP_Y 22.0f  // Its middle.
 
 static uint64_t nowNs(void)
 {
@@ -241,87 +240,6 @@ void uiDrawPointer(const App *app)
     gfxTriangle(m->x, m->y, m->x, m->y + 19, m->x + 13, m->y + 14, GFX_RGB(0xFF, 0xFF, 0xFF));
 }
 
-// --- The strip ---
-
-// A round button of the strip with a small drawing in it; its target.
-static void stripButton(int cx, HitKind kind, int arg)
-{
-    gfxFillCircle(cx, (int)STRIP_Y, 15, COLOR_SURFACE_HI);
-    uiHitAdd(cx - 19, 0, 38, UI_STRIP_H, kind, arg);
-}
-
-static void drawMinusPlus(float cx, float cy, float half, bool plus, Color color)
-{
-    gfxLine(cx - half, cy, cx + half, cy, 2.5f, color);
-    if (plus)
-        gfxLine(cx, cy - half, cx, cy + half, 2.5f, color);
-}
-
-static int drawSaveState(int right)
-{
-    SaverState state = saverState();
-    const char *text = state == SAVER_ERROR ? T("Not saved") : state == SAVER_SAVING ? T("Saving...") : T("Saved");
-    int w = fontTextWidth(FONT_REGULAR, 15, text);
-    Color color = state == SAVER_ERROR ? COLOR_ERROR : state == SAVER_SAVING ? COLOR_TEXT : COLOR_DIM;
-    fontDrawMiddle(FONT_REGULAR, 15, right - w, STRIP_Y, text, color);
-    return right - w;
-}
-
-static int drawZoom(const App *app, int right)
-{
-    char percent[16];
-    snprintf(percent, sizeof(percent), "%d%%", viewportPercent(&app->canvas.view));
-    int x = right - 15;
-    stripButton(x, HIT_ZOOM, 1);
-    drawMinusPlus(x, STRIP_Y, 6, true, COLOR_TEXT);
-    fontDrawCentered(FONT_BOLD, 15, x - 46.0f, STRIP_Y, percent, COLOR_TEXT);
-    uiHitAdd(x - 73, 0, 54, UI_STRIP_H, HIT_ZOOM, 0);
-    stripButton(x - 92, HIT_ZOOM, -1);
-    drawMinusPlus(x - 92.0f, STRIP_Y, 6, false, COLOR_TEXT);
-    return x - 92 - 15;
-}
-
-static int drawPages(const App *app, int right)
-{
-    const Canvas *c = &app->canvas;
-    char text[32];
-    bool last = c->page_index + 1 >= c->info.page_count;
-    snprintf(text, sizeof(text), "%d / %d", c->page_index + 1, c->info.page_count);
-    int x = right - 15;
-    stripButton(x, HIT_PAGE, 1);
-    if (last)  // After the last there's a new one.
-        drawMinusPlus(x, STRIP_Y, 6, true, COLOR_TEXT);
-    else
-        gfxFillTriangleRight(x - 4, (int)STRIP_Y - 7, 10, 14, COLOR_TEXT);
-    fontDrawCentered(FONT_BOLD, 15, x - 56.0f, STRIP_Y, text, COLOR_TEXT);
-    stripButton(x - 112, HIT_PAGE, -1);
-    gfxFillTriangleLeft(x - 112 - 6, (int)STRIP_Y - 7, 10, 14, c->page_index ? COLOR_TEXT : COLOR_FAINT);
-    return x - 112 - 15;
-}
-
-static void drawStrip(App *app)
-{
-    const Canvas *c = &app->canvas;
-    gfxFillRect(0, 0, GFX_WIDTH, UI_STRIP_H, COLOR_BG);
-    for (int i = -1; i <= 1; i++)
-        gfxLine(21.5f, STRIP_Y + i * 7, 38.5f, STRIP_Y + i * 7, 3.0f, COLOR_DIM);
-    uiHitAdd(0, 0, 56, UI_STRIP_H, HIT_MENU_BUTTON, 0);
-    int bw = fontTextWidth(FONT_BOLD, 16, T("Back")) + 40;
-    gfxFillRoundRect(64, 6, bw, 32, 16, COLOR_SURFACE_HI);
-    gfxFillTriangleLeft(76, 15, 10, 14, COLOR_TEXT);
-    fontDrawMiddle(FONT_BOLD, 16, 92, STRIP_Y, T("Back"), COLOR_TEXT);
-    uiHitAdd(58, 0, bw + 12, UI_STRIP_H, HIT_BACK, 0);
-    int right = uiDrawStatus(&app->sys, app->prefs.clock_24h, GFX_WIDTH - 16, 11, COLOR_TEXT, COLOR_DIM) - 20;
-    if (canvasReady(app))
-        right = drawZoom(app, right) - 22;
-    if (!c->opening && c->info.page_count > 0)
-        right = drawPages(app, right) - 22;
-    right = drawSaveState(right) - 22;
-    int left = 64 + bw + 20;
-    if (right > left)
-        fontDrawClipped(FONT_BOLD, 18, left, 11, right - left, c->info.title, COLOR_TEXT);
-}
-
 // --- The toolbar ---
 
 static void drawPenIcon(float cx, float cy, Color color)
@@ -430,7 +348,7 @@ static void drawWidth(App *app, int x, int *y)
     for (int i = 0; i < 2; i++) {
         int bx = x + UI_TOOLBAR_W / 2 + (i ? 17 : -17);
         gfxFillCircle(bx, *y + 15, 14, COLOR_SURFACE_HI);
-        drawMinusPlus(bx, *y + 15.0f, 6, i == 1, COLOR_TEXT);
+        uiMinusPlus(bx, *y + 15.0f, 6, i == 1, COLOR_TEXT);
         uiHitAdd(bx - 17, *y - 2, 34, 36, HIT_WIDTH, i);
     }
     *y += 42;
@@ -480,6 +398,20 @@ static void drawToolbar(App *app)
     uiHitAdd(x, y, UI_TOOLBAR_W, 32, HIT_TOOLS, 0);
 }
 
+// The help line: what each button does with this tool, or, while ZL is held, what it does with another.
+static const char *canvasHelp(const App *app)
+{
+    if (!canvasReady(app))
+        return T("[B] Back  [+] Menu");
+    if (app->zl_held)
+        return T("[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom");
+    if (app->prefs.tool == TOOL_LASSO)
+        return T("[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu");
+    if (app->prefs.tool == TOOL_TEXT)
+        return T("[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu");
+    return T("[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu");
+}
+
 void uiDrawCanvas(App *app, uint64_t now_ns)
 {
     Canvas *c = &app->canvas;
@@ -498,17 +430,12 @@ void uiDrawCanvas(App *app, uint64_t now_ns)
         gfxBlendRect((int)a[0], top, (int)(a[2] - a[0]), 2, COLOR_ACCENT, 120);
     }
     drawCursor(app);
-    drawStrip(app);
+    uiDrawStrip(app);
     if (canvasReady(app))
         drawToolbar(app);
     else
         gfxFillRect(app->prefs.toolbar_right ? GFX_WIDTH - UI_TOOLBAR_W : 0, UI_STRIP_H, UI_TOOLBAR_W,
                     GFX_HEIGHT - UI_STRIP_H, COLOR_BG);
     if (app->prefs.canvas_help && app->panel == PANEL_NONE)
-        uiDrawFooter(!canvasReady(app) ? T("[B] Back  [+] Menu")
-                     : app->prefs.tool == TOOL_LASSO
-                         ? T("[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu")
-                     : app->prefs.tool == TOOL_TEXT
-                         ? T("[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu")
-                         : T("[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu"));
+        uiDrawFooter(canvasHelp(app));
 }

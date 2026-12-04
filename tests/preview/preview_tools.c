@@ -26,9 +26,10 @@ static const InkItem *lastItem(void)
 }
 
 // B closes a panel; on the canvas it would leave it.
+// B until it's closed: a page opened from the + menu goes back to it first.
 static void closePanel(void)
 {
-    if (g_app.panel != PANEL_NONE)
+    for (int i = 0; i < 4 && g_app.panel != PANEL_NONE; i++)
         press(HidNpadButton_B);
     expect(g_app.panel == PANEL_NONE && g_app.view == VIEW_CANVAS, "back on the page");
 }
@@ -129,8 +130,9 @@ static void paperByMenu(void)
 {
     for (int by_touch = 1; by_touch >= 0; by_touch--) {
         menuPick(MENU_GROUP_PAGE, MENU_PAGE_PAPER, by_touch);
-        int row = panelRow("This page's paper");
-        expect(g_app.panel == PANEL_TOOLS && row >= 0 && g_app.rows_cursor == row, "the page menu's paper: the tools, on it");
+        int row = panelRow("Paper");
+        expect(g_app.panel == PANEL_TOOLS && g_app.tools_paper && row >= 0 && g_app.rows_cursor == row,
+               "the page menu's paper: its page, on it");
         Paper was = g_app.canvas.page.paper;
         if (by_touch)
             tap(HIT_ROW_STEP, row * 2 + 1);
@@ -155,14 +157,9 @@ static void guidesByTouchAndButtons(void)
     shot("22a-canvas-no-guides");
     tap(HIT_GUIDES, 0);
     expect(g_app.prefs.guides_hidden == was, "and again");
-    press(HidNpadButton_Plus);
-    int row = menuRowOf(MENU_GUIDES);
-    expect(row >= 0, "the menu has the guides");
-    g_app.menu_cursor = row;
-    press(HidNpadButton_A);
-    expect(g_app.prefs.guides_hidden != was, "A on it");
-    press(HidNpadButton_Plus);
-    tap(HIT_MENU_ITEM, menuRowOf(MENU_GUIDES));
+    menuPick(MENU_GROUP_VIEW, MENU_GUIDES, false);
+    expect(g_app.prefs.guides_hidden != was, "+ > View > A on it");
+    menuPick(MENU_GROUP_VIEW, MENU_GUIDES, true);
     expect(g_app.prefs.guides_hidden == was && g_app.panel == PANEL_NONE, "a tap on it");
     closePanel();
 }
@@ -210,10 +207,13 @@ static void pixelsByTouchAndButtons(void)
 {
     Paper was = g_app.canvas.page.paper;
     tap(HIT_TOOL, TOOL_PEN);
-    tap(HIT_TOOLS, 0);
+    menuPick(MENU_GROUP_PAGE, MENU_PAGE_PAPER, true);
     for (int i = 0; i < PAPER_COUNT && g_app.canvas.page.paper != PAPER_PIXEL16; i++)
-        tap(HIT_ROW_STEP, panelRow("This page's paper") * 2 + 1);  // The Brush row goes on pixels.
+        tap(HIT_ROW_STEP, panelRow("Paper") * 2 + 1);
     expect(g_app.canvas.page.paper == PAPER_PIXEL16, "the page's paper: pixels, 16 across");
+    expect(panelRow("Cells") >= 0 && panelRow("Cell size") < 0, "how many cells; no size: they're by number");
+    closePanel();
+    tap(HIT_TOOLS, 0);
     expect(panelRow("Brush") < 0, "no Brush row on pixels: the pen fills cells");
     closePanel();
     int before = shownNow();
@@ -229,12 +229,15 @@ static void pixelsByTouchAndButtons(void)
     press(HidNpadButton_Y);
     press(HidNpadButton_Y);
     expect(shownNow() == before, "Y takes them back");
-    press(HidNpadButton_Minus);
-    g_app.rows_cursor = panelRow("This page's paper");
+    menuPick(MENU_GROUP_PAGE, MENU_PAGE_PAPER, false);
+    g_app.rows_cursor = panelRow("Paper");
     for (int i = 0; i < PAPER_COUNT && g_app.canvas.page.paper != was; i++)
         press(HidNpadButton_Left);
     expect(g_app.canvas.page.paper == was, "left on it, back to the paper it had");
-    expect(g_app.rows_cursor == panelRow("This page's paper"), "the cursor stays on it as the Brush row comes back");
+    expect(g_app.rows_cursor == panelRow("Paper"), "the cursor stays on it as the Cells row goes");
+    closePanel();
+    press(HidNpadButton_Minus);
+    expect(panelRow("Brush") >= 0, "the Brush row is back");
     closePanel();
 }
 
@@ -242,9 +245,8 @@ static void pixelsByTouchAndButtons(void)
 static void symmetryByTouchAndButtons(void)
 {
     tap(HIT_TOOL, TOOL_PEN);
-    press(HidNpadButton_Plus);
-    tap(HIT_MENU_ITEM, menuRowOf(MENU_SYMMETRY));
-    expect(g_app.panel == PANEL_TOOLS && g_app.tools_symmetry, "the menu's Symmetry: its page of the tools");
+    menuPick(MENU_GROUP_VIEW, MENU_SYMMETRY, true);
+    expect(g_app.panel == PANEL_TOOLS && g_app.tools_symmetry, "+ > View > Symmetry: its page of the tools");
     tap(HIT_ROW_STEP, 1);
     expect(g_app.prefs.symmetry == SYMMETRY_VERTICAL, "a tap: vertical");
     tap(HIT_ROW_STEP, panelRow("Vertical axis") * 2 + 1);

@@ -25,9 +25,10 @@ static const Layer *active(void)
     return &page()->layers.at[pageActiveIndex(page())];
 }
 
+// B until it's closed: a page opened from the + menu goes back to it first.
 static void closePanel(void)
 {
-    if (g_app.panel != PANEL_NONE)
+    for (int i = 0; i < 4 && g_app.panel != PANEL_NONE; i++)
         press(HidNpadButton_B);
     expect(g_app.panel == PANEL_NONE && g_app.view == VIEW_CANVAS, "back on the page");
 }
@@ -60,13 +61,20 @@ static void layersByTouch(void)
 }
 
 // From the tools panel by buttons: hide it (nothing is drawn on it then), move it, delete it; Y takes each back.
+// ZL held with another button, as the help line says while it's held.
+static void zlPress(uint64_t button)
+{
+    PadInput pad = {.pressed = button, .held = button | HidNpadButton_ZL, .seconds = 1.0f / 60};
+    frame(&pad);
+    PadInput none = {.seconds = 1.0f / 60};
+    frame(&none);
+}
+
 static void layersByButtons(void)
 {
     int shown = shownNow(), count = page()->layers.count;
-    press(HidNpadButton_Minus);
-    g_app.rows_cursor = panelRow("Layers");
-    press(HidNpadButton_A);
-    expect(g_app.tools_layers && g_app.rows_cursor == 0, "A on Layers: its page");
+    zlPress(HidNpadButton_Minus);
+    expect(g_app.tools_layers && g_app.rows_cursor == 0, "ZL and -: the Layers panel");
     g_app.rows_cursor = panelRow("Shown");
     press(HidNpadButton_Right);
     expect(active()->hidden, "right on Shown: hidden");
@@ -74,9 +82,7 @@ static void layersByButtons(void)
     fingerStroke(760, 520, 1000, 560, 0);
     expect(shownNow() == shown, "nothing drawn on a hidden layer");
     shotWithNotices("25c-canvas-layer-hidden");
-    press(HidNpadButton_Minus);
-    g_app.rows_cursor = panelRow("Layers");
-    press(HidNpadButton_A);
+    zlPress(HidNpadButton_Minus);
     g_app.rows_cursor = panelRow("Shown");
     press(HidNpadButton_Left);
     expect(!active()->hidden, "left on Shown: shown again");
@@ -143,9 +149,47 @@ static void brushes(void)
     closePanel();
 }
 
+// The strip's layer buttons by touch, and ZL with the d-pad: one tap or press each; Y takes each change back.
+static void layersOneAway(void)
+{
+    int count = page()->layers.count, at = pageActiveIndex(page());
+    tap(HIT_LAYER, LAYER_HIT_NEW);
+    expect(page()->layers.count == count + 1 && pageActiveIndex(page()) == at + 1, "the strip's new layer: above, active");
+    tap(HIT_LAYER, LAYER_HIT_DOWN);
+    expect(pageActiveIndex(page()) == at, "the strip's down: the one under it");
+    tap(HIT_LAYER, LAYER_HIT_UP);
+    expect(pageActiveIndex(page()) == at + 1, "and up");
+    tap(HIT_LAYER, LAYER_HIT_SHOWN);
+    expect(active()->hidden, "the eye: hidden");
+    settle();
+    shot("25d-canvas-layer-strip");
+    tap(HIT_LAYER, LAYER_HIT_SHOWN);
+    expect(!active()->hidden, "and shown");
+    tap(HIT_LAYER, LAYER_HIT_PANEL);
+    expect(g_app.panel == PANEL_TOOLS && g_app.tools_layers, "the chip: the Layers panel");
+    closePanel();
+    PadInput held = {.held = HidNpadButton_ZL, .seconds = 1.0f / 60};
+    frame(&held);
+    expect(g_app.zl_held, "ZL held");
+    shot("25e-canvas-zl-help");
+    zlPress(HidNpadButton_Down);
+    expect(pageActiveIndex(page()) == at, "ZL and down: the layer under it");
+    zlPress(HidNpadButton_Up);
+    zlPress(HidNpadButton_Left);
+    expect(active()->hidden, "ZL and left: hidden");
+    zlPress(HidNpadButton_Left);
+    zlPress(HidNpadButton_Right);
+    expect(page()->layers.count == count + 2, "ZL and right: a new layer");
+    for (int i = 0; i < 6; i++)  // New, shown, hidden, shown, hidden, new.
+        press(HidNpadButton_Y);
+    expect(page()->layers.count == count && !active()->hidden, "Y takes each back");
+    g_app.canvas.page.active_layer = page()->layers.at[at].id;
+}
+
 void layerScenes(void)
 {
     layersByTouch();
+    layersOneAway();
     layersByButtons();
     brushes();
 }

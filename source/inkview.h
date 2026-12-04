@@ -5,6 +5,8 @@
 // itself isn't darker there. Then it goes over the page (pen) or is multiplied with it (highlighter).
 #pragma once
 
+#include <stddef.h>
+
 #include "ink.h"
 #include "page.h"
 
@@ -50,4 +52,7 @@ static inline InkBox inkViewBox(InkView v, int w, int h)
 // The paper's lines or dots that fall in box, to draw like one pen stroke of separate pieces: points
 // two by two (a line's ends; a dot's, twice). Up to max points; how many. color gets theirs.
 int paperPoints(const Page *page, InkBox box, InkPoint *out, int max, uint32_t *color);
-const char *paperName(Paper paper);  // In English, for T().
+// In English, for T(); cells of a size in pixels give "Pixels, cells of %d px" (paperTitle fills it in).
+const char *paperName(Paper paper);
+// Its name as shown, in the language chosen.
+void paperTitle(Paper paper, char *out, size_t size);

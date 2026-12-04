@@ -43,3 +43,5 @@ void demoScenes(void);  // demo.c
 void v1Scenes(void);    // preview_v1.c
 void toolScenes(void);  // preview_tools.c
 void layerScenes(void);  // preview_layers.c
+void sizeScenes(void);   // preview_menus.c
+void menuScenes(void);   // preview_menus.c

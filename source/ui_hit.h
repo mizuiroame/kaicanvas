@@ -34,7 +34,12 @@ typedef enum {
     HIT_PANEL_BACK,    // A panel page's Back.
     HIT_PICK,          // arg: a row of a list to choose from.
     HIT_GUIDES,        // The toolbar's guides button: hides or shows them.
+    HIT_EXPORT,        // The strip's Export: the + menu's Export group.
+    HIT_LAYER,         // arg: the strip's layer chip (LAYER_HIT_*).
+    HIT_PAGE_NEW,      // The strip's new page: after this one.
 } HitKind;
+
+enum { LAYER_HIT_PANEL, LAYER_HIT_UP, LAYER_HIT_DOWN, LAYER_HIT_SHOWN, LAYER_HIT_NEW };
 
 typedef struct {
     int x, y, w, h;

@@ -108,6 +108,8 @@ static void inApp(void)
     g_app.panel = PANEL_NONE;
     CHECK(settled() && g_app.canvas.page.paper == PAPER_RULED && !g_app.canvas.page.guides_hidden);
     appOpenMenu(&g_app);
+    CHECK(!inMenu(MENU_GUIDES));  // In View.
+    appMenuChosen(&g_app, MENU_GROUP_VIEW);
     CHECK(inMenu(MENU_GUIDES));
     appMenuChosen(&g_app, MENU_GUIDES);
     CHECK(g_app.prefs.guides_hidden && g_app.canvas.page.guides_hidden && g_app.canvas.page.paper == PAPER_RULED);

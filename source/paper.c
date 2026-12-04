@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <stdio.h>
+
 #include "inkview.h"
 #include "lang.h"
 #include "pixel.h"
@@ -83,10 +85,19 @@ int paperPoints(const Page *page, InkBox box, InkPoint *out, int max, uint32_t *
 
 const char *paperName(Paper paper)
 {
-    static const char *const NAMES[PAPER_COUNT] = {N_("Blank"), N_("Ruled"), N_("Grid"), N_("Dots"),
-                                                            N_("Pixels, 8 across"), N_("Pixels, 16 across"),
-                                                            N_("Pixels, 32 across"), N_("Pixels, 64 across"),
-                                                            N_("Pixels, cells of 8 px"), N_("Pixels, cells of 12 px"),
-                                                            N_("Pixels, cells of 16 px"), N_("Pixels, cells of 24 px")};
-    return NAMES[paper >= 0 && paper < PAPER_COUNT ? (int)paper : 0];
+    static const char *const NAMES[PAPER_PX8] = {N_("Blank"), N_("Ruled"), N_("Grid"), N_("Dots"),
+                                                 N_("Pixels, 8 across"), N_("Pixels, 16 across"),
+                                                 N_("Pixels, 32 across"), N_("Pixels, 64 across")};
+    if (pixelCellPixels(paper))
+        return N_("Pixels, cells of %d px");
+    return NAMES[paper >= 0 && paper < PAPER_PX8 ? (int)paper : 0];
+}
+
+void paperTitle(Paper paper, char *out, size_t size)
+{
+    int px = pixelCellPixels(paper);
+    if (px)
+        snprintf(out, size, T("Pixels, cells of %d px"), px);
+    else
+        snprintf(out, size, "%s", T(paperName(paper)));
 }

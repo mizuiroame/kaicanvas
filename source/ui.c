@@ -20,25 +20,28 @@ static const char *menuLabel(const App *app, MenuItem item)
 {
     if (item == MENU_GUIDES)
         return app->prefs.guides_hidden ? T("Show the guides") : T("Hide the guides");
+    if (item == MENU_RENAME && app->view == VIEW_CANVAS)
+        return T("Rename the notebook");
     static const char *const LABELS[MENU_COUNT] = {
         [MENU_TOP] = "",
         [MENU_GROUP_NOTEBOOK] = N_("Notebook"),
         [MENU_GROUP_PAGE] = N_("Page"),
+        [MENU_GROUP_EXPORT] = N_("Export"),
+        [MENU_GROUP_VIEW] = N_("View"),
+        [MENU_FIT] = N_("Fit the page to the screen"),
         [MENU_NEW] = N_("New notebook"),
         [MENU_RENAME] = N_("Rename"),
         [MENU_DUPLICATE] = N_("Duplicate"),
         [MENU_TRASH] = N_("Move to the trash"),
         [MENU_RESTORE] = N_("Put back"),
         [MENU_DELETE] = N_("Delete for good"),
-        [MENU_UNDO] = N_("Undo"),
-        [MENU_REDO] = N_("Redo"),
         [MENU_ADD_PAGE] = N_("Add a page after this one"),
         [MENU_CLEAR_PAGE] = N_("Clear this page"),
         [MENU_DELETE_PAGE] = N_("Delete this page"),
-        [MENU_EXPORT_PAGE] = N_("Save it as a picture"),
-        [MENU_EXPORT_NOTEBOOK] = N_("Save every page as a picture"),
-        [MENU_PDF_PAGE] = N_("Save it as a PDF"),
-        [MENU_PDF_NOTEBOOK] = N_("Save the notebook as a PDF"),
+        [MENU_EXPORT_PAGE] = N_("This page as a picture (PNG)"),
+        [MENU_EXPORT_NOTEBOOK] = N_("Every page as a picture (PNG)"),
+        [MENU_PDF_PAGE] = N_("This page as a PDF"),
+        [MENU_PDF_NOTEBOOK] = N_("The whole notebook as a PDF"),
         [MENU_PAGE_PAPER] = N_("This page's paper"),
         [MENU_SYMMETRY] = N_("Symmetry"),
         [MENU_LAYERS] = N_("Layers"),
@@ -85,11 +88,12 @@ static void drawMenu(App *app)
         bool on = i == app->menu_cursor;
         if (on)
             uiRowHighlight(x + 12, ry, w - 24, MENU_ROW_H - 6);
-        if (rows[i] == MENU_SETTINGS && i > 0)  // A thin line before the app's own rows.
+        MenuItem first_own = app->view == VIEW_CANVAS ? MENU_LIBRARY : MENU_SETTINGS;
+        if (rows[i] == first_own && i > 0)  // A thin line before the app's own rows.
             gfxFillRect(x + 28, ry - 4, w - 56, 1, COLOR_SURFACE_HI);
         fontDrawMiddle(on ? FONT_BOLD : FONT_REGULAR, 21, x + 28, ry + (MENU_ROW_H - 6) / 2.0f, menuLabel(app, rows[i]),
                        COLOR_TEXT);
-        if (appMenuIsGroup(rows[i]))
+        if (appMenuOpensPage(rows[i]))
             gfxFillTriangleRight(x + w - 38, ry + MENU_ROW_H / 2 - 11, 10, 16, on ? COLOR_TEXT : COLOR_DIM);
         uiHitAdd(x + 12, ry, w - 24, MENU_ROW_H - 6, HIT_MENU_ITEM, i);
     }

@@ -14,8 +14,9 @@
 #define PREFS_HAND_STEPS 4       // The hand's zone: none, or a share of the screen.
 
 typedef struct {
-    // Library.
-    PageSize new_size;
+    // A new notebook's (the New notebook panel's last).
+    int new_w, new_h;  // Units (pagesize.h's limits).
+    bool new_keep;     // Keep the proportion.
     Paper new_paper;
     bool sort_by_name;
     // Drawing.

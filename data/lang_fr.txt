@@ -54,6 +54,12 @@ La %s est sortie : A cherche à nouveau
 [<>] Change  [A] Choose  [B] Close
 [<>] Changer  [A] Choisir  [B] Fermer
 
+[<>] Change  [A] Type  [B] Back
+[<>] Changer  [A] Saisir  [B] Retour
+
+[<>] Change  [A] Type  [B] Close
+[<>] Changer  [A] Saisir  [B] Fermer
+
 [A] Choose  [B] Back
 [A] Choisir  [B] Retour
 
@@ -87,14 +93,17 @@ La %s est sortie : A cherche à nouveau
 [B] Back  [+] Menu
 [B] Retour  [+] Menu
 
-[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
-[ZR] Choisir, glisser  [^v<>] Déplacer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [-] Outils  [B] Retour  [+] Menu
+[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom
+[ZL] Maintenu  [^v] Calque  [<] Afficher, masquer  [>] Nouveau calque  [R] Nouvelle page  [-] Calques  [+] Exporter  [RS] Zoom
 
-[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Tracer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Épaisseur  [<>] Couleur  [-] Outils  [B] Retour  [+] Menu
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu
+[ZR] Choisir, glisser  [^v<>] Déplacer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [-] Outil  [ZL] Plus  [+] Menu
 
-[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] Écrire  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Taille  [<>] Couleur  [-] Outils  [B] Retour  [+] Menu
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] Tracer  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Épaisseur  [<>] Couleur  [-] Outil  [ZL] Plus  [+] Menu
+
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] Écrire  [Y] Annuler  [X] Rétablir  [L][R] Pages  [^v] Taille  [<>] Couleur  [-] Outil  [ZL] Plus  [+] Menu
 
 A copy of it, with its pages.
 Une copie, avec ses pages.
@@ -120,6 +129,9 @@ About
 Accent color
 Couleur d'accent
 
+Across and down: one pixel each in the picture of the cells.
+En largeur et en hauteur : un pixel chacune dans l'image des cases.
+
 Add a page after this one
 Ajouter une page après celle-ci
 
@@ -131,6 +143,9 @@ Ambre
 
 Any letters: the file's own name is a plain one.
 Toutes les lettres : le fichier lui-même reçoit un nom simple.
+
+Any size from 4 to 256 pixels: A types it, left and right change it by one.
+Toute taille de 4 à 256 pixels : A la saisit, gauche et droite la changent d'un.
 
 Arrow
 Flèche
@@ -191,6 +206,18 @@ Impossible à ouvrir
 
 Cancel
 Annuler
+
+Cell size
+Taille des cases
+
+Cell size in pixels
+Taille des cases en pixels
+
+Cells
+Cases
+
+Changing the width changes the height too, and the other way round.
+Changer la largeur change aussi la hauteur, et inversement.
 
 Choose everything on this layer
 Tout choisir sur ce calque
@@ -270,6 +297,9 @@ Dessine
 Duplicate
 Dupliquer
 
+Each page can have another. On pixel paper the pen fills whole cells.
+Chaque page peut en avoir un autre. Sur papier pixels, le stylo remplit des cases entières.
+
 Edit the chosen text
 Modifier le texte choisi
 
@@ -281,6 +311,9 @@ Gomme
 
 Erases
 Efface
+
+Every page as a picture (PNG)
+Chaque page en image (PNG)
 
 Everything is saved now.
 Tout est enregistré.
@@ -294,6 +327,9 @@ Quitter KaiCanvas
 Exit KaiCanvas?
 Quitter KaiCanvas ?
 
+Export
+Exporter
+
 File
 Fichier
 
@@ -302,6 +338,12 @@ Ajuster la page à l'écran
 
 Folder
 Dossier
+
+Format
+Format
+
+From 144 to 2048 pixels of the page's picture: A types it, left and right change it.
+De 144 à 2048 pixels de l'image de la page : A la saisit, gauche et droite la changent.
 
 From a newer KaiCanvas
 D'un KaiCanvas plus récent
@@ -329,6 +371,9 @@ Main
 
 Hand zone
 Zone de la main
+
+Height in pixels
+Hauteur en pixels
 
 Help on the canvas
 Aide sous la page
@@ -395,6 +440,9 @@ La langue de KaiCanvas.
 
 KaiCanvas' version, updates, credits and licenses.
 Version de KaiCanvas, mises à jour, crédits et licences.
+
+Keep proportion
+Garder les proportions
 
 Language
 Langue
@@ -489,12 +537,6 @@ Nouveau calque
 New notebook
 Nouveau carnet
 
-New page size
-Format des nouveaux
-
-New paper
-Papier des nouveaux
-
 New version
 Nouvelle version
 
@@ -567,14 +609,20 @@ Couleur d'origine
 Page
 Page
 
+Page height
+Hauteur de la page
+
 Page size
 Format de page
 
+Page width
+Largeur de la page
+
 Pages
 Pages
 
-Pages saved as pictures (PNG) with the + menu, on the canvas.
-Les pages enregistrées en image (PNG) avec le menu +, dans un carnet ouvert.
+Pages saved as pictures and PDFs with Export, on the canvas.
+Pages enregistrées en images et en PDF avec Exporter, sur le canevas.
 
 Paper
 Papier
@@ -585,11 +633,29 @@ Stylo
 Pencil
 Crayon
 
+Phone 9:16
+Téléphone 9:16
+
 Pictures
 Images
 
 Pink
 Rose
+
+Pixel art 128 x 128
+Pixel art 128 x 128
+
+Pixel art 16 x 16
+Pixel art 16 x 16
+
+Pixel art 160 x 144
+Pixel art 160 x 144
+
+Pixel art 32 x 32
+Pixel art 32 x 32
+
+Pixel art 64 x 64
+Pixel art 64 x 64
 
 Pixels, 16 across
 Pixels, 16 de large
@@ -603,17 +669,8 @@ Pixels, 64 de large
 Pixels, 8 across
 Pixels, 8 de large
 
-Pixels, cells of 12 px
-Pixels, cases de 12 px
-
-Pixels, cells of 16 px
-Pixels, cases de 16 px
-
-Pixels, cells of 24 px
-Pixels, cases de 24 px
-
-Pixels, cells of 8 px
-Pixels, cases de 8 px
+Pixels, cells of %d px
+Pixels, cases de %d px
 
 Purple
 Violet
@@ -630,11 +687,11 @@ Rectangle
 Red
 Rouge
 
-Redo
-Rétablir
-
 Rename
 Renommer
+
+Rename the notebook
+Renommer le cahier
 
 Restore the backup
 Restaurer la sauvegarde
@@ -648,18 +705,6 @@ Ligné
 Saturation
 Saturation
 
-Save every page as a picture
-Enregistrer chaque page en image
-
-Save it as a PDF
-L'enregistrer en PDF
-
-Save it as a picture
-L'enregistrer en image
-
-Save the notebook as a PDF
-Enregistrer le cahier en PDF
-
 Saved
 Enregistré
 
@@ -672,8 +717,11 @@ Enregistrée en image dans exports : %s
 Saving...
 Enregistrement...
 
-Screen (16:9)
-Écran (16:9)
+Screen 16:9
+Écran 16:9
+
+Screen 4:3
+Écran 4:3
 
 Settings
 Paramètres
@@ -693,11 +741,17 @@ Visible
 Size
 Taille
 
+Sizes to start from. Width and height can be any others.
+Des tailles pour commencer. La largeur et la hauteur peuvent être quelconques.
+
 Smoothing
 Lissage
 
 Soft brush
 Pinceau doux
+
+Square 1:1
+Carré 1:1
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 Les traits sont lissés comme le fait perfect-freehand (Stephen Ruiz, MIT). Carnets : SQLite (domaine public). Images et lettres : stb_image et stb_truetype (domaine public).
@@ -786,14 +840,8 @@ Le carnet n'est plus là, ou il ne peut pas être ouvert.
 The notebook's title
 Le titre du carnet
 
-The pages of new notebooks.
-Les pages des nouveaux carnets.
-
-The paper of new notebooks. Each page can have another.
-Le papier des nouveaux carnets. Chaque page peut en avoir un autre.
-
-The paper's lines, grid or dots in what's saved with the + menu.
-Les lignes, la grille ou les points du papier dans ce qui est enregistré avec le menu +.
+The paper's lines, grid or dots in what's saved with Export.
+Les lignes, la grille ou les points du papier dans ce qui est enregistré avec Exporter.
 
 The PDF couldn't be written to the SD card.
 Impossible d'écrire le PDF sur la carte SD.
@@ -824,6 +872,9 @@ L'heure, en haut à droite.
 
 The trash is empty.
 La corbeille est vide.
+
+The whole notebook as a PDF
+Tout le cahier en PDF
 
 There isn't enough memory.
 Il n'y a pas assez de mémoire.
@@ -858,6 +909,12 @@ Ce carnet a toutes les pages qu'il peut avoir.
 This notebook is damaged. Restore its last backup? The damaged file is kept.
 Ce carnet est endommagé. Restaurer sa dernière sauvegarde ? Le fichier endommagé est gardé.
 
+This page as a PDF
+Cette page en PDF
+
+This page as a picture (PNG)
+Cette page en image (PNG)
+
 This page is full: go on in another.
 Cette page est pleine : continuez sur une autre.
 
@@ -873,14 +930,11 @@ Outil
 Toolbar
 Barre d'outils
 
-Tools and page
-Outils et page
-
 Trash
 Corbeille
 
-Undo
-Annuler
+Type a whole number from %d to %d.
+Saisissez un nombre entier de %d à %d.
 
 Up to date
 À jour
@@ -894,8 +948,11 @@ Verticale
 Vertical axis
 Axe vertical
 
-Where notebooks are, and how new ones begin.
-Où sont les carnets, et comment les nouveaux commencent.
+View
+Affichage
+
+Where notebooks and pictures are, and the backups.
+Où sont les cahiers et les images, et les sauvegardes.
 
 Who made KaiCanvas, and its licenses.
 Qui a fait KaiCanvas, et ses licences.
@@ -905,6 +962,9 @@ Traits entiers
 
 Width
 Épaisseur
+
+Width in pixels
+Largeur en pixels
 
 Yellow
 Jaune

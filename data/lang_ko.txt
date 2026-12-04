@@ -54,6 +54,12 @@ language = 한국어
 [<>] Change  [A] Choose  [B] Close
 [<>] 바꾸기  [A] 선택  [B] 닫기
 
+[<>] Change  [A] Type  [B] Back
+[<>] 변경  [A] 입력  [B] 뒤로
+
+[<>] Change  [A] Type  [B] Close
+[<>] 변경  [A] 입력  [B] 닫기
+
 [A] Choose  [B] Back
 [A] 선택  [B] 뒤로
 
@@ -87,14 +93,17 @@ language = 한국어
 [B] Back  [+] Menu
 [B] 뒤로  [+] 메뉴
 
-[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
-[ZR] 선택, 끌기  [^v<>] 이동  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [-] 도구  [B] 뒤로  [+] 메뉴
+[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom
+[ZL] 누른 채  [^v] 레이어  [<] 표시, 숨기기  [>] 새 레이어  [R] 새 페이지  [-] 레이어  [+] 내보내기  [RS] 확대
 
-[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] 그리기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 굵기  [<>] 색상  [-] 도구  [B] 뒤로  [+] 메뉴
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu
+[ZR] 선택, 끌기  [^v<>] 이동  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [-] 도구  [ZL] 더 보기  [+] 메뉴
 
-[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] 쓰기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 크기  [<>] 색상  [-] 도구  [B] 뒤로  [+] 메뉴
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] 그리기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 굵기  [<>] 색상  [-] 도구  [ZL] 더 보기  [+] 메뉴
+
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] 쓰기  [Y] 실행 취소  [X] 다시 실행  [L][R] 페이지  [^v] 크기  [<>] 색상  [-] 도구  [ZL] 더 보기  [+] 메뉴
 
 A copy of it, with its pages.
 페이지까지 함께 복사해요.
@@ -120,6 +129,9 @@ About
 Accent color
 강조 색상
 
+Across and down: one pixel each in the picture of the cells.
+가로와 세로 칸 수예요. 칸 이미지에서 한 칸이 1픽셀이에요.
+
 Add a page after this one
 이 페이지 뒤에 페이지 추가
 
@@ -131,6 +143,9 @@ Amber
 
 Any letters: the file's own name is a plain one.
 어떤 글자든 괜찮아요. 파일 이름은 따로 간단하게 붙어요.
+
+Any size from 4 to 256 pixels: A types it, left and right change it by one.
+4~256픽셀의 아무 크기나 돼요. A로 입력하고, 왼쪽과 오른쪽으로 1씩 바꿔요.
 
 Arrow
 화살표
@@ -191,6 +206,18 @@ Can't be opened
 
 Cancel
 취소
+
+Cell size
+칸 크기
+
+Cell size in pixels
+칸 크기(픽셀)
+
+Cells
+칸
+
+Changing the width changes the height too, and the other way round.
+너비를 바꾸면 높이도 바뀌어요. 반대도 마찬가지예요.
 
 Choose everything on this layer
 이 레이어의 모든 것 선택
@@ -270,6 +297,9 @@ Draws
 Duplicate
 복제
 
+Each page can have another. On pixel paper the pen fills whole cells.
+페이지마다 다르게 할 수 있어요. 픽셀 용지에서는 펜이 칸을 채워요.
+
 Edit the chosen text
 선택한 텍스트 편집
 
@@ -281,6 +311,9 @@ Eraser
 
 Erases
 지우기
+
+Every page as a picture (PNG)
+모든 페이지를 이미지(PNG)로
 
 Everything is saved now.
 이제 모두 저장됐어요.
@@ -294,6 +327,9 @@ KaiCanvas 종료
 Exit KaiCanvas?
 KaiCanvas를 종료하시겠습니까?
 
+Export
+내보내기
+
 File
 파일
 
@@ -302,6 +338,12 @@ Fit the page to the screen
 
 Folder
 폴더
+
+Format
+형식
+
+From 144 to 2048 pixels of the page's picture: A types it, left and right change it.
+페이지 이미지 기준 144~2048픽셀. A로 입력하고, 왼쪽과 오른쪽으로 바꿔요.
 
 From a newer KaiCanvas
 더 새로운 KaiCanvas에서 만듦
@@ -329,6 +371,9 @@ Hand
 
 Hand zone
 손 놓는 자리
+
+Height in pixels
+높이(픽셀)
 
 Help on the canvas
 캔버스 아래 도움말
@@ -395,6 +440,9 @@ KaiCanvas의 언어예요.
 
 KaiCanvas' version, updates, credits and licenses.
 KaiCanvas 버전, 업데이트, 크레딧과 라이선스.
+
+Keep proportion
+비율 유지
 
 Language
 언어
@@ -489,12 +537,6 @@ New layer
 New notebook
 새 노트
 
-New page size
-새 노트의 크기
-
-New paper
-새 노트의 용지
-
 New version
 새 버전
 
@@ -567,14 +609,20 @@ Original color
 Page
 페이지
 
+Page height
+페이지 높이
+
 Page size
 페이지 크기
+
+Page width
+페이지 너비
 
 Pages
 페이지
 
-Pages saved as pictures (PNG) with the + menu, on the canvas.
-캔버스의 + 메뉴로 이미지(PNG)로 저장한 페이지예요.
+Pages saved as pictures and PDFs with Export, on the canvas.
+캔버스에서 내보내기로 이미지와 PDF로 저장한 페이지예요.
 
 Paper
 용지
@@ -585,11 +633,29 @@ Pen
 Pencil
 연필
 
+Phone 9:16
+휴대폰 9:16
+
 Pictures
 이미지
 
 Pink
 분홍색
+
+Pixel art 128 x 128
+픽셀 아트 128 x 128
+
+Pixel art 16 x 16
+픽셀 아트 16 x 16
+
+Pixel art 160 x 144
+픽셀 아트 160 x 144
+
+Pixel art 32 x 32
+픽셀 아트 32 x 32
+
+Pixel art 64 x 64
+픽셀 아트 64 x 64
 
 Pixels, 16 across
 픽셀, 가로 16
@@ -603,17 +669,8 @@ Pixels, 64 across
 Pixels, 8 across
 픽셀, 가로 8
 
-Pixels, cells of 12 px
-픽셀, 12 px 칸
-
-Pixels, cells of 16 px
-픽셀, 16 px 칸
-
-Pixels, cells of 24 px
-픽셀, 24 px 칸
-
-Pixels, cells of 8 px
-픽셀, 8 px 칸
+Pixels, cells of %d px
+픽셀, %d px 칸
 
 Purple
 보라색
@@ -630,11 +687,11 @@ Rectangle
 Red
 빨간색
 
-Redo
-다시 실행
-
 Rename
 이름 바꾸기
+
+Rename the notebook
+노트 이름 바꾸기
 
 Restore the backup
 백업 복원
@@ -648,18 +705,6 @@ Ruled
 Saturation
 채도
 
-Save every page as a picture
-모든 페이지를 이미지로 저장
-
-Save it as a PDF
-PDF로 저장
-
-Save it as a picture
-이미지로 저장
-
-Save the notebook as a PDF
-노트를 PDF로 저장
-
 Saved
 저장됨
 
@@ -672,8 +717,11 @@ Saved as a picture in exports: %s
 Saving...
 저장 중...
 
-Screen (16:9)
-화면 (16:9)
+Screen 16:9
+화면 16:9
+
+Screen 4:3
+화면 4:3
 
 Settings
 설정
@@ -693,11 +741,17 @@ Shown
 Size
 크기
 
+Sizes to start from. Width and height can be any others.
+시작할 크기예요. 너비와 높이는 자유롭게 정할 수 있어요.
+
 Smoothing
 손떨림 보정
 
 Soft brush
 부드러운 브러시
+
+Square 1:1
+정사각형 1:1
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 선은 perfect-freehand(Stephen Ruiz, MIT)와 같은 방식으로 다듬어요. 노트: SQLite(퍼블릭 도메인). 이미지와 글자: stb_image, stb_truetype(퍼블릭 도메인).
@@ -786,14 +840,8 @@ The notebook isn't there any more, or it can't be opened.
 The notebook's title
 노트 제목
 
-The pages of new notebooks.
-새 노트의 페이지예요.
-
-The paper of new notebooks. Each page can have another.
-새 노트의 용지예요. 페이지마다 다르게 할 수 있어요.
-
-The paper's lines, grid or dots in what's saved with the + menu.
-+ 메뉴로 저장하는 것에 종이의 줄, 격자, 점을 넣습니다.
+The paper's lines, grid or dots in what's saved with Export.
+내보내기로 저장하는 것에 종이의 줄, 격자, 점을 넣습니다.
 
 The PDF couldn't be written to the SD card.
 PDF를 SD 카드에 쓸 수 없습니다.
@@ -824,6 +872,9 @@ The time at the top right.
 
 The trash is empty.
 휴지통이 비었어요.
+
+The whole notebook as a PDF
+노트 전체를 PDF로
 
 There isn't enough memory.
 메모리가 부족해요.
@@ -858,6 +909,12 @@ This notebook has all the pages it can have.
 This notebook is damaged. Restore its last backup? The damaged file is kept.
 이 노트는 손상됐어요. 마지막 백업을 복원할까요? 손상된 파일은 남겨 둬요.
 
+This page as a PDF
+이 페이지를 PDF로
+
+This page as a picture (PNG)
+이 페이지를 이미지(PNG)로
+
 This page is full: go on in another.
 이 페이지는 가득 찼어요: 다른 페이지에서 계속하세요.
 
@@ -873,14 +930,11 @@ Tool
 Toolbar
 도구 막대
 
-Tools and page
-도구와 페이지
-
 Trash
 휴지통
 
-Undo
-실행 취소
+Type a whole number from %d to %d.
+%d에서 %d 사이의 정수를 입력하세요.
 
 Up to date
 최신
@@ -894,8 +948,11 @@ Vertical
 Vertical axis
 세로 축
 
-Where notebooks are, and how new ones begin.
-노트가 있는 곳과 새 노트의 시작 방식.
+View
+보기
+
+Where notebooks and pictures are, and the backups.
+노트와 이미지가 있는 곳, 그리고 백업.
 
 Who made KaiCanvas, and its licenses.
 KaiCanvas를 만든 사람과 라이선스.
@@ -905,6 +962,9 @@ Whole strokes
 
 Width
 굵기
+
+Width in pixels
+너비(픽셀)
 
 Yellow
 노란색

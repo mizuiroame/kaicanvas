@@ -48,6 +48,17 @@ void canvasLayerChoose(App *app, int step)
     p->active_layer = p->layers.at[at].id;
 }
 
+void canvasLayerStep(App *app, int step)
+{
+    Page *p = &app->canvas.page;
+    int32_t was = p->active_layer;
+    if (!canvasReady(app))
+        return;
+    canvasLayerChoose(app, step);
+    if (p->active_layer != was)
+        lassoClear(app);
+}
+
 void canvasLayerNew(App *app)
 {
     Page *p = &app->canvas.page;

@@ -73,9 +73,12 @@ static void inApp(void)
     appMenuChosen(&g_app, MENU_GROUP_PAGE);
     CHECK(inMenu(MENU_PAGE_PAPER));
     appMenuChosen(&g_app, MENU_PAGE_PAPER);
-    CHECK(g_app.panel == PANEL_TOOLS && *appPanelCursor(&g_app) == rowOf("This page's paper"));
-    appPanelActivate(&g_app, *appPanelCursor(&g_app), 2);
-    CHECK(g_app.canvas.page.paper == PAPER_GRID);
+    CHECK(g_app.panel == PANEL_TOOLS && g_app.tools_paper && *appPanelCursor(&g_app) == rowOf("Paper"));
+    appPanelActivate(&g_app, *appPanelCursor(&g_app), 1);
+    appPanelActivate(&g_app, *appPanelCursor(&g_app), 1);
+    CHECK(g_app.canvas.page.paper == PAPER_GRID && rowOf("Cell size") < 0 && rowOf("Page size") > 0);
+    appPanelBack(&g_app);  // Back to the + menu's Page, on its row.
+    CHECK(g_app.panel == PANEL_MENU && g_app.menu_page == MENU_GROUP_PAGE && inMenu(MENU_PAGE_PAPER));
     g_app.panel = PANEL_NONE;
     CHECK(settled() && appFree(&g_app));
 }

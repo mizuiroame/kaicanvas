@@ -54,6 +54,12 @@ language = 日本語
 [<>] Change  [A] Choose  [B] Close
 [<>] 変更  [A] 選ぶ  [B] 閉じる
 
+[<>] Change  [A] Type  [B] Back
+[<>] 変更  [A] 入力  [B] 戻る
+
+[<>] Change  [A] Type  [B] Close
+[<>] 変更  [A] 入力  [B] 閉じる
+
 [A] Choose  [B] Back
 [A] 選ぶ  [B] 戻る
 
@@ -87,14 +93,17 @@ language = 日本語
 [B] Back  [+] Menu
 [B] 戻る  [+] メニュー
 
-[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
-[ZR] 選ぶ・ドラッグ  [^v<>] 動かす  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [-] ツール  [B] 戻る  [+] メニュー
+[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom
+[ZL] 押したまま  [^v] レイヤー  [<] 表示・非表示  [>] 新しいレイヤー  [R] 新しいページ  [-] レイヤー  [+] 書き出し  [RS] ズーム
 
-[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] 描く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] 太さ  [<>] 色  [-] ツール  [B] 戻る  [+] メニュー
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu
+[ZR] 選ぶ・ドラッグ  [^v<>] 動かす  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [-] ツール  [ZL] その他  [+] メニュー
 
-[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] 書く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] サイズ  [<>] 色  [-] ツール  [B] 戻る  [+] メニュー
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] 描く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] 太さ  [<>] 色  [-] ツール  [ZL] その他  [+] メニュー
+
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] 書く  [Y] 元に戻す  [X] やり直す  [L][R] ページ  [^v] サイズ  [<>] 色  [-] ツール  [ZL] その他  [+] メニュー
 
 A copy of it, with its pages.
 ページごとコピーします。
@@ -120,6 +129,9 @@ About
 Accent color
 アクセントカラー
 
+Across and down: one pixel each in the picture of the cells.
+横と縦のマスの数。マスの画像では1マスが1ピクセルです。
+
 Add a page after this one
 このページの後ろにページを追加
 
@@ -131,6 +143,9 @@ Amber
 
 Any letters: the file's own name is a plain one.
 どんな文字でも使えます。ファイル名は別の簡単な名前になります。
+
+Any size from 4 to 256 pixels: A types it, left and right change it by one.
+4〜256ピクセルの好きな大きさ。Aで入力、左右で1ずつ変わります。
 
 Arrow
 矢印
@@ -191,6 +206,18 @@ Can't be opened
 
 Cancel
 キャンセル
+
+Cell size
+マスの大きさ
+
+Cell size in pixels
+マスの大きさ（ピクセル）
+
+Cells
+マス
+
+Changing the width changes the height too, and the other way round.
+幅を変えると高さも変わります。逆も同じです。
 
 Choose everything on this layer
 このレイヤーのすべてを選ぶ
@@ -270,6 +297,9 @@ Draws
 Duplicate
 複製
 
+Each page can have another. On pixel paper the pen fills whole cells.
+ページごとに変えられます。ドット絵の用紙ではペンがマスを塗りつぶします。
+
 Edit the chosen text
 選んだテキストを編集
 
@@ -281,6 +311,9 @@ Eraser
 
 Erases
 消し方
+
+Every page as a picture (PNG)
+すべてのページを画像 (PNG) で
 
 Everything is saved now.
 すべて保存しました。
@@ -294,6 +327,9 @@ KaiCanvasを終了
 Exit KaiCanvas?
 KaiCanvasを終了しますか？
 
+Export
+書き出し
+
 File
 ファイル
 
@@ -302,6 +338,12 @@ Fit the page to the screen
 
 Folder
 フォルダ
+
+Format
+フォーマット
+
+From 144 to 2048 pixels of the page's picture: A types it, left and right change it.
+ページの画像で144〜2048ピクセル。Aで入力、左右で変わります。
 
 From a newer KaiCanvas
 新しい KaiCanvas で作成
@@ -329,6 +371,9 @@ Hand
 
 Hand zone
 手を置く場所
+
+Height in pixels
+高さ（ピクセル）
 
 Help on the canvas
 キャンバスの操作ガイド
@@ -395,6 +440,9 @@ KaiCanvas の言語です。
 
 KaiCanvas' version, updates, credits and licenses.
 KaiCanvas のバージョン、アップデート、クレジットとライセンス。
+
+Keep proportion
+縦横比を保つ
 
 Language
 言語
@@ -489,12 +537,6 @@ New layer
 New notebook
 新しいノート
 
-New page size
-新しいノートのサイズ
-
-New paper
-新しいノートの用紙
-
 New version
 新しいバージョン
 
@@ -567,14 +609,20 @@ Original color
 Page
 ページ
 
+Page height
+ページの高さ
+
 Page size
 ページサイズ
+
+Page width
+ページの幅
 
 Pages
 ページ
 
-Pages saved as pictures (PNG) with the + menu, on the canvas.
-キャンバスで + メニューから画像 (PNG) として保存したページです。
+Pages saved as pictures and PDFs with Export, on the canvas.
+キャンバスで「書き出し」から画像やPDFとして保存したページです。
 
 Paper
 用紙
@@ -585,11 +633,29 @@ Pen
 Pencil
 鉛筆
 
+Phone 9:16
+スマホ 9:16
+
 Pictures
 画像
 
 Pink
 ピンク
+
+Pixel art 128 x 128
+ドット絵 128 x 128
+
+Pixel art 16 x 16
+ドット絵 16 x 16
+
+Pixel art 160 x 144
+ドット絵 160 x 144
+
+Pixel art 32 x 32
+ドット絵 32 x 32
+
+Pixel art 64 x 64
+ドット絵 64 x 64
 
 Pixels, 16 across
 ドット絵・横16
@@ -603,17 +669,8 @@ Pixels, 64 across
 Pixels, 8 across
 ドット絵・横8
 
-Pixels, cells of 12 px
-ドット絵・12 px のマス
-
-Pixels, cells of 16 px
-ドット絵・16 px のマス
-
-Pixels, cells of 24 px
-ドット絵・24 px のマス
-
-Pixels, cells of 8 px
-ドット絵・8 px のマス
+Pixels, cells of %d px
+ドット絵・%d px のマス
 
 Purple
 パープル
@@ -630,11 +687,11 @@ Rectangle
 Red
 レッド
 
-Redo
-やり直す
-
 Rename
 名前を変更
+
+Rename the notebook
+ノートの名前を変更
 
 Restore the backup
 バックアップを復元
@@ -648,18 +705,6 @@ Ruled
 Saturation
 彩度
 
-Save every page as a picture
-すべてのページを画像で保存
-
-Save it as a PDF
-PDFとして保存
-
-Save it as a picture
-画像として保存
-
-Save the notebook as a PDF
-ノートをPDFとして保存
-
 Saved
 保存済み
 
@@ -672,8 +717,11 @@ Saved as a picture in exports: %s
 Saving...
 保存中...
 
-Screen (16:9)
-画面 (16:9)
+Screen 16:9
+画面 16:9
+
+Screen 4:3
+画面 4:3
 
 Settings
 設定
@@ -693,11 +741,17 @@ Shown
 Size
 サイズ
 
+Sizes to start from. Width and height can be any others.
+始めるための大きさ。幅と高さは自由に変えられます。
+
 Smoothing
 手ぶれ補正
 
 Soft brush
 ソフトブラシ
+
+Square 1:1
+正方形 1:1
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 線は perfect-freehand (Stephen Ruiz、MIT) と同じ方法でなめらかにしています。ノート: SQLite (パブリックドメイン)。画像と文字: stb_image、stb_truetype (パブリックドメイン)。
@@ -786,14 +840,8 @@ The notebook isn't there any more, or it can't be opened.
 The notebook's title
 ノートのタイトル
 
-The pages of new notebooks.
-新しいノートのページです。
-
-The paper of new notebooks. Each page can have another.
-新しいノートの用紙です。ページごとに変えられます。
-
-The paper's lines, grid or dots in what's saved with the + menu.
-+メニューで保存するものに用紙の罫線・方眼・ドットを入れます。
+The paper's lines, grid or dots in what's saved with Export.
+「書き出し」で保存するものに用紙の罫線・方眼・ドットを入れます。
 
 The PDF couldn't be written to the SD card.
 PDFをSDカードに書き込めませんでした。
@@ -824,6 +872,9 @@ The time at the top right.
 
 The trash is empty.
 ゴミ箱は空です。
+
+The whole notebook as a PDF
+ノート全体をPDFで
 
 There isn't enough memory.
 メモリーが足りません。
@@ -858,6 +909,12 @@ This notebook has all the pages it can have.
 This notebook is damaged. Restore its last backup? The damaged file is kept.
 このノートは壊れています。最後のバックアップを復元しますか？壊れたファイルは残します。
 
+This page as a PDF
+このページをPDFで
+
+This page as a picture (PNG)
+このページを画像 (PNG) で
+
 This page is full: go on in another.
 このページはいっぱいです: 別のページに続けてください。
 
@@ -873,14 +930,11 @@ Tool
 Toolbar
 ツールバー
 
-Tools and page
-ツールとページ
-
 Trash
 ゴミ箱
 
-Undo
-元に戻す
+Type a whole number from %d to %d.
+%d〜%dの整数を入力してください。
 
 Up to date
 最新です
@@ -894,8 +948,11 @@ Vertical
 Vertical axis
 縦の軸
 
-Where notebooks are, and how new ones begin.
-ノートの場所と、新しいノートの始まり方。
+View
+表示
+
+Where notebooks and pictures are, and the backups.
+ノートと画像の場所、それにバックアップ。
 
 Who made KaiCanvas, and its licenses.
 KaiCanvas の作者とライセンス。
@@ -905,6 +962,9 @@ Whole strokes
 
 Width
 太さ
+
+Width in pixels
+幅（ピクセル）
 
 Yellow
 イエロー

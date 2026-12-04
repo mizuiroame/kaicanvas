@@ -399,8 +399,30 @@ void canvasZoom(App *app, float factor, float x, float y)
 
 // --- Buttons and sticks ---
 
-static void pressedButtons(App *app, uint64_t pressed)
+// ZL held: the page's layers and pages, one press each (its own help line says so).
+static bool shiftedButtons(App *app, uint64_t pressed)
 {
+    if (pressed & HidNpadButton_Up)
+        canvasLayerStep(app, 1);
+    else if (pressed & HidNpadButton_Down)
+        canvasLayerStep(app, -1);
+    else if (pressed & HidNpadButton_Left)
+        canvasLayerToggle(app);
+    else if (pressed & HidNpadButton_Right)
+        canvasLayerNew(app);
+    else if (pressed & HidNpadButton_R)
+        canvasAddPage(app);
+    else if (pressed & HidNpadButton_Minus)
+        appEditLayers(app);
+    else
+        return false;
+    return true;
+}
+
+static void pressedButtons(App *app, uint64_t pressed, uint64_t held)
+{
+    if ((held & HidNpadButton_ZL) && canvasReady(app) && shiftedButtons(app, pressed))
+        return;
     static const uint64_t DPAD = HidNpadButton_Up | HidNpadButton_Down | HidNpadButton_Left | HidNpadButton_Right;
     Canvas *c = &app->canvas;
     if (pressed & HidNpadButton_B)
@@ -460,7 +482,7 @@ void canvasPad(App *app, const PadInput *pad)
     Canvas *c = &app->canvas;
     if (c->stroke != STROKE_NONE && c->by != DRAW_BY_PAD)
         return;  // A finger or the mouse is drawing.
-    pressedButtons(app, pad->pressed);
+    pressedButtons(app, pad->pressed, pad->held);
     if (!canvasReady(app) || app->panel != PANEL_NONE)
         return;
     moveView(app, pad);
@@ -516,6 +538,27 @@ void canvasGesture(App *app, const GestureSample *sample)
     }
 }
 
+static void canvasLayerTap(App *app, int what)
+{
+    if (!canvasReady(app))
+        return;
+    switch (what) {
+    case LAYER_HIT_UP:
+    case LAYER_HIT_DOWN:
+        canvasLayerStep(app, what == LAYER_HIT_UP ? 1 : -1);
+        break;
+    case LAYER_HIT_SHOWN:
+        canvasLayerToggle(app);
+        break;
+    case LAYER_HIT_NEW:
+        canvasLayerNew(app);
+        break;
+    default:
+        appEditLayers(app);
+        break;
+    }
+}
+
 void canvasTap(App *app, const HitRegion *r)
 {
     Canvas *c = &app->canvas;
@@ -559,6 +602,15 @@ void canvasTap(App *app, const HitRegion *r)
         break;
     case HIT_ZOOM:
         canvasZoom(app, r->arg == 0 ? 0 : r->arg > 0 ? ZOOM_STEP : 1 / ZOOM_STEP, cx, cy);
+        break;
+    case HIT_PAGE_NEW:
+        canvasAddPage(app);
+        break;
+    case HIT_EXPORT:
+        appOpenExport(app);
+        break;
+    case HIT_LAYER:
+        canvasLayerTap(app, r->arg);
         break;
     default:
         break;

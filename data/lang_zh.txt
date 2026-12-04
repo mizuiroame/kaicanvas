@@ -54,6 +54,12 @@ language = 简体中文
 [<>] Change  [A] Choose  [B] Close
 [<>] 更改  [A] 选择  [B] 关闭
 
+[<>] Change  [A] Type  [B] Back
+[<>] 更改  [A] 输入  [B] 返回
+
+[<>] Change  [A] Type  [B] Close
+[<>] 更改  [A] 输入  [B] 关闭
+
 [A] Choose  [B] Back
 [A] 选择  [B] 返回
 
@@ -87,14 +93,17 @@ language = 简体中文
 [B] Back  [+] Menu
 [B] 返回  [+] 菜单
 
-[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tools  [B] Back  [+] Menu
-[ZR] 选择、拖动  [^v<>] 移动  [Y] 撤销  [X] 重做  [L][R] 翻页  [-] 工具  [B] 返回  [+] 菜单
+[ZL] Held  [^v] Layer  [<] Show, hide  [>] New layer  [R] New page  [-] Layers  [+] Export  [RS] Zoom
+[ZL] 按住  [^v] 图层  [<] 显示、隐藏  [>] 新建图层  [R] 新建页面  [-] 图层  [+] 导出  [RS] 缩放
 
-[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] 绘制  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 粗细  [<>] 颜色  [-] 工具  [B] 返回  [+] 菜单
+[ZR] Choose, drag  [^v<>] Move it  [Y] Undo  [X] Redo  [L][R] Pages  [-] Tool  [ZL] More  [+] Menu
+[ZR] 选择、拖动  [^v<>] 移动  [Y] 撤销  [X] 重做  [L][R] 翻页  [-] 工具  [ZL] 更多  [+] 菜单
 
-[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tools  [B] Back  [+] Menu
-[ZR] 书写  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 大小  [<>] 颜色  [-] 工具  [B] 返回  [+] 菜单
+[ZR] Draw  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Width  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] 绘制  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 粗细  [<>] 颜色  [-] 工具  [ZL] 更多  [+] 菜单
+
+[ZR] Write  [Y] Undo  [X] Redo  [L][R] Pages  [^v] Size  [<>] Color  [-] Tool  [ZL] More  [+] Menu
+[ZR] 书写  [Y] 撤销  [X] 重做  [L][R] 翻页  [^v] 大小  [<>] 颜色  [-] 工具  [ZL] 更多  [+] 菜单
 
 A copy of it, with its pages.
 复制一份，连同所有页面。
@@ -120,6 +129,9 @@ About
 Accent color
 强调色
 
+Across and down: one pixel each in the picture of the cells.
+横向和纵向的格数：方格图片中每格一个像素。
+
 Add a page after this one
 在此页后添加一页
 
@@ -131,6 +143,9 @@ Amber
 
 Any letters: the file's own name is a plain one.
 任何文字都可以：文件本身会用一个简单的名字。
+
+Any size from 4 to 256 pixels: A types it, left and right change it by one.
+4 到 256 像素之间任意大小：按 A 输入，左右键每次改变 1。
 
 Arrow
 箭头
@@ -191,6 +206,18 @@ Can't be opened
 
 Cancel
 取消
+
+Cell size
+方格大小
+
+Cell size in pixels
+方格大小（像素）
+
+Cells
+方格
+
+Changing the width changes the height too, and the other way round.
+改变宽度时高度也随之改变，反之亦然。
 
 Choose everything on this layer
 选择此图层上的全部内容
@@ -270,6 +297,9 @@ Draws
 Duplicate
 创建副本
 
+Each page can have another. On pixel paper the pen fills whole cells.
+每页可以不同。在像素纸上，笔会填满整个方格。
+
 Edit the chosen text
 编辑所选文字
 
@@ -281,6 +311,9 @@ Eraser
 
 Erases
 擦除方式
+
+Every page as a picture (PNG)
+每一页保存为图片（PNG）
 
 Everything is saved now.
 现在已全部保存。
@@ -294,6 +327,9 @@ Exit KaiCanvas
 Exit KaiCanvas?
 要退出KaiCanvas吗？
 
+Export
+导出
+
 File
 文件
 
@@ -302,6 +338,12 @@ Fit the page to the screen
 
 Folder
 文件夹
+
+Format
+格式
+
+From 144 to 2048 pixels of the page's picture: A types it, left and right change it.
+页面图片的 144 到 2048 像素：按 A 输入，左右键改变。
 
 From a newer KaiCanvas
 来自更新版本的 KaiCanvas
@@ -329,6 +371,9 @@ Hand
 
 Hand zone
 放手区域
+
+Height in pixels
+高度（像素）
 
 Help on the canvas
 画布下方的按键说明
@@ -395,6 +440,9 @@ KaiCanvas 的语言。
 
 KaiCanvas' version, updates, credits and licenses.
 KaiCanvas 的版本、更新、致谢与许可证。
+
+Keep proportion
+保持比例
 
 Language
 语言
@@ -489,12 +537,6 @@ New layer
 New notebook
 新建笔记本
 
-New page size
-新笔记本的页面尺寸
-
-New paper
-新笔记本的纸张
-
 New version
 新版本
 
@@ -567,14 +609,20 @@ Original color
 Page
 页面
 
+Page height
+页面高度
+
 Page size
 页面尺寸
+
+Page width
+页面宽度
 
 Pages
 页面
 
-Pages saved as pictures (PNG) with the + menu, on the canvas.
-在画布上用 + 菜单保存为图片（PNG）的页面。
+Pages saved as pictures and PDFs with Export, on the canvas.
+在画布上用“导出”保存为图片和 PDF 的页面。
 
 Paper
 纸张
@@ -585,11 +633,29 @@ Pen
 Pencil
 铅笔
 
+Phone 9:16
+手机 9:16
+
 Pictures
 图片
 
 Pink
 粉色
+
+Pixel art 128 x 128
+像素画 128 x 128
+
+Pixel art 16 x 16
+像素画 16 x 16
+
+Pixel art 160 x 144
+像素画 160 x 144
+
+Pixel art 32 x 32
+像素画 32 x 32
+
+Pixel art 64 x 64
+像素画 64 x 64
 
 Pixels, 16 across
 像素，横 16 格
@@ -603,17 +669,8 @@ Pixels, 64 across
 Pixels, 8 across
 像素，横 8 格
 
-Pixels, cells of 12 px
-像素，12 px 方格
-
-Pixels, cells of 16 px
-像素，16 px 方格
-
-Pixels, cells of 24 px
-像素，24 px 方格
-
-Pixels, cells of 8 px
-像素，8 px 方格
+Pixels, cells of %d px
+像素，%d px 方格
 
 Purple
 紫色
@@ -630,11 +687,11 @@ Rectangle
 Red
 红色
 
-Redo
-重做
-
 Rename
 重命名
+
+Rename the notebook
+重命名笔记本
 
 Restore the backup
 恢复备份
@@ -648,18 +705,6 @@ Ruled
 Saturation
 饱和度
 
-Save every page as a picture
-将每一页保存为图片
-
-Save it as a PDF
-保存为 PDF
-
-Save it as a picture
-保存为图片
-
-Save the notebook as a PDF
-将笔记本保存为 PDF
-
 Saved
 已保存
 
@@ -672,8 +717,11 @@ Saved as a picture in exports: %s
 Saving...
 正在保存...
 
-Screen (16:9)
-屏幕（16:9）
+Screen 16:9
+屏幕 16:9
+
+Screen 4:3
+屏幕 4:3
 
 Settings
 设置
@@ -693,11 +741,17 @@ Shown
 Size
 大小
 
+Sizes to start from. Width and height can be any others.
+可以从这些尺寸开始。宽度和高度可以任意设置。
+
 Smoothing
 平滑
 
 Soft brush
 柔边笔刷
+
+Square 1:1
+正方形 1:1
 
 Strokes are smoothed as perfect-freehand does (Stephen Ruiz, MIT). Notebooks: SQLite (public domain). Pictures and letters: stb_image and stb_truetype (public domain).
 笔迹的平滑方式与 perfect-freehand 相同（Stephen Ruiz，MIT）。笔记本：SQLite（公有领域）。图片与文字：stb_image 和 stb_truetype（公有领域）。
@@ -786,14 +840,8 @@ The notebook isn't there any more, or it can't be opened.
 The notebook's title
 笔记本的标题
 
-The pages of new notebooks.
-新笔记本的页面。
-
-The paper of new notebooks. Each page can have another.
-新笔记本的纸张。每一页可以不同。
-
-The paper's lines, grid or dots in what's saved with the + menu.
-用 + 菜单保存的内容中包含纸张的横线、方格或圆点。
+The paper's lines, grid or dots in what's saved with Export.
+用“导出”保存的内容中包含纸张的横线、方格或圆点。
 
 The PDF couldn't be written to the SD card.
 无法将 PDF 写入 SD 卡。
@@ -824,6 +872,9 @@ The time at the top right.
 
 The trash is empty.
 回收站是空的。
+
+The whole notebook as a PDF
+整本笔记本保存为 PDF
 
 There isn't enough memory.
 内存不足。
@@ -858,6 +909,12 @@ This notebook has all the pages it can have.
 This notebook is damaged. Restore its last backup? The damaged file is kept.
 此笔记本已损坏。恢复其最后一份备份？损坏的文件会保留。
 
+This page as a PDF
+此页保存为 PDF
+
+This page as a picture (PNG)
+此页保存为图片（PNG）
+
 This page is full: go on in another.
 此页已满：请在另一页继续。
 
@@ -873,14 +930,11 @@ Tool
 Toolbar
 工具栏
 
-Tools and page
-工具与页面
-
 Trash
 回收站
 
-Undo
-撤销
+Type a whole number from %d to %d.
+请输入 %d 到 %d 之间的整数。
 
 Up to date
 已是最新
@@ -894,8 +948,11 @@ Vertical
 Vertical axis
 竖直轴
 
-Where notebooks are, and how new ones begin.
-笔记本的位置，以及新笔记本的初始设置。
+View
+视图
+
+Where notebooks and pictures are, and the backups.
+笔记本和图片的位置，以及备份。
 
 Who made KaiCanvas, and its licenses.
 KaiCanvas 的作者及其许可证。
@@ -905,6 +962,9 @@ Whole strokes
 
 Width
 粗细
+
+Width in pixels
+宽度（像素）
 
 Yellow
 黄色
