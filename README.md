@@ -28,14 +28,19 @@ The notes in these pictures are made up, and drawn by a program.
   move it and edit it later.
 - **Shapes**: lines, rectangles, ellipses and arrows.
 - **Layers**: up to 16 per page, each with a name, shown or hidden, and an opacity.
+  The bar above the page shows the one you draw on, with buttons for the one above or
+  below, showing or hiding it, and a new one; **ZL** with the d-pad does the same.
 - **Symmetry**: a vertical axis, a horizontal one or both, that you can move.
 - **Lasso**: draw around strokes, texts or cells of a layer to choose them, then move
   them, make them bigger or smaller with the corner's handle, or delete them; one undo
   takes each change back. On pixel paper cells move by whole cells.
-- **Pixel art**: pixel paper 8, 16, 32 or 64 cells across, or with cells of 8, 12, 16 or 24
-  pixels (of the exported picture), where the pen and the highlighter fill whole cells; it's saved also as a PNG at one pixel per cell.
-- **Notebooks with pages**: screen size (16:9), A4 or Letter, on blank, ruled, grid,
-  dotted or pixel paper, page by page. The guides can be hidden.
+- **Pixel art**: pixel paper 8, 16, 32 or 64 cells across, or with cells of any size
+  from 4 to 256 pixels (of the exported picture), where the pen and the highlighter fill
+  whole cells; it's saved also as a PNG at one pixel per cell.
+- **Pages of any size**: from 144 to 2048 pixels each way, typed or stepped, keeping the
+  proportion if you like, or one of the formats suggested (screen 16:9 and 4:3, square,
+  phone 9:16, A4, Letter, pixel art 16 x 16 to 160 x 144). Blank, ruled, grid, dotted or
+  pixel paper, page by page. The guides can be hidden.
 - **Saved as you draw**: each stroke when it ends, grouped within half a second, in a
   database that simulated power cuts couldn't break on the PC. If the card is full
   KaiCanvas says so, keeps what you draw and saves it when there's room.
@@ -44,7 +49,7 @@ The notes in these pictures are made up, and drawn by a program.
 - **A library** with covers, sorting, recents and a trash. Titles in any alphabet.
 - **Backups**: three per notebook, a day apart. A damaged notebook offers its last one,
   and the damaged file is kept.
-- **Pages as pictures and PDFs**: the + menu saves the page, or every page, as a PNG
+- **Pages as pictures and PDFs**: **Export** on the bar (or **ZL + +**) saves the page, or every page, as a PNG
   (twice the page's size in points: 1920 x 1080 for a 16:9 page) or as a vector PDF
   whose text can be searched, in the `exports` folder, never over another file.
 - **Nine languages**: English, Español, Deutsch, Français, Italiano, Português,
@@ -94,7 +99,9 @@ of its own (never another file). Your notebooks never leave the console. See
 | Canvas | **Left stick** cursor · hold **ZR** or **A** to draw (with the left stick pressed in, a straight line) · **right stick** move the page · **ZL + right stick** zoom · **right stick pressed** fit · **Y/X** undo, redo · **L/R** pages · **↑/↓** width · **←/→** color (with the lasso, the d-pad moves what's chosen) · **−** tools · **B** back |
 
 By touch: one finger draws, two move and zoom, and every button is on the screen.
-**R** after the last page adds one.
+**R** after the last page adds one. Holding **ZL** on the canvas: **↑/↓** the layer
+above or below, **←** show or hide it, **→** a new layer, **R** a new page after this
+one, **−** the Layers panel, **+** Export. The help line shows them while ZL is held.
 
 **Joy-Con 2 as a mouse** (Settings > Drawing > Joy-Con mouse, off at first): slide a
 Joy-Con on the table. **L** or **ZL** on the left one, **R** or **ZR** on the right one,
